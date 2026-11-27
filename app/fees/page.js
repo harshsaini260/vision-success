@@ -29,7 +29,7 @@ export const metadata = {
   title: { absolute: 'Fees — Vision Success Coaching Institute, Una' },
   description:
     'What coaching at Vision Success, Una costs: ₹1,500 per subject per month for Class 11–12, ' +
-    '₹2,500 per month for Class 9–10, ₹8,000 for the board crash course. Up to 10% off for paying in full. No hidden charges.',
+    '₹2,500 per month for Class 9–10, ₹5,000 per subject for the board crash course. Up to 10% off for paying in full. No hidden charges.',
   alternates: { canonical: `${SITE.url}/fees` },
 }
 
@@ -136,13 +136,14 @@ export default function FeesPage() {
                 style={{ background: 'rgba(232,240,247,0.045)', border: '1px solid var(--hairline)' }}
               >
                 <div className="text-xs uppercase tracking-[0.16em] mb-3" style={{ color: 'var(--accent)' }}>
-                  One-time
+                  {p.kicker || 'One-time'}
                 </div>
                 <div className="flex items-baseline gap-3 flex-wrap">
                   <span className="text-lg" style={{ color: 'var(--bone)' }}>{p.name}</span>
                   <span className="text-3xl" style={{ color: 'var(--accent-light)', fontFamily: 'var(--font-display)', fontWeight: 700 }}>
                     {rupees(p.amount)}
                   </span>
+                  {p.per && <span className="text-sm" style={{ color: 'var(--bone-dim)' }}>{p.per}</span>}
                 </div>
                 <p className="text-sm mt-2 leading-relaxed" style={{ color: 'var(--bone-dim)' }}>{p.detail}</p>
               </div>

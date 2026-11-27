@@ -50,6 +50,8 @@ const nextConfig = {
          November 2026. Printed posters carried a QR code to /workshop, so
          it goes to the homepage instead of a 404. */
       { source: '/workshop', destination: '/', permanent: true },
+      /* The 45-day crash course page became the one-month course's own page (November 2026). */
+      { source: '/board-crash-course-una', destination: '/crash-course', permanent: true },
     ]
   },
   images: {

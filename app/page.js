@@ -26,6 +26,7 @@ import BriefingRoom from '@/components/defence/BriefingRoom'
 import HomeOpening from '@/components/surinder/HomeOpening'
 import NdaProof from '@/components/cadets/NdaProof'
 import ChildrensDay from '@/components/ChildrensDay'
+import CrashBand from '@/components/crash/CrashBand'
 import { BEST_NDA_FAQ } from '@/lib/cadets'
 import Motto from '@/components/Motto'
 import { playFanfare } from '@/lib/fanfare'
@@ -1025,6 +1026,9 @@ export default function HomePage() {
       {/* ─── THE FIRST THING A VISITOR SEES — the documentary's title sequence (lib/surinder.js).
            The man, his name, the motto, and a play button. ─── */}
       <HomeOpening />
+
+      {/* ─── THE BOARD CRASH COURSE — the season's door, straight under the opening (lib/crash.js) ─── */}
+      <CrashBand />
 
       {/* ─── THE PROOF — the motto made good: the cadets and the rank (lib/cadets.js) ─── */}
       <NdaProof />

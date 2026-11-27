@@ -28,6 +28,7 @@ const GROUPS = [
   {
     head: 'Study with us',
     items: [
+      ['/crash-course', 'Board Crash Course', '1 month · from 8 Dec · ₹5,000/subject'],
       ['/defence', 'NDA · Air Force · Navy', 'The uniform — from Una'],
       ['/merchant-navy', 'Merchant Navy roadmap', 'After Class 12 · IMU-CET · free'],
       ['/courses', 'All courses', 'Eight doors, one screen'],

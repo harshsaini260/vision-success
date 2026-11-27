@@ -47,6 +47,7 @@ export default function sitemap() {
     { url: U('/about'), lastModified: d('site'), changeFrequency: 'monthly', priority: 0.9 },
     /* The documentary: one person, fourteen films. Each is listed as a video
        with its own cover so it can surface in video results. */
+    { url: U('/crash-course'), lastModified: new Date('2026-11-27T00:00:00+05:30'), changeFrequency: 'weekly', priority: 0.95 },
     { url: U(SURINDER_PATH), lastModified: new Date(`${UPLOADED}T00:00:00+05:30`), changeFrequency: 'weekly', priority: 0.95,
       images: [U('/images/surinder/surinder-hero-960.jpg')],
       videos: EPISODES.map((e) => ({
