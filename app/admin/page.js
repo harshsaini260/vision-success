@@ -11,13 +11,15 @@ import {
 } from 'firebase/auth'
 import { db, auth } from '@/lib/firebase'
 import toast from 'react-hot-toast'
+import PassesAdmin from '@/components/pass/PassesAdmin'
+import { PASS_PATH, fmtCode } from '@/lib/pass'
 
 /* Legacy password gate (works only while Firestore rules are open).
    The REAL admin login is Firebase Auth — see README "Admin Setup". */
 const ADMIN_PASSWORD = process.env.NEXT_PUBLIC_ADMIN_PASSWORD || 'VisionSuccess@2025'
 
 const CATEGORIES = ['NDA', 'JEE', 'NEET', 'Foundation', 'General']
-const TABS = ['Appointments', 'Enrollments', 'Schools', 'Surveys', 'Predictions', 'Vlogs', 'Blog', 'Materials', 'Reviews']
+const TABS = ['Appointments', 'Passes', 'Enrollments', 'Schools', 'Surveys', 'Predictions', 'Vlogs', 'Blog', 'Materials', 'Reviews']
 
 const AUTH_ERRORS = {
   'auth/invalid-credential': 'Wrong email or password.',
@@ -501,6 +503,14 @@ function AppointmentsTab() {
                 📅 {a.preferredDate} at {a.preferredTime}
                 {a.email && ` · ✉️ ${a.email}`}
                 {a.source && ` · Heard via: ${a.source}`}
+                {a.passCode && (
+                  <>
+                    {' · '}
+                    <a href={`${PASS_PATH}/${a.passCode}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)' }}>
+                      Vision Pass {fmtCode(a.passCode)}
+                    </a>
+                  </>
+                )}
               </div>
             }
           />
@@ -1403,6 +1413,7 @@ export default function AdminPage() {
             transition={{ duration: 0.25 }}
           >
             {activeTab === 'Appointments' && <AppointmentsTab />}
+            {activeTab === 'Passes' && <PassesAdmin />}
             {activeTab === 'Enrollments' && <EnrollmentsTab />}
             {activeTab === 'Schools' && <SeminarsTab />}
             {activeTab === 'Surveys' && <SurveysTab />}

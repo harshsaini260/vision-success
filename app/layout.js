@@ -101,7 +101,7 @@ const jsonLd = {
         postalCode: '174303',
         addressCountry: 'IN',
       },
-      geo: { '@type': 'GeoCoordinates', latitude: 31.4686, longitude: 76.2655 },
+      geo: { '@type': 'GeoCoordinates', latitude: 31.4678283, longitude: 76.2609163 },   // the Google Maps pin, read 28 Nov 2026
       hasMap: 'https://www.google.com/maps/search/?api=1&query=Vision+Success+Coaching+Institute+Una+Himachal+Pradesh',
       areaServed: [
         ...['Una', 'Amb', 'Bangana', 'Haroli', 'Daulatpur', 'Mehatpur'].map((name) => ({ '@type': 'City', name })),

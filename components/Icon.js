@@ -34,6 +34,9 @@ const P = {
   arrowUp: <path d="M12 19V5.5M6.5 11 12 5.5 17.5 11" />,
   arrowDown: <path d="M12 5v13.5M6.5 13 12 18.5 17.5 13" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  qr: <><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><path d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM14 20h.5M20 14v.5" /></>,
+  wallet: <><rect x="3" y="6" width="18" height="13" rx="2.5" /><path d="M3 10h18M15.5 14.5h2" /></>,
+  share: <><path d="M12 15V4M8 7.5 12 3.5l4 4" /><path d="M6.5 11v7.5c0 .8.7 1.5 1.5 1.5h8c.8 0 1.5-.7 1.5-1.5V11" /></>,
 }
 
 const BRAND = {

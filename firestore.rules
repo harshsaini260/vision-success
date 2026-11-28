@@ -128,6 +128,47 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // ═══ THE VISION PASS (/pass/<code>, lib/pass.js) ═══
+    // The code is the key: 8 letters from 32, so a pass can be read by
+    // whoever holds its link and by nobody else, because nobody can list
+    // them. A pass carries a first name, never a phone number.
+    // The public may create only a fresh guest pass (a booked demo class),
+    // in exactly these fields: never a student card, never points, never
+    // already stamped. Stamps and points are staff only.
+    match /passes/{code} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if isAdmin() || (
+        code.matches('^[A-HJ-NP-Z2-9]{8}$')
+        && request.resource.data.keys().hasOnly(['code', 'kind', 'first', 'course', 'when', 'createdAtISO', 'updatedAt', 'redeemedAt', 'visits', 'points'])
+        && request.resource.data.code == code
+        && request.resource.data.kind == 'guest'
+        && request.resource.data.first is string && request.resource.data.first.size() <= 40
+        && request.resource.data.course is string && request.resource.data.course.size() <= 80
+        && request.resource.data.when is string && request.resource.data.when.size() <= 80
+        && request.resource.data.redeemedAt == ''
+        && request.resource.data.visits == 0
+        && request.resource.data.points == 0);
+      allow update, delete: if isAdmin();
+    }
+    // Which phones saved which pass, written by the site's Apple Wallet
+    // update service (app/api/wallet). A push token only works with the
+    // institute's own certificate, so these hold nothing worth stealing;
+    // each document is bounded so it cannot be used as free storage.
+    match /walletDevices/{device} {
+      allow get: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['serials', 'at'])
+        && request.resource.data.serials is list && request.resource.data.serials.size() <= 20;
+      allow list, delete: if isAdmin();
+    }
+    match /passPush/{code} {
+      allow get: if true;
+      allow create, update: if code.matches('^[A-HJ-NP-Z2-9]{8}$')
+        && request.resource.data.keys().hasOnly(['tokens', 'at'])
+        && request.resource.data.tokens is map && request.resource.data.tokens.size() <= 10;
+      allow list, delete: if isAdmin();
+    }
+
     // ═══════════════ 2. ROLE MAPPING ═══════════════
     // A signed-in user may create ONLY their own doc once (first-run admin
     // bootstrap) and can never update it, so roles can't be self-escalated.

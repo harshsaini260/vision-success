@@ -5,10 +5,12 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useSearchParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
+import { collection, addDoc, doc, setDoc, serverTimestamp } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { SITE, wa, COURSE_OPTIONS } from '@/lib/site'
 import { playFanfare } from '@/lib/fanfare'
+import { newCode, guestPass, passUrl, PASS_PATH } from '@/lib/pass'
+import { PassCard } from '@/components/pass/VisionPass'
 
 const COURSES = COURSE_OPTIONS
 
@@ -130,7 +132,7 @@ function StepProgress({ current }) {
 }
 
 /* ─── SUCCESS SCREEN ─── */
-function SuccessScreen({ name, course, booking }) {
+function SuccessScreen({ name, course, booking, pass }) {
   // Full booking details, prefilled for the institute's WhatsApp
   const notifyWa = wa(
     `🎖️ NEW FREE DEMO BOOKING — Vision Success\n\n` +
@@ -139,7 +141,9 @@ function SuccessScreen({ name, course, booking }) {
       `🏫 Class: ${booking?.currentClass || '-'}\n` +
       `📍 City: ${booking?.city || '-'}\n` +
       `📚 Course: ${course}\n` +
-      `🗓️ Preferred: ${booking?.preferredDate || '-'} at ${booking?.preferredTime || '-'}\n\n` +
+      `🗓️ Preferred: ${booking?.preferredDate || '-'} at ${booking?.preferredTime || '-'}\n` +
+      (pass ? `🎟️ Vision Pass: ${passUrl(pass.code)}\n` : '') +
+      `\n` +
       `Please confirm my slot!`
   )
 
@@ -203,6 +207,17 @@ function SuccessScreen({ name, course, booking }) {
         We&apos;ll call you within <strong className="text-white">24 hours</strong> to confirm your session.
       </motion.p>
 
+      {pass && (
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, type: 'spring', stiffness: 140, damping: 18 }} className="mb-8 text-left">
+          <p className="text-center text-xs font-semibold uppercase tracking-[0.16em] mb-3" style={{ color: 'var(--accent)' }}>Your Vision Pass is ready</p>
+          <PassCard p={pass} compact />
+          <a href={`${PASS_PATH}/${pass.code}`} className="mt-4 inline-flex w-full items-center justify-center gap-2 px-8 py-4 rounded-2xl font-bold text-base" style={{ background: 'linear-gradient(180deg,#F2E3B3,#D2B463)', color: 'var(--ink)' }}>
+            🎟️ Open my pass: QR, wallet, directions
+          </a>
+          <p className="text-center text-xs text-gray-500 mt-2">Show it at the desk for your free demo class and free counselling.</p>
+        </motion.div>
+      )}
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -252,6 +267,7 @@ function BookingFlow() {
   const [selectedCourse, setSelectedCourse] = useState('')
   const [failedData, setFailedData] = useState(null)
   const [bookedData, setBookedData] = useState(null)
+  const [pass, setPass] = useState(null)
   const [todayStr, setTodayStr] = useState('')
 
   const { register, handleSubmit, trigger, getValues, formState: { errors } } = useForm({ mode: 'onChange' })
@@ -295,13 +311,19 @@ function BookingFlow() {
     setSubmitting(true)
     setFailedData(null)
     try {
+      // The Vision Pass first, so the appointment can point at it. A pass that will not save never blocks the booking.
+      const code = newCode()
+      const p = guestPass(code, payload)
+      const made = await setDoc(doc(db, 'passes', code), p).then(() => p, (e) => { console.error('Vision Pass not saved:', e); return null })
       await addDoc(collection(db, 'appointments'), {
         ...payload,
+        ...(made ? { passCode: code } : {}),
         timestamp: serverTimestamp(),
         createdAtISO: new Date().toISOString(),
       })
       toast.success("Booking confirmed! We'll call you soon.")
       setBookedData(payload)
+      setPass(made)
       setSubmitted(true)
     } catch (err) {
       console.error('Booking submit failed:', err)
@@ -334,7 +356,7 @@ function BookingFlow() {
               backdropFilter: 'blur(16px)',
             }}
           >
-            <SuccessScreen name={formData.fullName || 'Champion'} course={selectedCourse} booking={bookedData} />
+            <SuccessScreen name={formData.fullName || 'Champion'} course={selectedCourse} booking={bookedData} pass={pass} />
           </div>
         </div>
       </div>
