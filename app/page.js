@@ -27,6 +27,7 @@ import HomeOpening from '@/components/surinder/HomeOpening'
 import NdaProof from '@/components/cadets/NdaProof'
 import ChildrensDay from '@/components/ChildrensDay'
 import CrashBand from '@/components/crash/CrashBand'
+import ParentsFilm from '@/components/parents/ParentsFilm'
 import { BEST_NDA_FAQ } from '@/lib/cadets'
 import Motto from '@/components/Motto'
 import { playFanfare } from '@/lib/fanfare'
@@ -1530,6 +1531,9 @@ export default function HomePage() {
 
       {/* ─── WHY FAMILIES TRUST US — credibility (shows always) ─── */}
       <TrustPillars />
+
+      {/* ─── FOR PARENTS — "has anyone truly evaluated your child?" (#parents) ─── */}
+      <ParentsFilm />
 
       {/* ─── FAQ ─── */}
       <section className="section-padding" style={{ background: 'var(--ink-2)' }}>

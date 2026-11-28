@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import useFilm from '@/components/film/useFilm'
-import { filmFiles } from '@/lib/films'
+import PhoneFilm from '@/components/film/PhoneFilm'
 import { CRASH, PAINS, GETS, CRASH_FAQ, WA_ROADMAP, waReserve } from '@/lib/crash'
 import { PHOTO, img, srcSet, SURINDER_PATH } from '@/lib/surinder'
 import { rupees } from '@/lib/fees'
@@ -25,32 +24,6 @@ function useDaysLeft() {
     setD(Math.ceil(ms / 86400000))
   }, [])
   return d
-}
-
-function Film() {
-  const files = filmFiles(CRASH.film)
-  const film = useFilm(files, { threshold: 0.3 })
-  return (
-    <figure className="cc-film">
-      <div className="cc-phone">
-        <video
-          ref={film.ref}
-          poster={files.poster}
-          muted
-          loop
-          playsInline
-          preload="none"
-          onClick={film.toggle}
-          aria-label="Surinder Sir on the Board Crash Course: 1 month, full syllabus revision, 3 mock tests checked on the board pattern"
-        />
-        <button type="button" className={`cc-sound ${film.sound ? 'is-on' : ''}`} onClick={film.listen} aria-pressed={film.sound}>
-          <Icon name={film.sound ? 'speaker' : 'speakerOff'} size={15} />
-          <span>{film.sound ? 'Sound on' : 'Hear Surinder Sir'}</span>
-        </button>
-        <span className="cc-progress" aria-hidden><i style={{ transform: `scaleX(${film.progress})` }} /></span>
-      </div>
-    </figure>
-  )
 }
 
 function Picker() {
@@ -121,7 +94,7 @@ export default function CrashCourse() {
               </a>
             </div>
           </div>
-          <Film />
+          <PhoneFilm stem={CRASH.film} label="Surinder Sir on the Board Crash Course: 1 month, full syllabus revision, 3 mock tests checked on the board pattern" />
         </div>
       </section>
 
