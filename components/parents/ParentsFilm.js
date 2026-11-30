@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import PhoneFilm from '@/components/film/PhoneFilm'
-import { SITE, wa } from '@/lib/site'
+import { SITE, STUDIO, wa } from '@/lib/site'
 import { CRASH_PATH } from '@/lib/crash'
 import Icon from '@/components/Icon'
 import Scribble from '@/components/Scribble'
@@ -79,6 +79,25 @@ export default function ParentsFilm() {
             </li>
           ))}
         </ul>
+      </div>
+      {/* the third film: Surinder Sir hands his students the mic (Desktop\documentary ad\doc_ad.py) */}
+      <div className="cc-wrap pf-grid pf-second">
+        <div className="pf-copy">
+          <p className="cc-kicker">Unscripted · in their own words</p>
+          <h3 className="pf-title pf-title--sm">
+            Don’t take our word for it. <em>Ask our students.</em>
+          </h3>
+          <p className="cc-body">
+            Surinder Sir handed his students the mic and asked what they really think: of his teaching, of the teachers,
+            of Vision Success. This is what they said.
+          </p>
+          <p className="pf-credit">Directed by {STUDIO.founder}</p>
+        </div>
+        <PhoneFilm
+          stem="unscripted"
+          label="Unscripted: Surinder Sir asks his students what they think. Sir, aapka teaching style kaafi accha hai. Yahan ke teachers bahut acche hain, acchi education dete hain."
+          listen="Hear the students"
+        />
       </div>
     </section>
   )
