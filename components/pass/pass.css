@@ -264,3 +264,45 @@
   .vp-card, .vp-card-in, .vp-stamp, .vp-bubble, .vp-holo, .vp-radar span, .vp-live.is-live span, .vp-ladder::after { animation: none !important; transition: none !important; }
   .vp-card { transform: none; }
 }
+
+/* ── the engraved Pola (pola-ink-gold.webp): pen work on the note, so no glow, a touch of light */
+.vp-pola { filter: none; opacity: 0.92; mix-blend-mode: screen; height: 82%; right: -2%; bottom: -4%; }
+
+/* ── today at the door ── */
+.vp-door { display: inline-flex; align-items: center; gap: 0.55rem; margin: 0.2rem 0 1rem; padding: 0.55rem 0.9rem; border-radius: 99px; font: 600 0.88rem/1.2 var(--font-ui); background: rgba(232, 240, 247, 0.06); border: 1px solid var(--hairline); }
+.vp-door span { width: 9px; height: 9px; border-radius: 50%; background: #93A0B0; flex: none; }
+.vp-door--in { color: #CFF5DD; border-color: rgba(61, 220, 132, 0.45); }
+.vp-door--in span { background: #3DDC84; animation: vp-pulse 2s infinite; }
+.vp-door--left { color: var(--accent-light); }
+.vp-door--left span { background: var(--accent); }
+.vp-enrol { padding: 1.3rem; border-radius: 20px; background: var(--ink-3); border: 1px solid rgba(var(--accent-rgb), 0.25); }
+.vp-facts--enrol { grid-template-columns: 1fr 1fr; }
+
+/* ── the ticket on paper ── */
+.vp-print { display: none; }
+@media print {
+  @page { size: A5 portrait; margin: 9mm; }
+  html, body { background: #fff !important; }
+  body * { visibility: hidden !important; }
+  .vp-print, .vp-print * { visibility: visible !important; }
+  .vp-print { display: block !important; position: absolute; left: 0; top: 0; width: 100%; color: #14161c; font-family: var(--font-ui); }
+  .vp-desk, .vp-bubble { display: none !important; }
+}
+.vpp-ticket { display: grid; grid-template-columns: 1fr 34%; border: 2px solid #14161c; border-radius: 14px; overflow: hidden; outline: 1px solid #14161c; outline-offset: 3px; }
+.vpp-main { position: relative; padding: 7mm 6mm 6mm; min-height: 105mm; }
+.vpp-head { display: flex; align-items: center; gap: 3mm; }
+.vpp-head img { width: 12mm; height: auto; }
+.vpp-head b { display: block; font: 800 15pt/1 var(--font-engrave); letter-spacing: 0.22em; }
+.vpp-head span { display: block; margin-top: 1mm; font-size: 7.5pt; line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; color: #4a4f5c; }
+.vpp-kind { margin: 5mm 0 1mm; font: 700 8pt/1.2 var(--font-ui); letter-spacing: 0.18em; text-transform: uppercase; color: #7a5e1c; }
+.vpp-name { margin: 0 0 4mm; font: 700 22pt/1.05 var(--font-display); max-width: 70%; }
+.vpp-facts { margin: 0; display: grid; gap: 2mm; max-width: 57%; position: relative; z-index: 1; }
+.vpp-facts dt { font: 700 6.5pt/1 var(--font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: #6b6f7a; }
+.vpp-facts dd { margin: 0.6mm 0 0; font: 500 9.5pt/1.3 var(--font-ui); }
+.vpp-pola { position: absolute; right: 1mm; bottom: 2mm; width: 38%; height: auto; opacity: 0.9; }
+.vpp-stub { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5mm; padding: 5mm 4mm; border-left: 2px dashed #14161c; text-align: center; }
+.vpp-stub .vp-qr { width: 100%; height: auto; }
+.vpp-stub b { font: 700 12pt/1 ui-monospace, Consolas, monospace; letter-spacing: 0.12em; }
+.vpp-stub span { font-size: 8pt; font-weight: 600; }
+.vpp-stub em { font-style: normal; font: 800 8pt/1 var(--font-engrave); letter-spacing: 0.12em; color: #b2321f; border: 1.5px solid #b2321f; border-radius: 4px; padding: 1.5mm 2mm; }
+.vpp-foot { margin: 4mm 0 0; text-align: center; font-size: 7.5pt; color: #4a4f5c; }

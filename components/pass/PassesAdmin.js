@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
-import { collection, doc, getDocs, setDoc } from 'firebase/firestore'
+import { collection, doc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
-import { PASS_CODE, PASS_PATH, fmtCode, newCode, passUrl, studentPass, tierOf } from '@/lib/pass'
+import { PASS_CODE, PASS_PATH, clock, fmtCode, istDay, newCode, passUrl, studentPass, tierOf } from '@/lib/pass'
+import DoorScanner from '@/components/pass/DoorScanner'
 
 /* ─── ADMIN · VISION PASSES ───
    Every pass in one place: the guest passes booked demo classes made, and
@@ -28,6 +29,49 @@ const chip = (on) => ({
   color: on ? 'var(--accent)' : 'rgba(240,234,214,0.55)',
 })
 
+/* Who came through the door today: every enrolled student's record for today, refreshed after each scan and each minute.
+   shortcut: one query per student (no collection-group index needed), fine for a few hundred students; past that, one
+   collectionGroup('attendance') query on date with its index. */
+function TodayAtDoor({ students, tick }) {
+  const [rows, setRows] = useState(null)
+  useEffect(() => {
+    let alive = true
+    const load = async () => {
+      const { start, end } = istDay()
+      const got = await Promise.all(students.map(async (s) => {
+        try {
+          const q = await getDocs(query(collection(db, 'students', s.id, 'attendance'), where('date', '>=', start), where('date', '<', end)))
+          const d = q.docs.map((x) => x.data()).find((x) => x.inTime) || null
+          return d && { name: s.name, inAt: d.inAt, inTime: d.inTime, outAt: d.outAt, outTime: d.outTime }
+        } catch { return null }
+      }))
+      if (alive) setRows(got.filter(Boolean).sort((a, b) => String(b.inAt || b.inTime).localeCompare(String(a.inAt || a.inTime))))
+    }
+    load()
+    const t = setInterval(load, 60000)
+    return () => { alive = false; clearInterval(t) }
+  }, [students, tick])
+  const inside = (rows || []).filter((r) => !r.outTime).length
+  return (
+    <section className="glass-card rounded-2xl p-4 space-y-2" aria-label="At the door today">
+      <div className="flex items-center justify-between">
+        <div className="font-semibold text-white">At the door today</div>
+        <div className="text-xs text-gray-400">{rows ? `${inside} inside · ${rows.length - inside} gone home` : 'Loading…'}</div>
+      </div>
+      {rows && rows.length === 0 && <div className="text-sm text-gray-500">Nobody scanned in yet today.</div>}
+      {(rows || []).map((r) => (
+        <div key={r.name} className="flex items-center justify-between text-sm py-1.5" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+          <span className="text-white">{r.name}</span>
+          <span className="text-gray-300">
+            <b style={{ color: '#7CF0AE' }}>IN</b> {r.inAt ? clock(r.inAt) : r.inTime}
+            {r.outTime ? <>  ·  <b style={{ color: 'var(--accent-light)' }}>OUT</b> {r.outAt ? clock(r.outAt) : r.outTime}</> : <span className="text-gray-500">  ·  inside</span>}
+          </span>
+        </div>
+      ))}
+    </section>
+  )
+}
+
 export default function PassesAdmin() {
   const [passes, setPasses] = useState([])
   const [students, setStudents] = useState([])
@@ -35,6 +79,7 @@ export default function PassesAdmin() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [code, setCode] = useState('')
+  const [tick, setTick] = useState(0)
 
   useEffect(() => {
     ;(async () => {
@@ -52,6 +97,7 @@ export default function PassesAdmin() {
   }, [])
 
   const cardOf = useMemo(() => Object.fromEntries(passes.filter((p) => p.kind === 'student').map((p) => [p.studentId, p])), [passes])
+  const names = useMemo(() => Object.fromEntries(students.map((s) => [s.id, s.name])), [students])
   const guests = passes.filter((p) => p.kind !== 'student')
   const without = students.filter((s) => !cardOf[s.id])
 
@@ -60,7 +106,11 @@ export default function PassesAdmin() {
     const made = []
     for (const s of list) {
       const p = studentPass(newCode(), s)
-      try { await setDoc(doc(db, 'passes', p.code), p); made.push(p) } catch (e) { console.error(e); toast.error(`Could not issue ${s.name}'s card`) }
+      try {
+        await setDoc(doc(db, 'passes', p.code), p)
+        await updateDoc(doc(db, 'students', s.id), { passCode: p.code })   // so the student and parent find it in the portal
+        made.push(p)
+      } catch (e) { console.error(e); toast.error(`Could not issue ${s.name}'s card`) }
     }
     setPasses((prev) => [...made, ...prev])
     if (made.length) toast.success(made.length === 1 ? `Card issued to ${list[0].name}` : `${made.length} cards issued`)
@@ -81,9 +131,12 @@ export default function PassesAdmin() {
       <div>
         <h2 className="text-xl font-semibold text-white" style={{ fontFamily: 'var(--font-display)' }}>Vision Passes</h2>
         <p className="text-sm text-gray-400 mt-1">
-          At the desk: scan a student&apos;s QR with this phone&apos;s camera. The pass opens with the desk buttons under it.
+          At the door: start the scanner and hold up any ticket. Students are marked in, then out, and their parents see it in the portal.
         </p>
       </div>
+
+      <DoorScanner names={names} onScan={() => setTick((t) => t + 1)} />
+      <TodayAtDoor students={students} tick={tick} />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
@@ -139,11 +192,13 @@ export default function PassesAdmin() {
               <div className="flex-1 min-w-[12rem]">
                 <div className="font-semibold text-white">{s.name}</div>
                 <div className="text-xs text-gray-400">{[s.batch || s.classGroup, s.board, s.rollNo && `Roll ${s.rollNo}`].filter(Boolean).join(' · ')}</div>
+                <div className="text-xs text-gray-500">{[s.fatherName && `Parent: ${s.fatherName}`, s.phone].filter(Boolean).join(' · ')}</div>
               </div>
               {p ? (
                 <>
                   <span className="text-xs px-3 py-1.5 rounded-lg" style={chip(true)}>{tierOf(p.points).tier.name} · {p.points} pts{p.est ? ` · est ${p.est}%` : ''}</span>
                   <a href={`${PASS_PATH}/${p.code}`} target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1.5 rounded-lg" style={chip(false)}>Open card · {fmtCode(p.code)}</a>
+                  <a href={`${PASS_PATH}/${p.code}?print=1`} target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1.5 rounded-lg" style={chip(false)}>🖨 Print card</a>
                   <a href={sendCard(s, p)} target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1.5 rounded-lg" style={{ background: 'rgba(37,211,102,0.1)', border: '1px solid rgba(37,211,102,0.35)', color: '#25D366' }}>💬 Send on WhatsApp</a>
                 </>
               ) : (
@@ -155,15 +210,16 @@ export default function PassesAdmin() {
       </section>
 
       <section className="space-y-3">
-        <h3 className="text-lg font-semibold text-white" style={{ fontFamily: 'var(--font-display)' }}>Guest passes from bookings ({guests.length})</h3>
+        <h3 className="text-lg font-semibold text-white" style={{ fontFamily: 'var(--font-display)' }}>Tickets from bookings: demo classes and crash-course seats ({guests.length})</h3>
         {guests.length === 0 && <div className="text-gray-500 text-sm">None yet. Every demo class booked on the website makes one.</div>}
         {guests.map((p) => (
           <div key={p.code} className="glass-card rounded-2xl p-4 flex flex-wrap items-center gap-3">
             <div className="flex-1 min-w-[12rem]">
-              <div className="font-semibold text-white">{p.first} <span className="text-gray-500 font-normal text-xs ml-1">{fmtCode(p.code)}</span></div>
+              <div className="font-semibold text-white">{p.first} <span className="text-gray-500 font-normal text-xs ml-1">{fmtCode(p.code)}</span>
+                <span className="text-[10px] ml-2 px-2 py-0.5 rounded-md" style={chip(p.kind === 'crash')}>{p.kind === 'crash' ? 'CRASH COURSE SEAT' : 'DEMO CLASS'}</span></div>
               <div className="text-xs text-gray-400">{[p.course, p.when].filter(Boolean).join(' · ')}</div>
             </div>
-            <span className="text-xs px-3 py-1.5 rounded-lg" style={chip(!!p.redeemedAt)}>{p.redeemedAt ? `Redeemed ${new Date(p.redeemedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : 'Not yet redeemed'}</span>
+            <span className="text-xs px-3 py-1.5 rounded-lg" style={chip(!!p.redeemedAt)}>{p.redeemedAt ? `${p.kind === 'crash' ? 'Joined' : 'Redeemed'} ${new Date(p.redeemedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : p.kind === 'crash' ? 'Reserved, not yet joined' : 'Not yet redeemed'}</span>
             <a href={`${PASS_PATH}/${p.code}`} target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1.5 rounded-lg" style={chip(false)}>Open · stamp</a>
           </div>
         ))}

@@ -128,3 +128,15 @@
 .ccb-btn { margin-top: 12px; min-height: 46px; padding: 0 18px; font-size: 0.88rem; white-space: nowrap; }
 @media (hover: hover) { .ccb-card:hover { transform: translateY(-3px); border-color: var(--accent); } }
 @media (min-width: 900px) { .ccb { padding: 56px 48px; } .ccb-card { grid-template-columns: 170px minmax(0, 1fr); gap: 32px; padding: 26px; } .ccb-img { width: 170px; height: 302px; } }
+
+/* reserving a seat (Picker) and the ticket it hands over */
+.cc-fields { display: grid; gap: 10px; margin-top: 16px; }
+.cc-fields label { display: grid; gap: 6px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bone-dim); }
+.cc-fields input { min-height: 50px; padding: 0 14px; border-radius: 14px; border: 1px solid rgba(232, 240, 247, 0.18); background: rgba(5, 9, 15, 0.6); color: var(--bone); font: 500 16px/1 var(--font-ui); letter-spacing: 0; text-transform: none; }
+.cc-fields input:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+.cc-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.cc-err { margin-top: 10px; color: #F2A097; font-size: 0.9rem; font-weight: 600; }
+.cc-wa-alt { display: block; margin-top: 12px; text-align: center; font-size: 0.85rem; color: var(--bone-dim); text-decoration: underline; text-underline-offset: 3px; }
+.cc-ticket { display: grid; gap: 12px; }
+.cc-ticket .cc-btn--wide { margin-top: 0; }
+.cc-ticket-note { font-size: 0.85rem; line-height: 1.5; color: var(--bone-dim); }

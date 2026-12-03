@@ -132,7 +132,8 @@ service cloud.firestore {
     // The code is the key: 8 letters from 32, so a pass can be read by
     // whoever holds its link and by nobody else, because nobody can list
     // them. A pass carries a first name, never a phone number.
-    // The public may create only a fresh guest pass (a booked demo class),
+    // The public may create only a fresh guest pass (a booked demo class, or
+    // a Board Crash Course seat, kind 'crash'),
     // in exactly these fields: never a student card, never points, never
     // already stamped. Stamps and points are staff only.
     match /passes/{code} {
@@ -142,7 +143,7 @@ service cloud.firestore {
         code.matches('^[A-HJ-NP-Z2-9]{8}$')
         && request.resource.data.keys().hasOnly(['code', 'kind', 'first', 'course', 'when', 'createdAtISO', 'updatedAt', 'redeemedAt', 'visits', 'points'])
         && request.resource.data.code == code
-        && request.resource.data.kind == 'guest'
+        && request.resource.data.kind in ['guest', 'crash']
         && request.resource.data.first is string && request.resource.data.first.size() <= 40
         && request.resource.data.course is string && request.resource.data.course.size() <= 80
         && request.resource.data.when is string && request.resource.data.when.size() <= 80

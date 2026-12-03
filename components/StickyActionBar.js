@@ -10,7 +10,7 @@ import { usePathname } from 'next/navigation'
 import { SITE, wa } from '@/lib/site'
 import Icon from '@/components/Icon'
 
-const HIDE_ON = ['/sat', '/hello', '/start', '/appointment', '/enroll', '/admin', '/pass']
+const HIDE_ON = ['/sat', '/hello', '/start', '/appointment', '/enroll', '/admin', '/pass', '/portal']
 
 export default function StickyActionBar() {
   const pathname = usePathname() || '/'

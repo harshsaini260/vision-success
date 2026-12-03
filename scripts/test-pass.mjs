@@ -103,3 +103,22 @@ const [, body] = save.split('/save/')[1].split('.')
 assert.equal(JSON.parse(Buffer.from(body, 'base64url')).payload.genericObjects[0].id, go.id)
 
 console.log('vision pass: all checks passed')
+
+// ── crash seats and the door (lib/pass.js)
+{
+  const c = P.crashPass('ABCD2345', { fullName: 'riya verma', klass: 'Class 12', subjects: ['Maths', 'Physics'], startLabel: '8 December' })
+  assert.deepEqual(Object.keys(c).sort(), ['code', 'course', 'createdAtISO', 'first', 'kind', 'points', 'redeemedAt', 'updatedAt', 'visits', 'when'], 'crash fields must match firestore.rules')
+  assert.deepEqual(P.crashSubjects(c), ['Maths', 'Physics'])
+  const wc = W.passJson(c)
+  assert.equal(wc.storeCard.secondaryFields[1].value, '₹10,000')
+  assert.equal(W.googleObject(c).subheader.defaultValue.value.startsWith('Reserved'), true)
+  const t0 = new Date('2026-12-03T10:32:00Z')                     // 16:02 in India
+  const s1 = P.doorStep(null, t0)
+  assert.equal(s1.dir, 'in'); assert.equal(s1.fields.inTime, '16:02')
+  assert.equal(P.doorStep({ inTime: '16:02', inAt: t0.toISOString() }, new Date(t0.getTime() + 20000)).dir, 'again')
+  const s2 = P.doorStep({ inTime: '16:02', inAt: t0.toISOString(), outTime: '' }, new Date('2026-12-03T12:47:00Z'))
+  assert.equal(s2.dir, 'out'); assert.equal(s2.fields.outTime, '18:17')
+  assert.equal(P.doorStep({ inTime: '16:02', outTime: '18:17' }).dir, 'done')
+  assert.equal(P.istDay(new Date('2026-12-03T20:00:00Z')).ymd, '2026-12-04')    // 01:30 the next day in India
+  console.log('crash seats and the door: checks passed')
+}

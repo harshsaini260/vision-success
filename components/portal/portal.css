@@ -1,0 +1,33 @@
+/* ─── /portal (components/portal/Portal.js): the pass page's look (vp-) plus these ─── */
+.pt-wrap { max-width: 980px; margin: 0 auto; }
+.pt-signin { max-width: 440px; margin: 0 auto; display: grid; gap: 0.9rem; text-align: left; position: relative; }
+.pt-pola { width: 150px; height: auto; margin: 0 auto 0.5rem; opacity: 0.95; }
+.pt-field { display: grid; gap: 0.35rem; font: 700 0.74rem/1 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bone-dim); }
+.pt-field input { min-height: 52px; padding: 0 0.9rem; border-radius: 14px; border: 1px solid var(--hairline); background: rgba(0, 0, 0, 0.3); color: var(--bone); font: 500 16px/1 var(--font-ui); letter-spacing: 0; text-transform: none; }
+.pt-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pt-msg { margin: 0; color: #F2A097; font: 600 0.9rem/1.4 var(--font-ui); }
+.pt-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.2rem; }
+.pt-sub { margin: 0.4rem 0 0; font: 500 0.92rem/1.4 var(--font-ui); color: var(--bone-dim); }
+
+.pt-door { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.1rem; border-radius: 18px; font: 600 1.05rem/1.35 var(--font-ui); background: var(--ink-3); border: 1px solid var(--hairline); }
+.pt-door span { width: 12px; height: 12px; border-radius: 50%; flex: none; background: #93A0B0; }
+.pt-door--in { border-color: rgba(61, 220, 132, 0.5); color: #DFFBE9; background: linear-gradient(135deg, rgba(61, 220, 132, 0.14), var(--ink-3) 60%); }
+.pt-door--in span { background: #3DDC84; animation: vp-pulse 2s infinite; }
+.pt-door--left { border-color: rgba(var(--accent-rgb), 0.45); color: var(--accent-light); }
+.pt-door--left span { background: var(--accent); }
+
+.pt-grid { display: grid; gap: 1rem; margin-top: 1rem; }
+.pt-side { display: grid; gap: 1rem; align-content: start; }
+.pt-card { padding: 1.2rem; border-radius: 20px; background: var(--ink-3); border: 1px solid var(--hairline); }
+.pt-days { list-style: none; margin: 0; padding: 0; max-height: 520px; overflow: auto; }
+.pt-days li { display: grid; grid-template-columns: 6.5rem 1fr; column-gap: 0.8rem; padding: 0.65rem 0; border-top: 1px solid var(--hairline); font: 500 0.9rem/1.35 var(--font-ui); }
+.pt-days b { font-weight: 600; color: var(--bone); }
+.pt-days span { color: #CFF5DD; }
+.pt-days small { grid-column: 2; color: var(--bone-dim); font-size: 0.8rem; }
+.pt-days .is-absent span { color: #F2A097; }
+.pt-bar { height: 10px; border-radius: 99px; background: rgba(232, 240, 247, 0.1); overflow: hidden; margin-top: 0.4rem; }
+.pt-bar i { display: block; height: 100%; background: linear-gradient(90deg, #9C8138, #F2E3B3); }
+.pt-note { margin: 0; font: 600 1.35rem/1.35 var(--font-hand); color: var(--accent-light); }
+@media (min-width: 860px) {
+  .pt-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+}

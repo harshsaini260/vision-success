@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "wallet"
 OUT.mkdir(parents=True, exist_ok=True)
 CREST = Image.open(ROOT / "public/images/shield.png").convert("RGBA")
-POLA = Image.open(ROOT / "public/images/pola/pola-3d-left-640.webp").convert("RGBA")
+POLA = Image.open(ROOT / "public/images/pola/pola-ink-gold.webp").convert("RGBA")   # engraved, like the card
 
 INK = (8, 20, 40)
 NAVY = (20, 41, 70)

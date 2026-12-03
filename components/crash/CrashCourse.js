@@ -3,6 +3,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import PhoneFilm from '@/components/film/PhoneFilm'
+import { PassCard } from '@/components/pass/VisionPass'
+import { crashPass, newCode, passUrl, PASS_PATH } from '@/lib/pass'
+import { saveLead, trackLead } from '@/lib/leads'
+import { SITE, wa } from '@/lib/site'
 import { CRASH, PAINS, GETS, CRASH_FAQ, WA_ROADMAP, waReserve } from '@/lib/crash'
 import { PHOTO, img, srcSet, SURINDER_PATH } from '@/lib/surinder'
 import { rupees } from '@/lib/fees'
@@ -26,15 +30,75 @@ function useDaysLeft() {
   return d
 }
 
+/* Reserving a seat: the booking goes to the admin's Appointments, the seat ticket (a Vision Pass, kind 'crash') is made
+   on the spot and shown here, and WhatsApp carries the ticket link to the institute. A ticket that will not save never
+   blocks the booking: saveLead falls back to WhatsApp. */
 function Picker() {
   const classes = Object.keys(CRASH.subjects)
   const [klass, setKlass] = useState(classes[1])
   const [picked, setPicked] = useState(['Maths'])
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [trap, setTrap] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [ticket, setTicket] = useState(null)
   const list = CRASH.subjects[klass]
   const chosen = useMemo(() => picked.filter((x) => list.includes(x)), [picked, list])
   const toggle = (x) => setPicked((p) => (p.includes(x) ? p.filter((y) => y !== x) : [...p, x]))
+
+  const reserve = async (e) => {
+    e.preventDefault()
+    if (trap) return
+    const n = name.trim(), ph = phone.replace(/\D/g, '').slice(-10)
+    if (n.length < 2) return setErr('Your name, please.')
+    if (!/^[6-9]\d{9}$/.test(ph)) return setErr('A 10-digit mobile number, please.')
+    if (!chosen.length) return setErr('Pick at least one subject.')
+    setErr('')
+    setBusy(true)
+    const code = newCode()
+    const pass = crashPass(code, { fullName: n, klass, subjects: chosen, startLabel: CRASH.startLabel })
+    let made = null
+    try {
+      const [{ doc, setDoc }, { db }] = await Promise.all([import('firebase/firestore'), import('@/lib/firebase')])
+      await setDoc(doc(db, 'passes', code), pass)
+      made = pass
+    } catch (e2) {
+      console.error('Seat ticket not saved:', e2)
+    }
+    const course = `${CRASH.name} — ${klass}: ${chosen.join(', ')}`
+    const msg = `Namaste ${SITE.contactName}! I have reserved a seat in the ${CRASH.name} (starts ${CRASH.startLabel}).\n` +
+      `Name: ${n}\nPhone: ${ph}\n${klass}: ${chosen.join(', ')} (${rupees(CRASH.price * chosen.length)})` + (made ? `\nMy ticket: ${passUrl(code)}` : '')
+    await saveLead('appointments', {
+      fullName: n, phone: ph, currentClass: klass, course, preferredDate: CRASH.start.slice(0, 10), preferredTime: '',
+      source: 'crash-course', ...(made ? { passCode: code } : {}),
+    }, msg)
+    trackLead('crash_course_seat', { value: CRASH.price * chosen.length, currency: 'INR' })
+    setTicket({ pass: made, msg })
+    setBusy(false)
+  }
+
+  if (ticket) {
+    return (
+      <div className="cc-picker cc-ticket" aria-live="polite">
+        <p className="cc-kicker">Seat reserved</p>
+        {ticket.pass ? (
+          <>
+            <PassCard p={ticket.pass} compact />
+            <a className="cc-btn cc-btn--gold cc-btn--wide" href={`${PASS_PATH}/${ticket.pass.code}`}>Open my ticket — print it or add it to Google Wallet</a>
+          </>
+        ) : (
+          <p className="cc-body">Your seat request is in. We will call you to confirm.</p>
+        )}
+        <a className="cc-btn cc-btn--ghost cc-btn--wide" href={wa(ticket.msg)} target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" size={18} /> Confirm on WhatsApp
+        </a>
+        <p className="cc-ticket-note">Pay the course fee at the desk when you join; the desk stamps your ticket. Questions: {SITE.phoneDisplay}.</p>
+      </div>
+    )
+  }
   return (
-    <div className="cc-picker">
+    <form className="cc-picker" onSubmit={reserve} noValidate>
       <div className="cc-seg" role="radiogroup" aria-label="Your class">
         {classes.map((c) => (
           <button key={c} type="button" role="radio" aria-checked={klass === c} className={klass === c ? 'is-on' : ''} onClick={() => setKlass(c)}>
@@ -56,10 +120,23 @@ function Picker() {
         <span>{chosen.length} subject{chosen.length === 1 ? '' : 's'}</span>
         <b>{rupees(CRASH.price * chosen.length)}</b>
       </div>
-      <a className="cc-btn cc-btn--gold cc-btn--wide" href={waReserve(klass, chosen)} target="_blank" rel="noopener noreferrer">
-        <Icon name="whatsapp" size={18} /> Reserve my seat
-      </a>
-    </div>
+      <div className="cc-fields">
+        <label>
+          <span>Student&rsquo;s name</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required maxLength={60} />
+        </label>
+        <label>
+          <span>Mobile (WhatsApp)</span>
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" required maxLength={14} />
+        </label>
+        <input className="cc-trap" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} aria-hidden />
+      </div>
+      {err && <p className="cc-err" role="alert">{err}</p>}
+      <button type="submit" className="cc-btn cc-btn--gold cc-btn--wide" disabled={busy}>
+        {busy ? 'Reserving…' : <>Reserve my seat &amp; get my ticket</>}
+      </button>
+      <a className="cc-wa-alt" href={waReserve(klass, chosen)} target="_blank" rel="noopener noreferrer">or reserve on WhatsApp</a>
+    </form>
   )
 }
 
