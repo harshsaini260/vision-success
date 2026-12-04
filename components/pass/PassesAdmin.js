@@ -859,16 +859,16 @@ export default function PassesAdmin() {
                           <div className="text-xs text-gray-400">
                             {[s.fatherName && `Parent: ${s.fatherName}`, s.phone].filter(Boolean).join(' · ')}
                           </div>
-                          {(s.studentAccount?.loginId || s.parentAccount?.loginId || s.noteAccessMode === 'custom') && (
+                          {(s.studentAccount?.id || s.studentAccount?.loginId || s.parentAccount?.id || s.parentAccount?.loginId || s.noteAccessMode === 'custom') && (
                             <div className="flex flex-wrap gap-1.5 mt-1.5">
-                              {s.studentAccount?.loginId && (
+                              {(s.studentAccount?.id || s.studentAccount?.loginId) && (
                                 <span className="text-[11px] px-2 py-0.5 rounded-md font-mono" style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.35)', color: '#6EE7B7' }}>
-                                  🔑 Student: {s.studentAccount.loginId}
+                                  🔑 Student: {s.studentAccount.id || s.studentAccount.loginId}
                                 </span>
                               )}
-                              {s.parentAccount?.loginId && (
+                              {(s.parentAccount?.id || s.parentAccount?.loginId) && (
                                 <span className="text-[11px] px-2 py-0.5 rounded-md font-mono" style={{ background: 'rgba(56,189,248,0.12)', border: '1px solid rgba(56,189,248,0.35)', color: '#7DD3FC' }}>
-                                  🔑 Parent: {s.parentAccount.loginId}
+                                  🔑 Parent: {s.parentAccount.id || s.parentAccount.loginId}
                                 </span>
                               )}
                               {s.noteAccessMode === 'custom' && (
