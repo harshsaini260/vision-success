@@ -554,8 +554,8 @@ export default function PassesAdmin() {
     }
   }
 
-  const triggerQuickDoor = (passCode, forceOut = false) => {
-    setExternalScan({ seq: Date.now(), code: passCode, forceOut, openNote: true })
+  const triggerQuickDoor = (passCode, forceOut = false, inspectOnly = false) => {
+    setExternalScan({ seq: Date.now(), code: passCode, forceOut, inspectOnly, openNote: true })
   }
 
   const printDeskBinder = () => {
@@ -901,7 +901,19 @@ export default function PassesAdmin() {
                               color: door?.inTime && !door?.outTime ? 'var(--accent-light)' : '#7CF0AE',
                             }}
                           >
-                            {door?.inTime && !door?.outTime ? 'Check OUT + Note' : door?.outTime ? 'Edit Daily Note' : 'Check IN'}
+                            {door?.inTime && !door?.outTime ? 'Check OUT + Rate' : door?.outTime ? 'Edit Daily Score' : 'Check IN'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => triggerQuickDoor(p.code, false, true)}
+                            className="text-xs px-3 py-1.5 rounded-lg font-semibold"
+                            style={{
+                              background: 'rgba(56,189,248,0.14)',
+                              border: '1px solid rgba(56,189,248,0.4)',
+                              color: '#7DD3FC',
+                            }}
+                          >
+                            ⌖ Jarvis HUD
                           </button>
                           <button
                             type="button"

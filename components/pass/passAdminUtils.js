@@ -39,16 +39,24 @@ export function dailyReportWaHref(s, today = {}, extra = {}) {
   const topic = extra.topic ?? today.topic ?? ''
   const mood = extra.mood ?? today.mood ?? ''
   const note = extra.note ?? today.note ?? ''
+  const rating = extra.rating ?? today.rating ?? null
+  const classesTaken = Array.isArray(extra.classesTaken) && extra.classesTaken.length
+    ? extra.classesTaken
+    : (Array.isArray(today.classesTaken) ? today.classesTaken : [])
+  const classesLine = classesTaken.length
+    ? classesTaken.map((c) => (c.time ? `${c.subject} (${c.time})` : c.subject)).join(', ')
+    : ''
 
   const lines = [
     `Namaste ${parentName}! Today's update for *${s.name}*${s.batch ? ` (${s.batch})` : ''}:`,
     `• Gate In: ${inText}`,
     outText ? `• Gate Out: ${outText}${dur ? ` (${dur})` : ''}` : `• Status: Currently at institute`,
-    topic ? `• Topic: ${topic}` : '',
-    mood ? `• Today's Tag: ${mood}` : '',
-    note ? `• Teacher Remark: "${note}"` : '',
+    rating ? `• Daily Class Performance: *${rating}/10*` : '',
+    classesLine ? `• Classes Attended: ${classesLine}` : (topic ? `• Topic: ${topic}` : ''),
+    mood ? `• Observation: ${mood}` : '',
+    note ? `• Harsh Sir Remark: "${note}"` : '',
     '',
-    `Live attendance, remarks & mock test scores: ${PORTAL_URL}`,
+    `Live timings, performance & handwritten notes: ${PORTAL_URL}`,
   ].filter(Boolean)
 
   return waHref(s.fatherPhone || s.parentPhone || s.phone, lines.join('\n'))

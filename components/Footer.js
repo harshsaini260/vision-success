@@ -117,6 +117,8 @@ export default function Footer() {
                 { href: '/biology-coaching-una', label: 'Biology Coaching' },
                 { href: '/enroll', label: 'Enroll Now' },
                 { href: '/materials', label: 'Materials' },
+                { href: '/notes', label: 'Handwritten Notes' },
+                { href: '/portal', label: 'Parent & Student Portal' },
                 { href: '/surinder', label: 'The Surinder' },
                 { href: '/reviews', label: 'Reviews' },
                 { href: '/appointment', label: 'Book Counseling' },

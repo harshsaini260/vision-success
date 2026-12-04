@@ -13,6 +13,8 @@ import { motion, useInView } from 'framer-motion'
 import { SITE, wa } from '@/lib/site'
 import { CATEGORIES, OUR_DOWNLOADS, OUR_TOOLS, CHEAT_SHEETS, OFFICIAL_LINKS } from '@/lib/resources'
 import MaterialVault from '@/components/MaterialVault'
+import HandwrittenReader from '@/components/portal/HandwrittenReader'
+import { MASTER_NOTES } from '@/lib/handwrittenNotes'
 
 function FadeIn({ children, delay = 0 }) {
   const ref = useRef()
@@ -84,13 +86,37 @@ export default function MaterialsPage() {
             <span className="text-gold-shimmer">Library</span>
           </h1>
           <p className="text-gray-400 max-w-xl mx-auto">
-            Our own study material — written here, sealed here, given away free. Plus the tools,
-            cheat sheets and official sources we point our own students to.
+            Our own handwritten Class 10–12 PCM &amp; PCB notebooks in Harsh Saini’s pen font, plus
+            sealed PDFs, free tools, cheat sheets, and verified exam sources.
           </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <a
+              href="#handwritten-notes"
+              className="btn-gold px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-2"
+            >
+              ✍ Jump to Handwritten Notes ({MASTER_NOTES.length})
+            </a>
+            <Link
+              href="/notes"
+              className="btn-ghost px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold"
+            >
+              Dedicated Reader Mode →
+            </Link>
+          </div>
         </motion.div>
       </div>
 
       <div className="max-w-5xl mx-auto px-4 py-12">
+        {/* ── HARSH SAINI HANDWRITTEN NOTES ENGINE (PUBLIC ACCESS) ── */}
+        <section id="handwritten-notes" className="mb-14 scroll-mt-24">
+          <HandwrittenReader
+            notes={MASTER_NOTES}
+            studentName="Library Reader"
+            kickerText="Written in Harsh Saini’s Actual Handwriting Font · Class 10–12 PCM & PCB"
+            headingNode={<>Handwritten <em>Notebooks</em> ({MASTER_NOTES.length} Chapters)</>}
+          />
+        </section>
+
         {/* CATEGORY FILTER */}
         <FadeIn>
           <div className="flex gap-2.5 flex-wrap mb-10 justify-center">

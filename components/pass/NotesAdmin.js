@@ -190,7 +190,7 @@ export default function NotesAdminTab() {
       {showComposer && (
         <form onSubmit={createNote} className="glass-card rounded-2xl p-4 sm:p-5 space-y-3 border border-[rgba(var(--accent-rgb),0.45)]">
           <h3 className="text-base font-semibold text-white" style={{ fontFamily: 'var(--font-display)' }}>
-            Author Custom Handwritten Note (Renders in Kalam Fountain-Pen Ink)
+            Author Custom Handwritten Note (Renders in Harsh Saini’s Own Font)
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <select value={klass} onChange={(e) => setKlass(e.target.value)} className="rounded-xl px-3 py-2 text-sm text-white" style={{ background: 'rgba(6,14,27,0.85)', border: '1px solid rgba(226,236,248,0.16)' }}>

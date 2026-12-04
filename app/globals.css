@@ -2,8 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Fonts load once via <link> in app/layout.js — the old duplicate
-   @import here was render-blocking and doubled the download. */
+/* Fonts load once via <link> in app/layout.js — plus Harsh Saini's genuine
+   handwritten vector font compiled from his real notebook pen strokes. */
+@font-face {
+  font-family: 'Harsh Saini Hand';
+  src: url('/fonts/HarshSainiHand.woff2') format('woff2'),
+       url('/fonts/HarshSainiHand.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* ===== THEME CSS VARIABLES =====
    Obsidian-sapphire ink paired with burnished champagne gold and ivory bone.
@@ -24,12 +32,12 @@
   --surface-glass: rgba(13, 27, 50, 0.78);
   --nav-scrolled: rgba(6, 14, 27, 0.90);
 
-  /* Three families: a high-contrast serif for voice, a neutral sans
-     for interface, and Caveat kept for handwritten marginalia. */
+  /* Three families: Cormorant for display voice, Inter for clean UI,
+     and Harsh Saini Hand for authentic ink notes & marginalia. */
   --font-display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
   --font-ui: 'Inter', -apple-system, sans-serif;
-  --font-hand: 'Kalam', 'Caveat', 'Segoe Script', cursive;
-  --font-pen: 'Kalam', 'Caveat', cursive;
+  --font-hand: 'Harsh Saini Hand', 'Kalam', 'Caveat', 'Segoe Script', cursive;
+  --font-pen: 'Harsh Saini Hand', 'Kalam', 'Caveat', cursive;
 
   /* ── The uniform (lib/defence.js) ──
      Two more voices for the defence pages only: an inscriptional capital

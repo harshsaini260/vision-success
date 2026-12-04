@@ -22,8 +22,8 @@ export default function Scribble({
     <span
       className={`inline-block ${className}`}
       style={{
-        fontFamily: "'Caveat', cursive",
-        fontWeight: 600,
+        fontFamily: "var(--font-pen, 'Harsh Saini Hand', 'Caveat', cursive)",
+        fontWeight: 500,
         color: COLORS[color] || COLORS.gold,
         fontSize: SIZES[size] || SIZES.base,
         transform: `rotate(${rotate}deg)`,

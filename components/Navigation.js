@@ -23,6 +23,8 @@ const primaryLinks = [
 ]
 
 const moreLinks = [
+  { href: '/notes', label: 'Handwritten Notes', hint: 'Harsh Saini font · Class 10–12' },
+  { href: '/portal', label: 'Parent & Student Portal', hint: 'Live timings, 1–10 score & notes' },
   { href: '/surinder', label: 'The Surinder', hint: 'The documentary' },
   { href: '/reviews', label: 'Reviews', hint: 'Wanted posters & 12 films' },
   { href: '/appointment', label: 'Book Counselling', hint: 'Sit down with us' },

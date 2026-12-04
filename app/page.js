@@ -30,6 +30,7 @@ import CrashBand from '@/components/crash/CrashBand'
 import ParentsFilm from '@/components/parents/ParentsFilm'
 import { BEST_NDA_FAQ } from '@/lib/cadets'
 import Motto from '@/components/Motto'
+import SystemShowcase from '@/components/SystemShowcase'
 import { playFanfare } from '@/lib/fanfare'
 import { sfxPop, sfxNope, sfxWhoosh, sfxChime } from '@/lib/sfx'
 import Icon from '@/components/Icon'
@@ -1379,6 +1380,9 @@ export default function HomePage() {
 
       {/* ─── THE BLUEPRINT — grab it before you even reach the courses ─── */}
       <BrochureMagnet />
+
+      {/* ─── 2026 SYSTEM REEL · JARVIS QR SCAN, PARENT COCKPIT & HARSH HANDWRITING ─── */}
+      <SystemShowcase />
 
       {/* ─── COURSES — the whole map on one screen ───
            This block was 2,113px: a large featured SAT panel, then seven

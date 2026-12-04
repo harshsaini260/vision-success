@@ -1,59 +1,134 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { NOTE_CLASSES, NOTE_SUBJECTS } from '@/lib/handwrittenNotes'
 import NoteDiagram from '@/components/portal/NoteDiagrams'
 import { SITE, wa } from '@/lib/site'
 import './portal.css'
 
 /* ─── HARSH SAINI HANDWRITTEN STUDY VAULT ───
-   Physical ruled notebook feel in Harsh Sir's Kalam handwriting ink with
-   fountain-pen vector diagrams, crimson Board/JEE/NEET trap boxes, highlighter
-   formulas, and Polar bear ink watermark. */
+   Physical ruled notebook rendered in Harsh Saini's actual vectorized
+   handwriting font (HarshSainiHand), fountain-pen vector diagrams,
+   crimson Board/JEE/NEET trap boxes, 1-tap formula copy, pen ink toggle,
+   revision completion stamps, and Polar bear ink watermark. */
 
-export default function HandwrittenReader({ notes = [], studentName = 'Student' }) {
+const REV_KEY = 'vs-revised-notes-v1'
+const INKS = [
+  { id: 'royal', label: 'Fountain Blue', dot: '#1B3B82' },
+  { id: 'graphite', label: 'Graphite Jet', dot: '#1F2937' },
+  { id: 'crimson', label: 'Burgundy Margin', dot: '#6B1D2F' },
+]
+
+export default function HandwrittenReader({
+  notes = [],
+  studentName = 'Student',
+  kickerText = '',
+  headingNode = null,
+}) {
   const [klass, setKlass] = useState('All')
   const [subject, setSubject] = useState('All')
+  const [search, setSearch] = useState('')
   const [openId, setOpenId] = useState(null)
+  const [ink, setInk] = useState('royal')
+  const [revisedIds, setRevisedIds] = useState([])
+  const [copiedIdx, setCopiedIdx] = useState(-1)
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(REV_KEY) || '[]')
+      if (Array.isArray(saved)) setRevisedIds(saved)
+    } catch {}
+  }, [])
+
+  const toggleRevised = (id) => {
+    setRevisedIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+      try { localStorage.setItem(REV_KEY, JSON.stringify(next)) } catch {}
+      return next
+    })
+  }
+
+  const copyFormula = async (txt, idx) => {
+    try {
+      await navigator.clipboard.writeText(txt)
+      setCopiedIdx(idx)
+      setTimeout(() => setCopiedIdx(-1), 1600)
+    } catch {}
+  }
 
   const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase()
     return notes.filter((n) => {
       if (klass !== 'All' && n.klass !== klass) return false
       if (subject !== 'All' && n.subject !== subject) return false
+      if (q) {
+        const hay = `${n.chapter} ${n.subtitle} ${n.subject} ${n.klass} ${(n.pages || []).map((p) => `${p.heading || ''} ${p.formula || ''}`).join(' ')}`.toLowerCase()
+        if (!hay.includes(q)) return false
+      }
       return true
     })
-  }, [notes, klass, subject])
+  }, [notes, klass, subject, search])
 
-  const activeNote = useMemo(() => filtered.find((n) => n.id === openId) || notes.find((n) => n.id === openId) || null, [filtered, notes, openId])
+  const activeIdx = useMemo(() => filtered.findIndex((n) => n.id === openId), [filtered, openId])
+  const activeNote = useMemo(
+    () => (activeIdx >= 0 ? filtered[activeIdx] : notes.find((n) => n.id === openId)) || null,
+    [filtered, activeIdx, notes, openId],
+  )
 
   const availableClasses = useMemo(() => ['All', ...NOTE_CLASSES.filter((c) => notes.some((n) => n.klass === c))], [notes])
   const availableSubjects = useMemo(() => ['All', ...NOTE_SUBJECTS.filter((s) => notes.some((n) => n.subject === s))], [notes])
+  const revisedCount = useMemo(() => notes.filter((n) => revisedIds.includes(n.id)).length, [notes, revisedIds])
 
   return (
     <section className="pt-card" aria-labelledby="pt-vault">
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.6rem', marginBottom: '0.85rem' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', marginBottom: '0.9rem' }}>
         <div>
-          <p className="vp-kicker" style={{ marginBottom: '0.25rem' }}>Authored by {activeNote?.author || 'Harsh Saini'} · Fountain Pen Notes</p>
+          <p className="vp-kicker" style={{ marginBottom: '0.25rem' }}>
+            {kickerText || `Written in ${activeNote?.author || 'Harsh Saini'}’s Own Handwriting Font`}
+          </p>
           <h2 id="pt-vault" className="vp-h2" style={{ marginBottom: 0 }}>
-            Handwritten Study <em>Vault</em> ({notes.length})
+            {headingNode || <>Handwritten Study <em>Vault</em> ({notes.length})</>}
           </h2>
         </div>
-        {activeNote && (
-          <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
-            <button type="button" className="pt-chip pt-chip--topic cursor-pointer" onClick={() => window.print()}>
-              🖨 Print Notebook
-            </button>
-            <button type="button" className="pt-chip cursor-pointer" onClick={() => setOpenId(null)}>
-              ← All Notebooks
-            </button>
-          </div>
-        )}
+
+        <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          {notes.length > 0 && (
+            <span className="pt-score-badge is-high" title="Chapters marked revised on this device">
+              ✓ {revisedCount}/{notes.length} Revised
+            </span>
+          )}
+          {activeNote && (
+            <>
+              <button
+                type="button"
+                className="pt-chip cursor-pointer"
+                onClick={() => toggleRevised(activeNote.id)}
+              >
+                {revisedIds.includes(activeNote.id) ? '★ Marked Revised' : '○ Mark Revised'}
+              </button>
+              <button type="button" className="pt-chip pt-chip--topic cursor-pointer" onClick={() => window.print()}>
+                🖨 Print Sheet
+              </button>
+              <button type="button" className="pt-chip cursor-pointer" onClick={() => setOpenId(null)}>
+                ← All Notebooks
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {!activeNote ? (
         <>
           {notes.length > 0 && (
-            <div style={{ display: 'grid', gap: '0.45rem', marginBottom: '0.9rem' }}>
+            <div style={{ display: 'grid', gap: '0.55rem', marginBottom: '0.95rem' }}>
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search chapter or formula (Gauss, DNA, Optics)…"
+                className="pt-search-bar"
+                aria-label="Search handwritten notes"
+              />
               {availableClasses.length > 2 && (
                 <div className="pt-filter-row no-scrollbar">
                   {availableClasses.map((c) => (
@@ -89,35 +164,39 @@ export default function HandwrittenReader({ notes = [], studentName = 'Student' 
             <p className="vp-body">
               {notes.length === 0
                 ? 'No handwritten notebooks unlocked for your account yet. Ask Harsh Sir to unlock your batch chapters.'
-                : 'No notebooks match that class or subject filter.'}
+                : 'No handwritten notebooks match that filter — try clearing the search box.'}
             </p>
           ) : (
             <div className="pt-vault-grid">
-              {filtered.map((n) => (
-                <button
-                  key={n.id}
-                  type="button"
-                  onClick={() => setOpenId(n.id)}
-                  className="pt-notebook-card"
-                >
-                  <div className="pt-nb-spine" aria-hidden />
-                  <div className="pt-nb-top">
-                    <span className="pt-chip">{n.klass} · {n.subject}</span>
-                    {n.diagramKey && <span className="pt-chip pt-chip--topic">✏ Diagram</span>}
-                  </div>
-                  <b>{n.chapter}</b>
-                  <small>{n.subtitle}</small>
-                  <div className="pt-nb-foot">
-                    <span>✍ {n.author || 'Harsh Saini'}</span>
-                    <em>Open notebook →</em>
-                  </div>
-                </button>
-              ))}
+              {filtered.map((n) => {
+                const isDone = revisedIds.includes(n.id)
+                return (
+                  <button
+                    key={n.id}
+                    type="button"
+                    onClick={() => setOpenId(n.id)}
+                    className="pt-notebook-card"
+                  >
+                    <div className="pt-nb-spine" aria-hidden />
+                    <div className="pt-nb-top">
+                      <span className="pt-chip">{n.klass} · {n.subject}</span>
+                      {n.diagramKey && <span className="pt-chip pt-chip--topic">✏ Diagram</span>}
+                      {isDone && <span className="pt-chip" style={{ background: 'rgba(21,128,61,0.12)', color: '#15803D', borderColor: 'rgba(21,128,61,0.35)' }}>✓ Revised</span>}
+                    </div>
+                    <b>{n.chapter}</b>
+                    <small>{n.subtitle}</small>
+                    <div className="pt-nb-foot">
+                      <span>✍ {n.author || 'Harsh Saini'}</span>
+                      <em>Open notebook →</em>
+                    </div>
+                  </button>
+                )
+              })}
             </div>
           )}
         </>
       ) : (
-        <article className="pt-paper-sheet">
+        <article className="pt-paper-sheet" data-ink={ink}>
           {/* Header stamped in ink inside the top margin */}
           <header className="pt-paper-head">
             <div>
@@ -125,9 +204,33 @@ export default function HandwrittenReader({ notes = [], studentName = 'Student' 
               <h3>{activeNote.chapter}</h3>
               <p className="pt-paper-sub">{activeNote.subtitle}</p>
             </div>
-            <div className="pt-paper-seal">
-              <img src="/images/pola/pola-ink.webp" alt="" width="54" height="62" />
-              <span>Copy of {studentName}</span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem' }}>
+              {revisedIds.includes(activeNote.id) && (
+                <span className="pt-rev-stamp">REVISED ✓</span>
+              )}
+              <div style={{ display: 'flex', gap: '0.28rem', padding: '0.25rem 0.45rem', borderRadius: 99, background: 'rgba(255,255,255,0.75)', border: '1px solid rgba(27,59,130,0.18)' }}>
+                {INKS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    title={`Switch pen to ${opt.label}`}
+                    onClick={() => setInk(opt.id)}
+                    style={{
+                      width: 16,
+                      height: 16,
+                      borderRadius: '50%',
+                      background: opt.dot,
+                      border: ink === opt.id ? '2px solid #D97706' : '1px solid rgba(0,0,0,0.2)',
+                      cursor: 'pointer',
+                    }}
+                    aria-label={opt.label}
+                  />
+                ))}
+              </div>
+              <div className="pt-paper-seal">
+                <img src="/images/pola/pola-ink.webp" alt="" width="54" height="62" />
+                <span>Copy · {studentName}</span>
+              </div>
             </div>
           </header>
 
@@ -153,7 +256,16 @@ export default function HandwrittenReader({ notes = [], studentName = 'Student' 
               )}
               {pg.formula && (
                 <div className="pt-paper-formula">
-                  <span>FORMULA SHEET:</span> <b>{pg.formula}</b>
+                  <div>
+                    <span>FORMULA SHEET:</span> <b>{pg.formula}</b>
+                  </div>
+                  <button
+                    type="button"
+                    className="pt-copy-btn"
+                    onClick={() => copyFormula(pg.formula, idx)}
+                  >
+                    {copiedIdx === idx ? '✓ Copied' : '⧉ Copy'}
+                  </button>
                 </div>
               )}
             </section>
@@ -162,16 +274,36 @@ export default function HandwrittenReader({ notes = [], studentName = 'Student' 
           <footer className="pt-paper-sign">
             <div>
               <b>— {activeNote.author || 'Harsh Saini'}</b>
-              <span>Vision Success · Handwritten Desk Archive, Una</span>
+              <span>Vision Success · Authentic Handwritten Ink Archive, Una</span>
             </div>
-            <a
-              href={wa(`Namaste ${SITE.contactName}! Doubt in handwritten note "${activeNote.chapter}" (${activeNote.klass}): `)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pt-paper-wa"
-            >
-              Ask a doubt on this chapter →
-            </a>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center' }}>
+              {filtered.length > 1 && activeIdx >= 0 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setOpenId(filtered[(activeIdx - 1 + filtered.length) % filtered.length].id)}
+                    className="pt-copy-btn"
+                  >
+                    ← Prev Chapter
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOpenId(filtered[(activeIdx + 1) % filtered.length].id)}
+                    className="pt-copy-btn"
+                  >
+                    Next Chapter →
+                  </button>
+                </>
+              )}
+              <a
+                href={wa(`Namaste ${SITE.contactName}! Doubt in handwritten note "${activeNote.chapter}" (${activeNote.klass}): `)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pt-paper-wa"
+              >
+                Ask a doubt on this chapter →
+              </a>
+            </div>
           </footer>
         </article>
       )}

@@ -122,7 +122,11 @@ export function PassCard({ p, flipped = false, onFlip, compact = false }) {
   const today = istDay().ymd
   const ds = parent && p.doorSummary?.ymd === today ? p.doorSummary : null
   const subText = parent
-    ? (ds?.outText ? `Today: In ${ds.inText} · Out ${ds.outText}` : ds?.inText ? `At institute since ${ds.inText}` : `For ${p.guardianOf || 'Student'} · ${p.batch || SITE.shortName}`)
+    ? (ds?.outText
+        ? `Today: In ${ds.inText} · Out ${ds.outText}${ds.rating ? ` · ${ds.rating}/10` : ''}`
+        : ds?.inText
+          ? `At institute since ${ds.inText}${ds.rating ? ` · ${ds.rating}/10` : ''}`
+          : `For ${p.guardianOf || 'Student'} · ${p.batch || SITE.shortName}`)
     : member ? (p.batch || SITE.shortName) : crash ? p.course : GUEST_PERK
 
   return (
@@ -542,6 +546,10 @@ export default function VisionPass({ code, wallet }) {
             {safeDoorToday.outText
               ? `${p.guardianOf || 'Student'} · In ${safeDoorToday.inText} · Out ${safeDoorToday.outText}`
               : `At Vision Success since ${safeDoorToday.inText}`}
+            {safeDoorToday.rating ? ` · Daily Score: ${safeDoorToday.rating}/10` : ''}
+            {Array.isArray(safeDoorToday.classesTaken) && safeDoorToday.classesTaken.length > 0
+              ? ` · Classes: ${safeDoorToday.classesTaken.map((c) => (c.time ? `${c.subject} (${c.time})` : c.subject)).join(', ')}`
+              : ''}
           </p>
         )}
 

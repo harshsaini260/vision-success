@@ -17,13 +17,43 @@ const todayQuery = (sid) => {
 /* the day's record (one a day; if the app also made one, the one with an in-time wins) */
 const pick = (snap) => snap.docs.map((d) => ({ docId: d.id, ref: d.ref, ...d.data() })).sort((a, b) => (a.inTime ? 0 : 1) - (b.inTime ? 0 : 1))[0] || null
 
+export const CLASS_SUBJECTS = [
+  'Physics',
+  'Chemistry',
+  'Mathematics',
+  'Biology',
+  'NDA Maths',
+  'GAT & English',
+  'SAT Prep',
+  'Doubt Clinic',
+  'Mock Test',
+]
+
+export const CLASS_TIME_SLOTS = [
+  '07:30–09:00 AM',
+  '09:00–10:30 AM',
+  '03:30–05:00 PM',
+  '05:00–06:30 PM',
+  '06:30–08:00 PM',
+]
+
 /* One scan: in, out, or nothing (already out today / scanned twice within a minute). */
 export async function scanDoor(sid, opts = {}) {
   const today = pick(await getDocs(todayQuery(sid)))
   const now = new Date()
   let step = doorStep(today, now)
-  // Allow manual check-out immediately from Admin desk even within 60s of check-in
-  if (opts.forceOut && step.dir === 'again' && today && !today.outTime) {
+  if (opts.inspectOnly) {
+    step = { dir: today?.outTime ? 'done' : today?.inTime ? 'again' : 'pending', fields: null }
+  } else if (opts.forceIn && (!today || !today.inTime || today.outTime)) {
+    const freshIn = doorStep(null, now).fields
+    step = {
+      dir: 'in',
+      fields: today
+        ? { ...freshIn, outTime: '', outAt: '' }
+        : freshIn,
+    }
+  } else if (opts.forceOut && today && !today.outTime) {
+    // Allow manual check-out immediately from Admin desk even within 60s of check-in
     step = { dir: 'out', fields: { outTime: doorStep({ inTime: '00:00' }, now).fields.outTime, outAt: now.toISOString(), recordedAt: now, via: 'vision-pass' } }
   }
   let docId = today?.docId || ''
@@ -32,7 +62,7 @@ export async function scanDoor(sid, opts = {}) {
       const added = await addDoc(collection(db, 'students', sid, 'attendance'), step.fields)
       docId = added.id
     } else {
-      // a day the app already started: add the time, never wipe the teacher's topic, note or photo
+      // a day the app already started: add the time, never wipe the teacher's topic, note or ratings
       const { present, inTime, inAt, outTime, outAt, recordedAt, via } = step.fields
       await updateDoc(today.ref, Object.fromEntries(Object.entries({ present, inTime, inAt, outTime, outAt, recordedAt, via }).filter(([, v]) => v !== undefined)))
     }
@@ -41,45 +71,73 @@ export async function scanDoor(sid, opts = {}) {
   return { dir: step.dir, docId, today: { ...was, ...(step.fields || {}) } }
 }
 
-/* Save a teacher's daily checkout comment, topic & mood onto today's attendance record
-   AND optionally pin it to students/{sid}.teacherNote for Student/Parent portal parity. */
-export async function saveDoorRemark(sid, { docId = '', topic = '', mood = '', note = '', remarkBy = 'Desk', pinTeacherNote = true }) {
+/* Save a teacher's daily checkout comment, 1-10 class performance rating, classes attended & timings
+   onto today's attendance record AND optionally pin to students/{sid}. */
+export async function saveDoorRemark(sid, {
+  docId = '',
+  topic = '',
+  mood = '',
+  note = '',
+  rating = null,
+  classesTaken = [],
+  remarkBy = 'Harsh Saini',
+  pinTeacherNote = true,
+}) {
   const cleanNote = String(note || '').trim()
-  const cleanTopic = String(topic || '').trim()
   const cleanMood = String(mood || '').trim()
+  const cleanClasses = (Array.isArray(classesTaken) ? classesTaken : [])
+    .slice(0, 6)
+    .map((c) => ({
+      subject: String(c?.subject || '').trim().slice(0, 60),
+      time: String(c?.time || '').trim().slice(0, 40),
+    }))
+    .filter((c) => c.subject)
+  const cleanRating = (rating !== undefined && rating !== null && rating !== '' && Number.isFinite(Number(rating)))
+    ? Math.max(1, Math.min(10, Math.round(Number(rating))))
+    : null
+  const cleanTopic = String(topic || '').trim()
+    || cleanClasses.map((c) => (c.time ? `${c.subject} (${c.time})` : c.subject)).join(' · ')
+
   const now = new Date()
   let targetRef = docId ? doc(db, 'students', sid, 'attendance', docId) : null
   if (!targetRef) {
     const today = pick(await getDocs(todayQuery(sid)))
-    if (today?.ref) targetRef = today.ref
+    if (today?.ref) {
+      targetRef = today.ref
+      docId = today.docId
+    }
+  }
+  const payload = {
+    topic: cleanTopic,
+    mood: cleanMood,
+    note: cleanNote,
+    rating: cleanRating,
+    classesTaken: cleanClasses,
+    remarkBy,
+    remarkAt: now.toISOString(),
+    recordedAt: now,
   }
   if (!targetRef) {
     // Edge case: admin writes a daily note when no attendance doc existed today
     const added = await addDoc(collection(db, 'students', sid, 'attendance'), {
       present: true,
       date: now,
-      recordedAt: now,
-      topic: cleanTopic,
-      mood: cleanMood,
-      note: cleanNote,
-      remarkBy,
-      remarkAt: now.toISOString(),
+      ...payload,
     })
     docId = added.id
   } else {
-    await updateDoc(targetRef, {
-      topic: cleanTopic,
-      mood: cleanMood,
-      note: cleanNote,
-      remarkBy,
-      remarkAt: now.toISOString(),
-      recordedAt: now,
-    })
+    await updateDoc(targetRef, payload)
   }
-  if (pinTeacherNote && cleanNote) {
-    await updateDoc(doc(db, 'students', sid), { teacherNote: cleanNote }).catch(() => {})
+  if (pinTeacherNote && (cleanNote || cleanRating != null || cleanClasses.length)) {
+    const patch = {
+      ...(cleanNote ? { teacherNote: cleanNote } : {}),
+      ...(cleanRating != null ? { lastClassRating: cleanRating } : {}),
+      ...(cleanClasses.length ? { lastClassesTaken: cleanClasses } : {}),
+      progressUpdatedAt: now.toISOString(),
+    }
+    if (Object.keys(patch).length) await updateDoc(doc(db, 'students', sid), patch).catch(() => {})
   }
-  return { docId, topic: cleanTopic, mood: cleanMood, note: cleanNote }
+  return { docId, topic: cleanTopic, mood: cleanMood, note: cleanNote, rating: cleanRating, classesTaken: cleanClasses }
 }
 
 /* Mirror safe today door status onto a student's/parent's Vision Pass + notify Phone Wallets. */
@@ -88,16 +146,25 @@ export async function syncDoorPasses(studentId, passes, dir, today, bonusNote = 
   const ymd = istDay().ymd
   const inText = today?.inAt ? clock(today.inAt) : (today?.inTime || '')
   const outText = today?.outTime ? (today.outAt ? clock(today.outAt) : today.outTime) : ''
+  const scoreBit = today?.rating ? ` · ${today.rating}/10` : ''
   const label = dir === 'in'
     ? `Checked in at ${inText}`
     : dir === 'out'
-      ? `Checked out at ${outText}${bonusNote ? ` · ${bonusNote}` : ''}`
-      : bonusNote || ''
+      ? `Checked out at ${outText}${scoreBit}${bonusNote ? ` · ${bonusNote}` : ''}`
+      : `${bonusNote || (today?.rating ? `Rated ${today.rating}/10 today` : '')}`
   const at = new Date().toISOString()
   const mine = passes.filter((p) => p.studentId === studentId && (p.kind === 'student' || p.kind === 'parent'))
   await Promise.all(mine.map(async (p) => {
     try {
-      const doorSummary = { ymd, status: dir === 'in' ? 'IN' : dir === 'out' || outText ? 'OUT' : 'IN', inText, outText, at }
+      const doorSummary = {
+        ymd,
+        status: dir === 'in' ? 'IN' : dir === 'out' || outText ? 'OUT' : today?.inTime ? 'IN' : 'OUT',
+        inText,
+        outText,
+        rating: today?.rating ?? null,
+        classesTaken: Array.isArray(today?.classesTaken) ? today.classesTaken : [],
+        at,
+      }
       const log = p.kind === 'parent' && label
         ? [...(p.log || []), { t: `${p.guardianOf || 'Student'}: ${label}`, pts: 0, at }].slice(-12)
         : (p.log || [])

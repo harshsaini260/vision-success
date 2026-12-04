@@ -90,9 +90,31 @@ function SignIn() {
   )
 }
 
-function Door({ door, first, parent }) {
+function DailyBriefing({ door, s, days = [], stats, first, parent }) {
   const dur = door?.outTime ? doorDuration(door.inAt, door.outAt, door.inTime, door.outTime) : ''
   const mood = door?.mood ? moodMeta(door.mood) : null
+
+  const ratedDays = (days || []).filter((d) => Number.isFinite(Number(d.rating)) && d.rating != null)
+  const avgRating = ratedDays.length
+    ? (ratedDays.reduce((sum, d) => sum + Number(d.rating), 0) / ratedDays.length).toFixed(1)
+    : null
+  const activeRating = door?.rating ?? s?.lastClassRating ?? (ratedDays[0]?.rating ?? null)
+  const ratingCls = activeRating == null ? '' : activeRating >= 8 ? 'is-high' : activeRating < 5 ? 'is-low' : ''
+  const ratingCaption = activeRating == null
+    ? 'Awaiting today’s class checkout score'
+    : activeRating >= 9
+      ? 'Peak Classroom Form'
+      : activeRating >= 7
+        ? 'Focused & Consistent'
+        : activeRating >= 5
+          ? 'Steady Progress'
+          : 'Needs Guided Revision'
+
+  const activeClasses = Array.isArray(door?.classesTaken) && door.classesTaken.length
+    ? door.classesTaken
+    : (Array.isArray(s?.lastClassesTaken) ? s.lastClassesTaken : [])
+  const presentCount = (days || []).filter((d) => d.present !== false && d.inTime).length
+  const latestNote = door?.note || s?.teacherNote || ''
 
   return (
     <div className="pt-door-wrap">
@@ -113,16 +135,81 @@ function Door({ door, first, parent }) {
         </div>
       )}
 
-      {door && (door.note || door.topic || door.mood) && (
-        <div className="pt-today-remark">
-          <div className="pt-today-remark-head">
-            <span>Today&apos;s Desk Comment</span>
-            {door.mood && <span className="pt-chip">{mood ? `${mood.emoji} ${mood.label}` : door.mood}</span>}
-            {door.topic && <span className="pt-chip pt-chip--topic">Topic: {door.topic}</span>}
+      {/* WAO Executive Daily Cockpit */}
+      <section className="pt-wao-card" aria-label="Daily performance and class log">
+        <div className="pt-wao-top">
+          <div style={{ minWidth: 0 }}>
+            <p className="vp-kicker" style={{ marginBottom: '0.25rem' }}>
+              {parent ? 'Guardian Executive Briefing · Real-Time' : 'Daily Telemetry Briefing · Real-Time'}
+            </p>
+            <h2 className="vp-h2" style={{ margin: 0, fontSize: 'clamp(1.25rem, 3.2vw, 1.65rem)' }}>
+              {door?.rating ? <>Today&apos;s Class Score: <em>{door.rating}/10</em></> : <>Classes &amp; <em>Daily Performance</em></>}
+            </h2>
+            {activeClasses.length > 0 ? (
+              <div className="pt-wao-classes" style={{ marginTop: '0.65rem' }}>
+                {activeClasses.map((c, idx) => (
+                  <span key={`${c.subject}-${idx}`} className="pt-class-slot">
+                    <span>📚 {c.subject}</span>
+                    {c.time && <small>{c.time}</small>}
+                  </span>
+                ))}
+              </div>
+            ) : door?.topic ? (
+              <div className="pt-wao-classes" style={{ marginTop: '0.65rem' }}>
+                <span className="pt-class-slot">📖 Topic: {door.topic}</span>
+              </div>
+            ) : (
+              <p className="pt-sub" style={{ marginTop: '0.45rem' }}>
+                Individual subject slots &amp; class timings appear right here as soon as the desk logs today&apos;s session.
+              </p>
+            )}
           </div>
-          {door.note && <p>“{door.note}”</p>}
+
+          <div className="pt-wao-ring">
+            <div className={`pt-wao-score ${ratingCls}`}>
+              {activeRating != null ? `${activeRating}` : '—'}
+            </div>
+            <div className="pt-wao-ring-copy">
+              <b>{activeRating != null ? `${activeRating}/10 Score` : 'Score Pending'}</b>
+              <small>{ratingCaption}</small>
+            </div>
+          </div>
         </div>
-      )}
+
+        {(latestNote || door?.mood) && (
+          <div className="pt-hand-slip">
+            <div className="pt-hand-slip-head">
+              <span>✍ Harsh Saini’s Personal Desk Slip</span>
+              {door?.mood && <span>{mood ? `${mood.emoji} ${mood.label}` : door.mood}</span>}
+            </div>
+            <p>“{latestNote || `Logged as ${door.mood} in class today.`}”</p>
+          </div>
+        )}
+
+        <div className="pt-trust-row">
+          <div className="pt-trust-pill">
+            <span>🛡️</span>
+            <div>
+              <b>{presentCount} Gate Check-Ins</b>
+              <small>Biometric / QR verified (30d)</small>
+            </div>
+          </div>
+          <div className="pt-trust-pill">
+            <span>⭐</span>
+            <div>
+              <b>{avgRating ? `${avgRating}/10 Avg Score` : 'Daily 1–10 Track'}</b>
+              <small>{ratedDays.length ? `Across ${ratedDays.length} rated classes` : 'Evaluated every session'}</small>
+            </div>
+          </div>
+          <div className="pt-trust-pill">
+            <span>📈</span>
+            <div>
+              <b>{stats?.best != null ? `Best ${stats.best}%` : 'Personal Mentorship'}</b>
+              <small>{stats?.avg != null ? `Mock Avg: ${stats.avg}%` : 'Max 15 students per batch'}</small>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   )
 }
@@ -198,6 +285,12 @@ function Home({ me }) {
     return onSnapshot(doc(db, 'passes', resolvedParentCode), (d) => setParentPassDoc(d.exists() ? d.data() : null), () => setParentPassDoc(null))
   }, [resolvedParentCode])
 
+  const rhythm = useMemo(() => weekRhythm(days || []), [days])
+  const myNotes = useMemo(
+    () => (s && s !== false ? resolveStudentNotes([...MASTER_NOTES, ...customNotes], s, noteConfig) : []),
+    [customNotes, s, noteConfig],
+  )
+
   if (s === null) return <div className="pt-wrap"><p className="vp-body">Loading your dashboard…</p></div>
   if (s === false) return <div className="pt-wrap"><p className="vp-body">This login is not linked to a student record yet. Please ask the institute.</p></div>
 
@@ -210,11 +303,6 @@ function Home({ me }) {
   const activeCard = parent ? (parentPassDoc || studentPass) : (studentPass || parentPassDoc)
   const activePoints = studentPass?.points ?? s.xp ?? 0
   const rank = tierOf(activePoints)
-  const rhythm = useMemo(() => weekRhythm(days || []), [days])
-  const myNotes = useMemo(
-    () => (s && s !== false ? resolveStudentNotes([...MASTER_NOTES, ...customNotes], s, noteConfig) : []),
-    [customNotes, s, noteConfig],
-  )
   const chapters = s.chapterScores && typeof s.chapterScores === 'object' ? Object.entries(s.chapterScores).slice(0, 6) : []
 
   return (
@@ -228,7 +316,7 @@ function Home({ me }) {
         <button type="button" className="vp-link-btn" onClick={() => signOut(auth)}>Sign out</button>
       </header>
 
-      <Door door={door} first={parent ? first : 'You'} parent={parent} />
+      <DailyBriefing door={door} s={s} days={days} stats={stats} first={parent ? first : 'You'} parent={parent} />
 
       {/* Summary KPI Strip */}
       <section className="pt-kpis" aria-label="Performance overview">
@@ -353,6 +441,8 @@ function Home({ me }) {
                 const absent = d.present === false || !d.inTime
                 const dur = d.outTime ? doorDuration(d.inAt, d.outAt, d.inTime, d.outTime) : ''
                 const m = d.mood ? moodMeta(d.mood) : null
+                const dayRating = Number.isFinite(Number(d.rating)) && d.rating != null ? Number(d.rating) : null
+                const dayClasses = Array.isArray(d.classesTaken) ? d.classesTaken : []
                 return (
                   <li key={i} className={absent ? 'is-absent' : ''}>
                     <div className="pt-day-top">
@@ -361,10 +451,20 @@ function Home({ me }) {
                         {absent ? 'Absent' : `In ${t12(d.inAt, d.inTime)} · Out ${d.outTime ? t12(d.outAt, d.outTime) : '—'}${dur ? ` (${dur})` : ''}`}
                       </span>
                     </div>
-                    {(d.mood || d.topic) && (
+                    {(dayRating != null || d.mood || dayClasses.length > 0 || d.topic) && (
                       <div className="pt-day-badges">
+                        {dayRating != null && (
+                          <span className={`pt-score-badge ${dayRating >= 8 ? 'is-high' : dayRating < 5 ? 'is-low' : ''}`}>
+                            ★ {dayRating}/10
+                          </span>
+                        )}
                         {d.mood && <span className="pt-chip">{m ? `${m.emoji} ${m.label}` : d.mood}</span>}
-                        {d.topic && <span className="pt-chip pt-chip--topic">{d.topic}</span>}
+                        {dayClasses.map((c, ci) => (
+                          <span key={ci} className="pt-chip pt-chip--topic">
+                            📚 {c.subject}{c.time ? ` (${c.time})` : ''}
+                          </span>
+                        ))}
+                        {!dayClasses.length && d.topic && <span className="pt-chip pt-chip--topic">{d.topic}</span>}
                       </div>
                     )}
                     {d.note && <p className="pt-day-comment">“{d.note}”</p>}
