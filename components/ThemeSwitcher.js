@@ -31,9 +31,9 @@ export default function ThemeSwitcher() {
               style={{
                 bottom: '68px',
                 left: 0,
-                width: '180px',
-                background: 'rgba(7,17,31,0.97)',
-                border: '1px solid rgba(255,255,255,0.1)',
+                width: '196px',
+                background: 'rgba(10, 22, 41, 0.98)',
+                border: '1px solid rgba(var(--accent-rgb),0.22)',
                 backdropFilter: 'blur(20px)',
                 padding: '12px',
               }}
@@ -85,9 +85,9 @@ export default function ThemeSwitcher() {
         onClick={() => setOpen(!open)}
         className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg relative"
         style={{
-          background: 'linear-gradient(135deg, #1E3D6B, #2D5282)',
-          border: `2px solid ${current.color}66`,
-          boxShadow: open ? `0 0 20px ${current.color}44` : '0 4px 16px rgba(0,0,0,0.4)',
+          background: 'linear-gradient(145deg, var(--ink-3), var(--ink))',
+          border: `2px solid ${current.color}88`,
+          boxShadow: open ? `0 0 22px ${current.color}55` : '0 8px 22px rgba(4,10,20,0.55)',
         }}
         title="Change theme color"
       >

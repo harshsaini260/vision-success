@@ -83,7 +83,7 @@ export default function DemoPrompt() {
           exit={{ opacity: 0 }}
           data-modal-open="1"
           className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center px-4 pb-6 sm:pb-4"
-          style={{ background: 'rgba(4,9,15,0.8)' }}
+          style={{ background: 'rgba(6,14,27,0.84)' }}
           onClick={() => setOpen(false)}
         >
           <motion.div

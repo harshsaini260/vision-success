@@ -48,18 +48,27 @@ export const metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#0B1119',
+  themeColor: '#060E1B',
 }
 
-/* Applies the saved theme color BEFORE first paint — kills the
-   gold "flash" users saw before their chosen theme kicked in. */
+/* Applies the saved theme color BEFORE first paint — matches ThemeProvider
+   stops verbatim so there is zero flash or hue mismatch. */
 const themeInitScript = `
 (function(){try{
   var t=localStorage.getItem('vs-theme')||'gold';
-  var m={gold:['#C8A951','200, 169, 81'],saffron:['#C4712A','196, 113, 42'],royal:['#6E4E96','110, 78, 150'],emerald:['#3E7D63','62, 125, 99'],sky:['#3D6E96','61, 110, 150'],crimson:['#9B2F3A','155, 47, 58']};
+  var m={
+    gold:['#E5C158','229, 193, 88','#FAE6A2','#B38B2D'],
+    saffron:['#E68A3E','230, 138, 62','#FFC285','#B35E18'],
+    royal:['#916EC9','145, 110, 201','#C7AFF0','#62429C'],
+    emerald:['#45A87F','69, 168, 127','#87E0BA','#287656'],
+    sky:['#4F98D4','79, 152, 212','#96CCF9','#2C699E'],
+    crimson:['#D44D5D','212, 77, 93','#F5919C','#9B2B39']
+  };
   var v=m[t]||m.gold,r=document.documentElement;
   r.style.setProperty('--accent',v[0]);
   r.style.setProperty('--accent-rgb',v[1]);
+  r.style.setProperty('--accent-light',v[2]);
+  r.style.setProperty('--accent-dark',v[3]);
   r.setAttribute('data-theme',t);
 }catch(e){}})();
 `
@@ -236,14 +245,16 @@ export default function RootLayout({ children }) {
           <DemoPrompt />
           <Toaster
             position="top-center"
+            containerStyle={{ top: 76 }}
             toastOptions={{
               style: {
                 background: 'var(--ink-3)',
                 color: 'var(--bone)',
-                border: '1px solid rgba(212,175,55,0.3)',
+                border: '1px solid rgba(var(--accent-rgb),0.38)',
                 fontFamily: 'Inter, sans-serif',
+                boxShadow: '0 14px 36px rgba(4,10,20,0.6)',
               },
-              success: { iconTheme: { primary: '#D4AF37', secondary: 'var(--ink-3)' } },
+              success: { iconTheme: { primary: '#E5C158', secondary: 'var(--ink-3)' } },
             }}
           />
         </ThemeProvider>

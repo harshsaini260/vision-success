@@ -120,5 +120,12 @@ console.log('vision pass: all checks passed')
   assert.equal(s2.dir, 'out'); assert.equal(s2.fields.outTime, '18:17')
   assert.equal(P.doorStep({ inTime: '16:02', outTime: '18:17' }).dir, 'done')
   assert.equal(P.istDay(new Date('2026-12-03T20:00:00Z')).ymd, '2026-12-04')    // 01:30 the next day in India
-  console.log('crash seats and the door: checks passed')
+  assert.equal(P.doorDuration(null, null, '16:02', '18:17'), '2h 15m')
+  const pp = P.parentPass('PARENT23', { id: 'stu1', name: 'aarav sharma', fatherName: 'Rajesh Sharma', batch: 'Class 12 foundation', board: 'CBSE', lastExamPercent: 86 }, 'WXYZ6789', s)
+  assert.equal(pp.kind, 'parent')
+  assert.equal(pp.guardianOf, 'Aarav S.')
+  assert.ok(P.nudgeOf(pp).length < 120)
+  assert.equal(W.passJson(pp).storeCard.primaryFields[0].value, 'Aarav S.')
+  assert.ok(W.googleObject(pp).cardTitle.defaultValue.value.includes('Guardian'))
+  console.log('crash seats, parent passes and the door: checks passed')
 }

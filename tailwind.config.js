@@ -8,19 +8,19 @@ module.exports = {
     extend: {
       colors: {
         navy: {
-          950: '#04090F',
-          900: '#07111F',
-          800: '#0A1628',
-          700: '#0F2040',
-          600: '#152C55',
-          500: '#1E3D6B',
+          950: '#060E1B',
+          900: '#0A1629',
+          800: '#112340',
+          700: '#183158',
+          600: '#214170',
+          500: '#2D548B',
         },
         gold: {
-          300: '#F5D76E',
-          400: '#E8C547',
-          500: '#D4AF37',
-          600: '#B8941F',
-          700: '#9A7A0F',
+          300: '#FAE6A2',
+          400: '#F0D272',
+          500: '#E5C158',
+          600: '#C49A35',
+          700: '#9A7420',
         },
         olive: {
           400: '#6FAA7A',
@@ -34,8 +34,8 @@ module.exports = {
         military: ['Orbitron', 'monospace'],
       },
       backgroundImage: {
-        'gold-gradient': 'linear-gradient(135deg, #D4AF37 0%, #F5D76E 50%, #D4AF37 100%)',
-        'navy-gradient': 'linear-gradient(135deg, #04090F 0%, #0A1628 50%, #152C55 100%)',
+        'gold-gradient': 'linear-gradient(135deg, #F0D272 0%, #E5C158 50%, #B38B2D 100%)',
+        'navy-gradient': 'linear-gradient(135deg, #060E1B 0%, #0A1629 50%, #112340 100%)',
         'hero-pattern': "url('/images/hero-pattern.svg')",
       },
       animation: {

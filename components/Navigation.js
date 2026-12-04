@@ -90,17 +90,17 @@ export default function Navigation() {
         className="site-nav fixed top-0 left-0 right-0 z-50 transition-all duration-300"
         style={{
           background: scrolled
-            ? 'rgba(4,9,15,0.95)'
-            : 'linear-gradient(to bottom, rgba(4,9,15,0.8), transparent)',
+            ? 'var(--nav-scrolled, rgba(6,14,27,0.92))'
+            : 'linear-gradient(to bottom, rgba(6,14,27,0.88), rgba(6,14,27,0.32) 70%, transparent)',
           backdropFilter: scrolled ? 'blur(16px)' : 'none',
-          borderBottom: scrolled ? '1px solid rgba(var(--accent-rgb),0.15)' : 'none',
+          borderBottom: scrolled ? '1px solid rgba(var(--accent-rgb),0.22)' : 'none',
         }}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center gap-2 sm:gap-4 h-16 md:h-[76px] min-w-0">
+        <div className="max-w-[1380px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center gap-3 sm:gap-5 h-16 md:h-[76px] min-w-0">
           {/* LOGO — The Bear & The North Star (tap for a little magic ✨) */}
           <Link
             href="/"
-            className="flex items-center min-h-[44px] gap-2.5 sm:gap-3 group min-w-0 flex-shrink"
+            className="flex items-center min-h-[44px] gap-2 sm:gap-3 group shrink-0"
             onClick={(e) => {
               // Easter egg: gold sparkles burst from the sigil
               const r = e.currentTarget.getBoundingClientRect()
@@ -151,7 +151,7 @@ export default function Navigation() {
 
           {/* DESKTOP LINKS — centred in the remaining space so the bar
               reads as three even weights: mark, navigation, action */}
-          <div className="hidden lg:flex flex-1 items-center justify-center gap-6 xl:gap-8">
+          <div className="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-3 xl:gap-4 2xl:gap-6 px-2">
             {primaryLinks.map((link) => (
               <Link
                 key={link.href}
@@ -190,9 +190,9 @@ export default function Navigation() {
                   transition={{ duration: 0.16 }}
                   className="absolute right-0 top-full mt-4 w-60 rounded-xl overflow-hidden py-1.5"
                   style={{
-                    background: 'rgba(7,17,31,0.98)',
-                    border: '1px solid rgba(var(--accent-rgb),0.18)',
-                    boxShadow: '0 18px 40px rgba(0,0,0,0.5)',
+                    background: 'rgba(10, 22, 41, 0.98)',
+                    border: '1px solid rgba(var(--accent-rgb),0.26)',
+                    boxShadow: '0 18px 44px rgba(4,10,20,0.65)',
                     backdropFilter: 'blur(14px)',
                   }}
                 >

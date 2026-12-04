@@ -1326,6 +1326,10 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (sessionStorage.getItem('vsAdminAuth') === '1') setLegacy(true)
+    try {
+      const t = new URLSearchParams(window.location.search).get('tab')
+      if (t && TABS.includes(t)) setActiveTab(t)
+    } catch {}
     const unsub = onAuthStateChanged(auth, (u) => {
       setUser(u)
       setReady(true)
@@ -1357,46 +1361,50 @@ export default function AdminPage() {
 
   return (
     <div
-      className="min-h-screen"
+      className="min-h-screen overflow-x-clip"
       style={{ background: 'linear-gradient(180deg, var(--ink) 0%, var(--ink-2) 100%)' }}
     >
       <div
-        className="pt-24 pb-8 px-4 text-center relative"
-        style={{ borderBottom: '1px solid rgba(var(--accent-rgb),0.1)' }}
+        className="desk-print-hide pt-24 pb-6 px-4 max-w-4xl mx-auto"
+        style={{ borderBottom: '1px solid rgba(var(--accent-rgb),0.14)' }}
       >
-        <h1
-          className="text-4xl font-semibold text-white mb-1"
-          style={{ fontFamily: 'var(--font-display)' }}
-        >
-          Admin Panel
-        </h1>
-        <p className="text-gray-500 text-sm">
-          {user ? `Signed in as ${user.email}` : 'Legacy access — set up Firebase Auth for full security'}
-        </p>
-        <button
-          onClick={handleLogout}
-          className="absolute top-24 right-4 text-xs px-4 py-2 rounded-lg border border-red-900/40 text-red-400 hover:bg-red-900/15 transition-colors"
-        >
-          Logout
-        </button>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1
+              className="text-3xl sm:text-4xl font-semibold text-white mb-1"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              Admin Panel
+            </h1>
+            <p className="text-gray-400 text-xs sm:text-sm truncate">
+              {user ? `Signed in as ${user.email}` : 'Legacy access — set up Firebase Auth for full security'}
+            </p>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="text-xs px-4 py-2.5 rounded-xl border border-red-900/50 bg-red-950/20 text-red-300 hover:bg-red-900/25 transition-colors shrink-0"
+          >
+            Logout
+          </button>
+        </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        {/* TABS */}
+      <div className="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-8 min-w-0">
+        {/* TABS — swipeable pill rail on mobile so nothing squishes or clips */}
         <div
-          className="flex mb-8 rounded-2xl overflow-hidden"
-          style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(var(--accent-rgb),0.1)' }}
+          className="desk-print-hide flex items-center gap-1 p-1.5 mb-7 rounded-2xl overflow-x-auto no-scrollbar"
+          style={{ background: 'rgba(13,27,50,0.72)', border: '1px solid rgba(var(--accent-rgb),0.16)' }}
         >
           {TABS.map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className="flex-1 py-3 text-sm font-semibold transition-all"
+              className="shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2.5 rounded-xl text-sm font-semibold transition-all"
               style={{
                 fontFamily: 'var(--font-display)',
-                background: activeTab === tab ? 'rgba(var(--accent-rgb),0.12)' : 'transparent',
-                color: activeTab === tab ? 'var(--accent)' : 'rgba(240,234,214,0.4)',
-                borderBottom: activeTab === tab ? '2px solid var(--accent)' : '2px solid transparent',
+                background: activeTab === tab ? 'rgba(var(--accent-rgb),0.16)' : 'transparent',
+                color: activeTab === tab ? 'var(--accent-light)' : 'rgba(226,236,248,0.58)',
+                border: activeTab === tab ? '1px solid rgba(var(--accent-rgb),0.45)' : '1px solid transparent',
               }}
             >
               {tab}

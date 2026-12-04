@@ -3,15 +3,16 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
 
-/* Every accent is a muted, aged tone — heirloom metals and dyes
-   rather than screen primaries. Keeps the site rich at any setting. */
+/* Every accent is calibrated on obsidian-sapphire ink: rich bullion gold,
+   warm saffron, royal violet, emerald, sapphire, and garnet. Dedicated
+   light and dark metallic stops prevent washed-out hues at any setting. */
 export const THEMES = [
-  { id: 'gold',    label: 'Antique Gold',  color: '#D2B463', r: 210, g: 180, b: 99  },
-  { id: 'saffron', label: 'Burnt Saffron', color: '#C4712A', r: 196, g: 113, b: 42  },
-  { id: 'royal',   label: 'Aubergine',     color: '#6E4E96', r: 110, g: 78,  b: 150 },
-  { id: 'emerald', label: 'Hunter Green',  color: '#3E7D63', r: 62,  g: 125, b: 99  },
-  { id: 'sky',     label: 'Prussian Blue', color: '#3D6E96', r: 61,  g: 110, b: 150 },
-  { id: 'crimson', label: 'Bordeaux',      color: '#9B2F3A', r: 155, g: 47,  b: 58  },
+  { id: 'gold',    label: 'Imperial Gold',    color: '#E5C158', light: '#FAE6A2', dark: '#B38B2D', r: 229, g: 193, b: 88  },
+  { id: 'saffron', label: 'Burnished Saffron', color: '#E68A3E', light: '#FFC285', dark: '#B35E18', r: 230, g: 138, b: 62  },
+  { id: 'royal',   label: 'Royal Violet',     color: '#916EC9', light: '#C7AFF0', dark: '#62429C', r: 145, g: 110, b: 201 },
+  { id: 'emerald', label: 'Imperial Emerald', color: '#45A87F', light: '#87E0BA', dark: '#287656', r: 69,  g: 168, b: 127 },
+  { id: 'sky',     label: 'Sapphire Blue',    color: '#4F98D4', light: '#96CCF9', dark: '#2C699E', r: 79,  g: 152, b: 212 },
+  { id: 'crimson', label: 'Royal Garnet',     color: '#D44D5D', light: '#F5919C', dark: '#9B2B39', r: 212, g: 77,  b: 93  },
 ]
 
 function applyTheme(id) {
@@ -19,16 +20,9 @@ function applyTheme(id) {
   const root = document.documentElement
   root.style.setProperty('--accent', t.color)
   root.style.setProperty('--accent-rgb', `${t.r}, ${t.g}, ${t.b}`)
-  root.style.setProperty('--accent-light', lighten(t.r, t.g, t.b))
-  root.style.setProperty('--accent-dark', darken(t.r, t.g, t.b))
+  root.style.setProperty('--accent-light', t.light)
+  root.style.setProperty('--accent-dark', t.dark)
   root.setAttribute('data-theme', id)
-}
-
-function lighten(r, g, b) {
-  return `rgb(${Math.min(255, r + 60)}, ${Math.min(255, g + 50)}, ${Math.min(255, b + 40)})`
-}
-function darken(r, g, b) {
-  return `rgb(${Math.max(0, r - 40)}, ${Math.max(0, g - 35)}, ${Math.max(0, b - 20)})`
 }
 
 const ThemeCtx = createContext({ theme: 'gold', themes: THEMES, setTheme: () => {} })

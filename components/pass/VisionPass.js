@@ -8,20 +8,20 @@ import { collection, doc, getDoc, getDocs, limit, onSnapshot, query, updateDoc }
 import { onAuthStateChanged } from 'firebase/auth'
 import { db, auth } from '@/lib/firebase'
 import { SITE } from '@/lib/site'
-import { DIRECTIONS, EARN, GUEST_PERK, GUEST_PERKS, TIERS, clock, crashSubjects, earn, fmtCode, passUrl, redeem, tierOf } from '@/lib/pass'
+import { DIRECTIONS, EARN, GUEST_PERK, GUEST_PERKS, TIERS, clock, crashSubjects, doorDuration, earn, fmtCode, istDay, moodMeta, passUrl, redeem, tierOf } from '@/lib/pass'
 import { CRASH, CRASH_PATH } from '@/lib/crash'
 import { rupees } from '@/lib/fees'
-import { scanDoor, watchDoor } from '@/components/pass/door'
+import { sortTrialsDesc } from '@/lib/trials'
+import { scanDoor, syncDoorPasses, watchDoor } from '@/components/pass/door'
 import { playFanfare } from '@/lib/fanfare'
 import Icon from '@/components/Icon'
 import Scribble from '@/components/Scribble'
 import './pass.css'
 
-/* ─── /pass/<code> — the Vision Pass (lib/pass.js says what it is) ───
-   The student's phone keeps this page open at the desk; the desk scans the
-   QR with any phone signed in to /admin, which opens this same page with
-   the desk's buttons under it. Both are watching passes/{code}, so the
-   moment the desk stamps it, the student's card takes the stamp. */
+/* ─── /pass/<code> — the Vision Pass (student, parent guardian, demo or crash) ───
+   The student/parent phone keeps this pass open or saved in Apple/Google Wallet.
+   When signed in to /admin, the desk drawer opens underneath; when signed in to
+   /portal, the pass also surfaces today's teacher comment and mock test scores. */
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const ago = (iso) => {
@@ -38,7 +38,7 @@ async function celebrate(big) {
   if (reduced()) return
   try {
     const confetti = (await import('canvas-confetti')).default
-    const colors = ['#D2B463', '#EBD9A8', '#ffffff', '#E8F0F7']
+    const colors = ['#E5C158', '#FAE6A2', '#ffffff', '#F1F5FA']
     confetti({ particleCount: big ? 140 : 60, spread: big ? 90 : 60, origin: { y: 0.35 }, colors, disableForReducedMotion: true })
     if (big) setTimeout(() => confetti({ particleCount: 80, spread: 120, origin: { y: 0.3 }, colors }), 350)
   } catch {}
@@ -78,7 +78,7 @@ export function Qr({ value, label }) {
   return (
     <svg className="vp-qr" viewBox={`-2 -2 ${q.n + 4} ${q.n + 4}`} role="img" aria-label={label} shapeRendering="crispEdges">
       <rect x="-2" y="-2" width={q.n + 4} height={q.n + 4} fill="#fff" />
-      <path d={q.d} fill="#081428" />
+      <path d={q.d} fill="#060E1B" />
     </svg>
   )
 }
@@ -104,9 +104,10 @@ function Stamp({ at, word = 'REDEEMED' }) {
   )
 }
 
-/* The card itself: the front with the name and what it is good for, the back with the QR the desk scans. */
+/* The card itself: front with member details, back with crisp QR code. */
 export function PassCard({ p, flipped = false, onFlip, compact = false }) {
-  const student = p.kind === 'student'
+  const member = p.kind === 'student' || p.kind === 'parent'
+  const parent = p.kind === 'parent'
   const crash = p.kind === 'crash'
   const subs = crash ? crashSubjects(p) : []
   const t = tierOf(p.points)
@@ -118,35 +119,45 @@ export function PassCard({ p, flipped = false, onFlip, compact = false }) {
     ref.current.style.setProperty('--vp-x', ((e.clientX - r.left) / r.width).toFixed(3))
     ref.current.style.setProperty('--vp-y', ((e.clientY - r.top) / r.height).toFixed(3))
   }
+  const today = istDay().ymd
+  const ds = parent && p.doorSummary?.ymd === today ? p.doorSummary : null
+  const subText = parent
+    ? (ds?.outText ? `Today: In ${ds.inText} · Out ${ds.outText}` : ds?.inText ? `At institute since ${ds.inText}` : `For ${p.guardianOf || 'Student'} · ${p.batch || SITE.shortName}`)
+    : member ? (p.batch || SITE.shortName) : crash ? p.course : GUEST_PERK
+
   return (
-    <div ref={ref} className={`vp-card vp-card--${student ? 'student' : 'guest'} ${flipped ? 'is-flipped' : ''} ${compact ? 'vp-card--compact' : ''}`} onPointerMove={move}>
+    <div
+      ref={ref}
+      className={`vp-card vp-card--${parent ? 'parent' : member ? 'student' : 'guest'} ${flipped ? 'is-flipped' : ''} ${compact ? 'vp-card--compact' : ''}`}
+      onPointerMove={move}
+    >
       <button type="button" className="vp-card-in" onClick={onFlip} aria-pressed={flipped} aria-label={flipped ? 'Show the front of the pass' : 'Show the QR code'} disabled={!onFlip}>
         <span className="vp-face vp-front">
           <span className="vp-guilloche" aria-hidden />
           <span className="vp-holo" aria-hidden />
           <img className="vp-crest" src="/images/shield.png" alt="" width="362" height="350" />
-          <span className="vp-brand">Vision Pass</span>
-          <span className="vp-chip">{student ? t.tier.name : crash ? (p.redeemedAt ? 'Joined' : 'Seat reserved') : p.redeemedAt ? 'Redeemed' : 'Admit one'}</span>
+          <span className="vp-brand">{parent ? 'Guardian Pass' : 'Vision Pass'}</span>
+          <span className="vp-chip">{parent ? 'Parent' : member ? t.tier.name : crash ? (p.redeemedAt ? 'Joined' : 'Seat reserved') : p.redeemedAt ? 'Redeemed' : 'Admit one'}</span>
           <img className="vp-pola" src="/images/pola/pola-ink-gold.webp" alt="" width="614" height="640" />
           <span className="vp-who">
-            <span className="vp-label">{student ? 'Member' : crash ? 'Seat for' : 'Guest'}</span>
+            <span className="vp-label">{parent ? `Guardian · ${p.guardianOf || 'Student'}` : member ? 'Member' : crash ? 'Seat for' : 'Guest'}</span>
             <span className="vp-name">{p.first}</span>
-            <span className="vp-sub">{student ? p.batch || SITE.shortName : crash ? p.course : GUEST_PERK}</span>
+            <span className="vp-sub">{subText}</span>
           </span>
           <span className="vp-pts">
-            {student ? (<><b>{pts.toLocaleString('en-IN')}</b><span>Vision Points</span></>)
+            {member ? (<><b>{pts.toLocaleString('en-IN')}</b><span>{parent ? `${p.guardianOf || 'Child'}'s Points` : 'Vision Points'}</span></>)
               : crash ? (<><b>{rupees(CRASH.price * Math.max(1, subs.length))}</b><span>Board Crash Course</span></>)
               : (<><b>FREE</b><span>demo + counselling</span></>)}
           </span>
           <span className="vp-code">{fmtCode(p.code)}</span>
-          {p.redeemedAt && !student && <Stamp at={p.redeemedAt} word={crash ? 'JOINED' : 'REDEEMED'} />}
+          {p.redeemedAt && !member && <Stamp at={p.redeemedAt} word={crash ? 'JOINED' : 'REDEEMED'} />}
         </span>
         <span className="vp-face vp-back">
           <Qr value={passUrl(p.code)} label={`QR code of Vision Pass ${fmtCode(p.code)}`} />
           <span className="vp-back-copy">
             <b>{fmtCode(p.code)}</b>
             <span>Show this at the desk</span>
-            <small>{p.first} · {student ? `${t.tier.name} · ${p.points || 0} pts` : crash ? `Board Crash Course · ${subs.join(', ')}` : GUEST_PERK}</small>
+            <small>{p.first} · {member ? `${t.tier.name} · ${p.points || 0} pts` : crash ? `Board Crash Course · ${subs.join(', ')}` : GUEST_PERK}</small>
           </span>
         </span>
       </button>
@@ -164,11 +175,11 @@ function Dial({ est, target }) {
     <figure className="vp-dial">
       <svg viewBox="0 0 200 116" role="img" aria-label={est ? `Estimated board score ${est} percent${target ? `, target ${target} percent` : ''}` : 'Estimated board score: after your first mock test'}>
         <defs>
-          <linearGradient id="vp-dial-g" x1="0" x2="1"><stop offset="0" stopColor="#9C8138" /><stop offset="1" stopColor="#F2E3B3" /></linearGradient>
+          <linearGradient id="vp-dial-g" x1="0" x2="1"><stop offset="0" stopColor="var(--accent-dark, #B38B2D)" /><stop offset="1" stopColor="var(--accent-light, #FAE6A2)" /></linearGradient>
         </defs>
-        <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(232,240,247,.1)" strokeWidth="14" strokeLinecap="round" />
+        <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(226,236,248,.1)" strokeWidth="14" strokeLinecap="round" />
         <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#vp-dial-g)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${(C * v) / 100} ${C}`} />
-        {target > 0 && <line x1={tx} y1={ty} x2={100 + (tx - 100) * 1.16} y2={100 + (ty - 100) * 1.16} stroke="#E8F0F7" strokeWidth="3" strokeLinecap="round" />}
+        {target > 0 && <line x1={tx} y1={ty} x2={100 + (tx - 100) * 1.16} y2={100 + (ty - 100) * 1.16} stroke="#F1F5FA" strokeWidth="3" strokeLinecap="round" />}
         <text x="100" y="92" textAnchor="middle" className="vp-dial-num">{est ? `${v}%` : '—'}</text>
       </svg>
       <figcaption>
@@ -229,10 +240,10 @@ function WalletButtons({ code, wallet }) {
 
 /* The ticket on paper: A5, black ink, the engraved Pola, the QR on a tear-off stub. Hidden on screen. */
 function PrintTicket({ p, info, ink }) {
-  const student = p.kind === 'student', crash = p.kind === 'crash'
+  const member = p.kind === 'student' || p.kind === 'parent', crash = p.kind === 'crash'
   const subs = crash ? crashSubjects(p) : []
-  const kind = student ? 'Member card' : crash ? 'Board Crash Course · seat' : 'Admit one · free demo class'
-  const rows = student
+  const kind = p.kind === 'parent' ? 'Guardian pass' : p.kind === 'student' ? 'Member card' : crash ? 'Board Crash Course · seat' : 'Admit one · free demo class'
+  const rows = member
     ? [['Batch', info?.batch || p.batch], ['Board', info?.board || p.board], ['Roll no.', info?.rollNo], ['Parent', info?.fatherName], ['Joined', info?.joined], ['Tier', `${tierOf(p.points).tier.name} · ${p.points || 0} Vision Points`]]
     : crash
       ? [['Class & subjects', p.course], ['Starts', p.when.replace(/^Starts /, '')], ['Course fee', `${rupees(CRASH.price * Math.max(1, subs.length))} · ${rupees(CRASH.price)} per subject`], ['Includes', `${CRASH.length}, full syllabus, ${CRASH.mocks} mock tests checked on the board pattern`]]
@@ -267,15 +278,21 @@ function PrintTicket({ p, info, ink }) {
 /* Today at the door, live, for whoever may see it: the desk, the student, the linked parent. */
 function DoorLine({ door }) {
   if (door === undefined) return null
-  const state = !door?.inTime ? ['out', 'Not in yet today'] : door.outTime ? ['left', `In ${door.inAt ? clock(door.inAt) : door.inTime} · left ${door.outAt ? clock(door.outAt) : door.outTime}`] : ['in', `At the institute since ${door.inAt ? clock(door.inAt) : door.inTime}`]
+  const dur = door?.outTime ? doorDuration(door.inAt, door.outAt, door.inTime, door.outTime) : ''
+  const state = !door?.inTime
+    ? ['out', 'Not in yet today']
+    : door.outTime
+      ? ['left', `In ${door.inAt ? clock(door.inAt) : door.inTime} · Out ${door.outAt ? clock(door.outAt) : door.outTime}${dur ? ` (${dur})` : ''}`]
+      : ['in', `At the institute since ${door.inAt ? clock(door.inAt) : door.inTime}`]
   return <p className={`vp-door vp-door--${state[0]}`}><span aria-hidden /> {state[1]}</p>
 }
 
-/* The enrolled student's record: everything the institute holds about the enrolment, for insiders only. */
+/* The enrolled student's record + today's remark, for insiders only. */
 function Enrollment({ info, door, staff }) {
   if (!info) return null
   const rows = [['Name', info.name], ['Roll no.', info.rollNo], ['Batch', info.batch], ['Class group', info.classGroup], ['Board', info.board],
     ['Parent / guardian', info.fatherName], ['Joined', info.joined], ...(staff ? [['Phone', info.phone]] : [])]
+  const m = door?.mood ? moodMeta(door.mood) : null
   return (
     <section className="vp-sec vp-enrol" aria-labelledby="vp-enrol">
       <p className="vp-kicker">{staff ? 'Enrolment · desk view' : 'Enrolment'}</p>
@@ -284,17 +301,55 @@ function Enrollment({ info, door, staff }) {
       <dl className="vp-facts vp-facts--enrol">
         {rows.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
+      {(door?.note || door?.topic || door?.mood) && (
+        <div className="vp-remark">
+          {(door.mood || door.topic) && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+              {door.mood && <span className="vp-remark-tag">{m ? `${m.emoji} ${m.label}` : door.mood}</span>}
+              {door.topic && <span className="vp-remark-tag">Topic: {door.topic}</span>}
+            </div>
+          )}
+          {door.note && <p>“{door.note}”</p>}
+          <small>Today&apos;s feedback from the institute desk</small>
+        </div>
+      )}
     </section>
   )
 }
 
-/* The desk's buttons, shown only to a phone signed in to /admin (the rules would refuse anyone else anyway). */
+/* The desk's buttons, shown only to a phone signed in to /admin. */
 function Desk({ p }) {
   const [busy, setBusy] = useState(false)
+  const [open, setOpen] = useState(true)
+  const [est, setEst] = useState(p.est || '')
+  const [target, setTarget] = useState(p.target || '')
+  const member = p.kind === 'student' || p.kind === 'parent'
+
+  const peerCode = p.kind === 'student' ? p.parentCode : p.kind === 'parent' ? p.studentCode : ''
+
+  const act = async (fields, done) => {
+    setBusy(true)
+    try {
+      await updateDoc(doc(db, 'passes', p.code), fields)
+      fetch(`/api/pass/${p.code}/sync`, { method: 'POST' }).catch(() => {})
+      if (peerCode) {
+        await updateDoc(doc(db, 'passes', peerCode), fields).catch(() => {})
+        fetch(`/api/pass/${peerCode}/sync`, { method: 'POST' }).catch(() => {})
+      }
+      toast.success(done)
+    } catch (e) {
+      console.error(e)
+      toast.error(e?.code === 'permission-denied' ? 'Only a staff login can stamp passes.' : 'Could not save. Check the internet and try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const door = async () => {
     setBusy(true)
     try {
       const r = await scanDoor(p.studentId)
+      await syncDoorPasses(p.studentId, [p, ...(peerCode ? [{ code: peerCode, studentId: p.studentId, kind: p.kind === 'student' ? 'parent' : 'student', guardianOf: p.first }] : [])], r.dir, r.today)
       const at = r.today.inAt || r.today.outAt
       toast.success({ in: `IN · ${p.first} · ${clock(r.today.inAt)}`, out: `OUT · ${p.first} · ${clock(r.today.outAt)}`, done: `${p.first} has already gone home today`, again: 'Already scanned in a moment ago' }[r.dir] || 'Done')
       if (at) try { navigator.vibrate?.(30) } catch {}
@@ -305,23 +360,7 @@ function Desk({ p }) {
       setBusy(false)
     }
   }
-  const [open, setOpen] = useState(true)
-  const [est, setEst] = useState(p.est || '')
-  const [target, setTarget] = useState(p.target || '')
-  const student = p.kind === 'student'
-  const act = async (fields, done) => {
-    setBusy(true)
-    try {
-      await updateDoc(doc(db, 'passes', p.code), fields)
-      fetch(`/api/pass/${p.code}/sync`, { method: 'POST' }).catch(() => {})
-      toast.success(done)
-    } catch (e) {
-      console.error(e)
-      toast.error(e?.code === 'permission-denied' ? 'Only a staff login can stamp passes.' : 'Could not save. Check the internet and try again.')
-    } finally {
-      setBusy(false)
-    }
-  }
+
   const saveEst = () => {
     const e = Math.max(0, Math.min(100, Math.round(Number(est) || 0))), g = Math.max(0, Math.min(100, Math.round(Number(target) || 0)))
     const at = new Date().toISOString()
@@ -336,6 +375,7 @@ function Desk({ p }) {
       if (d.lastExamPercent != null && !est) setEst(Math.round(d.lastExamPercent))
     } catch { toast.error('Could not read the app record.') }
   }
+
   return (
     <aside className={`vp-desk ${open ? 'is-open' : ''}`} aria-label="Desk controls">
       <button type="button" className="vp-desk-tab" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
@@ -343,7 +383,7 @@ function Desk({ p }) {
       </button>
       {open && (
         <div className="vp-desk-body">
-          {!student && (
+          {!member && (
             p.redeemedAt
               ? <p className="vp-desk-note">{p.kind === 'crash' ? 'Joined' : 'Redeemed'} {ago(p.redeemedAt)}. Visits: {p.visits || 1}.</p>
               : <button type="button" className="vp-btn vp-btn--gold vp-btn--wide" disabled={busy}
@@ -351,7 +391,7 @@ function Desk({ p }) {
                   {p.kind === 'crash' ? 'Stamp it: joined the Board Crash Course' : `Stamp it: ${GUEST_PERK}`}
                 </button>
           )}
-          {student && (
+          {member && (
             <>
               {p.studentId && (
                 <button type="button" className="vp-btn vp-btn--gold vp-btn--wide" disabled={busy} onClick={door}>
@@ -385,10 +425,11 @@ export default function VisionPass({ code, wallet }) {
   const [flipped, setFlipped] = useState(false)
   const [bubble, setBubble] = useState(null)
   const [desk, setDesk] = useState(false)
-  const [me, setMe] = useState(null)            // the signed-in viewer's own user record (role, studentId), if any
-  const [info, setInfo] = useState(null)        // the enrolled student's record, for insiders
+  const [me, setMe] = useState(null)
+  const [info, setInfo] = useState(null)
   const [door, setDoor] = useState(undefined)
-  const [ink, setInk] = useState(false)         // the print engraving loads only when someone prints
+  const [trials, setTrials] = useState([])
+  const [ink, setInk] = useState(false)
   const prev = useRef(null)
 
   useEffect(() => onSnapshot(
@@ -397,7 +438,6 @@ export default function VisionPass({ code, wallet }) {
     () => { setLive(false); setP(null) },
   ), [code])
 
-  // what changed since the last snapshot: a stamp, or new points
   useEffect(() => {
     const a = prev.current
     prev.current = p
@@ -415,14 +455,16 @@ export default function VisionPass({ code, wallet }) {
   }, [p])
   useEffect(() => { if (!bubble) return; const t = setTimeout(() => setBubble(null), 2600); return () => clearTimeout(t) }, [bubble])
 
-  // who is looking: the desk (an admin-only read succeeds), or a student / parent signed in to the portal
   useEffect(() => onAuthStateChanged(auth, async (u) => {
     if (!u) { setDesk(false); setMe(null); return }
     try { await getDocs(query(collection(db, 'passes'), limit(1))); setDesk(true) } catch { setDesk(false) }
     try { const s = await getDoc(doc(db, 'users', u.uid)); setMe(s.exists() ? s.data() : null) } catch { setMe(null) }
   }), [])
-  const sid = p?.kind === 'student' ? p.studentId : ''
+
+  const isMember = p?.kind === 'student' || p?.kind === 'parent'
+  const sid = isMember ? p.studentId : ''
   const insider = !!sid && (desk || me?.studentId === sid)
+
   useEffect(() => {
     if (!insider) return
     getDoc(doc(db, 'students', sid)).then((s) => {
@@ -431,11 +473,14 @@ export default function VisionPass({ code, wallet }) {
       const j = d.joinedDate?.toDate?.()
       setInfo({ ...d, joined: j ? j.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '' })
     }).catch(() => {})
-    return watchDoor(sid, setDoor)
+    const uDoor = watchDoor(sid, setDoor)
+    const uTrials = onSnapshot(collection(db, 'students', sid, 'trials'), (snap) => setTrials(sortTrialsDesc(snap.docs)), () => setTrials([]))
+    return () => { uDoor(); uTrials() }
   }, [insider, sid])
+
   const printNow = () => {
     setInk(true)
-    setTimeout(() => window.print(), 900)        // time for the engraving to arrive before the print dialog
+    setTimeout(() => window.print(), 900)
   }
   useEffect(() => {
     if (p && new URLSearchParams(window.location.search).get('print') === '1') printNow()
@@ -466,16 +511,38 @@ export default function VisionPass({ code, wallet }) {
   }
 
   const student = p.kind === 'student'
+  const parent = p.kind === 'parent'
+  const member = student || parent
   const crash = p.kind === 'crash'
   const anyWallet = wallet.apple || wallet.google
+  const todayYmd = istDay().ymd
+  const safeDoorToday = p.doorSummary?.ymd === todayYmd ? p.doorSummary : null
+
   return (
     <main className={`vp ${desk ? 'has-desk' : ''}`}>
       <div className="vp-wrap">
         <header className="vp-top">
-          <p className="vp-kicker">{student ? 'Member card' : crash ? 'Board Crash Course' : 'Your free demo class'} · {SITE.shortName}, Una</p>
-          <h1 className="vp-h1">{student ? <>Hi {p.first.split(' ')[0]}. <em>Every class counts here.</em></> : crash ? <>{p.first}, your seat is <em>reserved.</em></> : <>{p.first}, your seat is <em>booked.</em></>}</h1>
-          <p className={`vp-live ${live ? 'is-live' : ''}`}><span aria-hidden /> {live ? 'Live: stamps land here the second the desk scans' : 'Connecting…'}</p>
+          <p className="vp-kicker">{parent ? 'Guardian Pass' : student ? 'Member card' : crash ? 'Board Crash Course' : 'Your free demo class'} · {SITE.shortName}, Una</p>
+          <h1 className="vp-h1">
+            {parent
+              ? <>Parent Pass for <em>{p.guardianOf || 'your child'}.</em></>
+              : student
+                ? <>Hi {p.first.split(' ')[0]}. <em>Every class counts here.</em></>
+                : crash
+                  ? <>{p.first}, your seat is <em>reserved.</em></>
+                  : <>{p.first}, your seat is <em>booked.</em></>}
+          </h1>
+          <p className={`vp-live ${live ? 'is-live' : ''}`}><span aria-hidden /> {live ? 'Live: stamps and door timings update in real time' : 'Connecting…'}</p>
         </header>
+
+        {parent && safeDoorToday && !insider && (
+          <p className={`vp-door vp-door--${safeDoorToday.outText ? 'left' : 'in'}`}>
+            <span aria-hidden />
+            {safeDoorToday.outText
+              ? `${p.guardianOf || 'Student'} · In ${safeDoorToday.inText} · Out ${safeDoorToday.outText}`
+              : `At Vision Success since ${safeDoorToday.inText}`}
+          </p>
+        )}
 
         <div className="vp-stage">
           <PassCard p={p} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />
@@ -487,11 +554,37 @@ export default function VisionPass({ code, wallet }) {
           <button type="button" className="vp-btn vp-btn--gold" onClick={() => setFlipped(true)}><Icon name="qr" size={17} /> Show at the desk</button>
           <WalletButtons code={code} wallet={wallet} />
           <button type="button" className="vp-btn" onClick={printNow}><Icon name="download" size={17} /> Print the ticket</button>
+          {member && (
+            <Link href="/portal" className="vp-btn">
+              Open {parent ? 'Parent' : 'Student'} Portal · Mock Results &amp; Remarks
+            </Link>
+          )}
         </div>
 
-        {student && insider && <Enrollment info={info} door={door} staff={desk} />}
+        {member && insider && <Enrollment info={info} door={door} staff={desk} />}
 
-        {student ? (
+        {member && insider && trials.length > 0 && (
+          <section className="vp-sec" aria-labelledby="vp-mocks">
+            <p className="vp-kicker">Performance</p>
+            <h2 id="vp-mocks" className="vp-h2">Mock test <em>results</em></h2>
+            <ul className="vp-mocks">
+              {trials.slice(0, 6).map((t) => (
+                <li key={t.id}>
+                  <div className="vp-mock-meta">
+                    <b>{t.title}{t.subject ? ` · ${t.subject}` : ''}</b>
+                    <small>{[t.dateLabel, t.rank && `Rank ${t.rank}`, t.remarks].filter(Boolean).join(' · ')}</small>
+                  </div>
+                  <div className="vp-mock-score">
+                    <b>{t.percent !== null ? `${t.percent}%` : `${t.score}/${t.maxScore}`}</b>
+                    {t.score !== null && <span>{t.score} / {t.maxScore}</span>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {member ? (
           <>
             <section className="vp-stats" aria-label="Your numbers">
               <Dial est={p.est} target={p.target} />
@@ -511,8 +604,8 @@ export default function VisionPass({ code, wallet }) {
                 <p className="vp-kicker">Recent</p>
                 <h2 id="vp-log" className="vp-h2">What the desk has written</h2>
                 <ol className="vp-log">
-                  {[...p.log].reverse().map((l) => (
-                    <li key={l.at}><b>{l.pts ? `+${l.pts}` : '•'}</b><span>{l.t}</span><time dateTime={l.at}>{ago(l.at)}</time></li>
+                  {[...p.log].reverse().map((l, idx) => (
+                    <li key={`${l.at}-${idx}`}><b>{l.pts ? `+${l.pts}` : '•'}</b><span>{l.t}</span><time dateTime={l.at}>{ago(l.at)}</time></li>
                   ))}
                 </ol>
               </section>
