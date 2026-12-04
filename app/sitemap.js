@@ -103,5 +103,6 @@ export default function sitemap() {
     { url: U('/reviews'), lastModified: d('misc'), changeFrequency: 'monthly', priority: 0.6 },
     { url: U('/start'), lastModified: d('misc'), changeFrequency: 'yearly', priority: 0.5 },
     { url: U('/college'), lastModified: d('misc'), changeFrequency: 'yearly', priority: 0.5 },
+    { url: U('/privacy-policy'), lastModified: new Date('2026-12-04T00:00:00+05:30'), changeFrequency: 'yearly', priority: 0.4 },
   ]
 }

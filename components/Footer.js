@@ -121,6 +121,7 @@ export default function Footer() {
                 { href: '/reviews', label: 'Reviews' },
                 { href: '/appointment', label: 'Book Counseling' },
                 { href: '/schools', label: 'For Schools' },
+                { href: '/privacy-policy', label: 'Privacy Policy' },
               ].map((link) => (
                 <li key={link.href}>
                   <Link
@@ -205,7 +206,18 @@ export default function Footer() {
           className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-gray-500"
           style={{ borderTop: '1px solid rgba(var(--accent-rgb),0.08)' }}
         >
-          <p>© {new Date().getFullYear()} Vision Success Coaching Institute, Una, Himachal Pradesh. All rights reserved.</p>
+          <div className="text-center sm:text-left space-y-1">
+            <p>© {new Date().getFullYear()} Vision Success Coaching Institute, Una, Himachal Pradesh. All rights reserved.</p>
+            <p>
+              <Link href="/privacy-policy" className="text-gray-400 hover:text-gold-400 underline underline-offset-4 transition-colors">
+                Privacy Policy
+              </Link>
+              <span className="mx-2 text-gray-700">·</span>
+              <Link href="/about" className="text-gray-400 hover:text-gold-400 underline underline-offset-4 transition-colors">
+                About
+              </Link>
+            </p>
+          </div>
           {/* the maker's mark — who built the site, pressed in wax */}
           <a
             href={STUDIO.url}
