@@ -38,7 +38,7 @@ const SECTIONS = [
       'Enrolled Students & Parents: For admitted students, we maintain batch details, roll number, daily institute check-in/out timings, teacher checkout remarks, mock test scores, fee status, and portal login IDs issued by institute staff.',
       'QR Vision Passes & Wallets: Student, Parent, and Demo QR passes contain minimal display fields needed at the front desk. Adding a pass to Apple Wallet or Google Wallet stores the card locally on your phone; we never track your live background location.',
       'Camera Access (Desk Scanner Only): When authorized staff use the built-in QR scanner inside the admin panel, camera frames are read locally in the browser to scan pass codes and are never recorded or uploaded as video.',
-      'Essential Technical Logs: Basic hosting and authentication cookies/session tokens keep logins secure and pages fast. We do not sell ads or run third-party tracking networks.',
+      'Cookies & Basic Analytics: Essential session storage and hosting cookies keep portal logins working securely, and aggregate website analytics (such as Google Analytics) help us understand which course pages students and parents visit most. We never sell personal data to advertisers.',
     ],
   },
   {
