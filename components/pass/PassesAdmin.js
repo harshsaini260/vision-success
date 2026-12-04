@@ -9,6 +9,7 @@ import DoorScanner from '@/components/pass/DoorScanner'
 import { DeskQrPrintBinder, DeskQrWall } from '@/components/pass/DeskQrSheet'
 import { downloadDeskPassesPdf } from '@/components/pass/deskPdf'
 import { dailyReportWaHref, recordMockResult, sendParentPassHref, sendStudentPassHref } from '@/components/pass/passAdminUtils'
+import StudentControlModal from '@/components/pass/StudentControlModal'
 
 /* ─── ADMIN · VISION PASSES + DESK COMMAND ───
    Unifies QR door scanning, check-in/out daily comments, A4 Desk QR Binder
@@ -353,13 +354,20 @@ export default function PassesAdmin() {
   const [selectedIds, setSelectedIds] = useState(() => new Set())
   const [includeParentInPdf, setIncludeParentInPdf] = useState(false)
   const [pdfBusy, setPdfBusy] = useState(false)
+  const [customNotes, setCustomNotes] = useState([])
+  const [manageStudent, setManageStudent] = useState(null)
 
   useEffect(() => {
     ;(async () => {
       try {
-        const [ps, ss] = await Promise.all([getDocs(collection(db, 'passes')), getDocs(collection(db, 'students'))])
+        const [ps, ss, ns] = await Promise.all([
+          getDocs(collection(db, 'passes')),
+          getDocs(collection(db, 'students')),
+          getDocs(collection(db, 'notes')).catch(() => ({ docs: [] })),
+        ])
         setPasses(ps.docs.map((d) => d.data()).sort((a, b) => (b.createdAtISO || '').localeCompare(a.createdAtISO || '')))
         setStudents(ss.docs.map((d) => ({ id: d.id, ...d.data() })).filter((s) => s.name).sort((a, b) => a.name.localeCompare(b.name)))
+        setCustomNotes(ns.docs.map((d) => ({ id: d.id, ...d.data() })))
       } catch (e) {
         console.error(e)
         toast.error(e?.code === 'permission-denied' ? 'Sign in with the Firebase admin email to see passes.' : 'Could not load passes.')
@@ -564,6 +572,26 @@ export default function PassesAdmin() {
     const c = code.replace(/\s/g, '').toUpperCase()
     if (!PASS_CODE.test(c)) return toast.error('A pass code is 8 letters and numbers, like 2YG2 BDME')
     window.open(`${PASS_PATH}/${c}`, '_blank', 'noopener')
+  }
+
+  const handleStudentUpdated = (updatedStu) => {
+    setStudents((prev) => prev.map((x) => (x.id === updatedStu.id ? updatedStu : x)))
+    setManageStudent(updatedStu)
+  }
+
+  const handleStudentDeleted = (sid, deletedCodes = []) => {
+    const codeSet = new Set(deletedCodes)
+    setStudents((prev) => prev.filter((x) => x.id !== sid))
+    setPasses((prev) => prev.filter((p) => p.studentId !== sid && !codeSet.has(p.code)))
+    setTodayRows((prev) => (prev ? prev.filter((r) => r.studentId !== sid) : prev))
+    setSelectedIds((prev) => {
+      if (!prev.has(sid)) return prev
+      const next = new Set(prev)
+      next.delete(sid)
+      return next
+    })
+    setManageStudent(null)
+    setTick((t) => t + 1)
   }
 
   if (loading) return <div className="py-12 text-center text-gray-400">Loading passes…</div>
@@ -831,6 +859,25 @@ export default function PassesAdmin() {
                           <div className="text-xs text-gray-400">
                             {[s.fatherName && `Parent: ${s.fatherName}`, s.phone].filter(Boolean).join(' · ')}
                           </div>
+                          {(s.studentAccount?.loginId || s.parentAccount?.loginId || s.noteAccessMode === 'custom') && (
+                            <div className="flex flex-wrap gap-1.5 mt-1.5">
+                              {s.studentAccount?.loginId && (
+                                <span className="text-[11px] px-2 py-0.5 rounded-md font-mono" style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.35)', color: '#6EE7B7' }}>
+                                  🔑 Student: {s.studentAccount.loginId}
+                                </span>
+                              )}
+                              {s.parentAccount?.loginId && (
+                                <span className="text-[11px] px-2 py-0.5 rounded-md font-mono" style={{ background: 'rgba(56,189,248,0.12)', border: '1px solid rgba(56,189,248,0.35)', color: '#7DD3FC' }}>
+                                  🔑 Parent: {s.parentAccount.loginId}
+                                </span>
+                              )}
+                              {s.noteAccessMode === 'custom' && (
+                                <span className="text-[11px] px-2 py-0.5 rounded-md" style={{ background: 'rgba(var(--accent-rgb),0.14)', border: '1px solid rgba(var(--accent-rgb),0.35)', color: 'var(--accent-light)' }}>
+                                  📓 Custom Notes ({Object.values(s.noteMatrix || {}).filter(Boolean).length})
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
 
@@ -896,6 +943,15 @@ export default function PassesAdmin() {
                           🎟️ {!p ? 'Issue Student + Parent Passes' : 'Issue Parent Pass'}
                         </button>
                       )}
+
+                      <button
+                        type="button"
+                        onClick={() => setManageStudent(s)}
+                        className="text-xs px-3 py-1.5 rounded-lg font-semibold"
+                        style={{ background: 'rgba(139,92,246,0.14)', border: '1px solid rgba(167,139,250,0.4)', color: '#DDD6FE' }}
+                      >
+                        ⚙ Logins · Notes · Remove
+                      </button>
                     </div>
                   </div>
                 )
@@ -943,6 +999,16 @@ export default function PassesAdmin() {
         cardOf={cardOf}
         batchLabel={selectedIds.size > 0 ? `${selectedIds.size} Selected` : batch}
       />
+
+      {manageStudent && (
+        <StudentControlModal
+          student={manageStudent}
+          customNotes={customNotes}
+          onClose={() => setManageStudent(null)}
+          onStudentUpdated={handleStudentUpdated}
+          onStudentDeleted={handleStudentDeleted}
+        />
+      )}
     </>
   )
 }

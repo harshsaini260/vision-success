@@ -128,6 +128,7 @@ export function PassCard({ p, flipped = false, onFlip, compact = false }) {
   return (
     <div
       ref={ref}
+      data-tier={member ? t.tier.name : ''}
       className={`vp-card vp-card--${parent ? 'parent' : member ? 'student' : 'guest'} ${flipped ? 'is-flipped' : ''} ${compact ? 'vp-card--compact' : ''}`}
       onPointerMove={move}
     >
@@ -592,6 +593,30 @@ export default function VisionPass({ code, wallet }) {
               <div className="vp-stat"><b>{p.visits || 0}</b><span>check-ins</span><small>at the desk</small></div>
             </section>
             <Ladder points={p.points || 0} />
+            {(() => {
+              const tierInfo = tierOf(p.points || 0)
+              return (
+                <>
+                  <div className="vp-tier-card" aria-label="Rank progression">
+                    <div>
+                      <span className="vp-tier-badge">★ {tierInfo.tier.name} Tier</span>
+                      <p style={{ margin: '0.55rem 0 0', fontSize: '0.86rem', color: 'var(--bone-dim)' }}>
+                        {tierInfo.next
+                          ? `${tierInfo.toNext} Vision pts to unlock ${tierInfo.next.name} (${tierInfo.next.at} pts)`
+                          : 'Highest Legend status unlocked at Vision Success!'}
+                      </p>
+                    </div>
+                    <strong style={{ font: '700 1.35rem/1 var(--font-display)', color: 'var(--accent-light)', fontVariantNumeric: 'tabular-nums' }}>
+                      {p.points || 0} pts
+                    </strong>
+                  </div>
+                  <Link href="/portal" className="vp-tier-note" style={{ display: 'block', textDecoration: 'none' }}>
+                    “Handwritten PCB &amp; PCM notebooks with diagrams are open in your portal — revise smart today!”
+                    <small>✍ From Harsh Saini&apos;s Desk · Open Study Vault &amp; Results →</small>
+                  </Link>
+                </>
+              )
+            })()}
             <section className="vp-sec" aria-labelledby="vp-earn">
               <p className="vp-kicker">How points land</p>
               <h2 id="vp-earn" className="vp-h2">Show the card at the desk. <em>The desk does the rest.</em></h2>

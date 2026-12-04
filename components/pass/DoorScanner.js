@@ -42,6 +42,7 @@ export default function DoorScanner({ names = {}, students = [], passes = [], ex
   const [sound, setSound] = useState(true)
   const [autoPts, setAutoPts] = useState(true)
   const [camSupported, setCamSupported] = useState(true)
+  const [camStarting, setCamStarting] = useState(false)
   const [busy, setBusy] = useState(false)
   const [typed, setTyped] = useState('')
   const [result, setResult] = useState(null)
@@ -214,16 +215,53 @@ export default function DoorScanner({ names = {}, students = [], passes = [], ex
 
   const start = async (nextFacing = facing) => {
     stop()
+    if (typeof window !== 'undefined' && !window.isSecureContext) {
+      setResult({ tone: 'bad', big: 'HTTPS NEEDED', line: 'Live camera requires HTTPS. Open visionsuccessuna.com or tap "Scan photo".' })
+      return
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setResult({ tone: 'bad', big: 'NO CAMERA API', line: 'This webview does not expose camera access. Tap "Scan photo" instead.' })
+      return
+    }
+    setCamStarting(true)
     try {
-      const s = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: nextFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false,
-      })
+      let s = null
+      const attempts = [
+        { video: { facingMode: { ideal: nextFacing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+        { video: { facingMode: nextFacing }, audio: false },
+        { video: true, audio: false },
+      ]
+      let lastErr = null
+      for (const constraints of attempts) {
+        try {
+          s = await navigator.mediaDevices.getUserMedia(constraints)
+          break
+        } catch (err) {
+          lastErr = err
+          if (err?.name === 'NotAllowedError' || err?.name === 'SecurityError') throw err
+        }
+      }
+      if (!s) throw lastErr || new Error('Could not acquire camera stream')
+
       stream.current = s
-      if (!video.current) return
-      video.current.srcObject = s
-      await video.current.play()
+      const vid = video.current
+      if (!vid) {
+        setOn(true)
+        throw new Error('Video element unavailable')
+      }
+      vid.setAttribute('playsinline', 'true')
+      vid.setAttribute('webkit-playsinline', 'true')
+      vid.muted = true
+      vid.srcObject = s
       setOn(true)
+      try {
+        await vid.play()
+      } catch {
+        await new Promise((res) => {
+          vid.onloadedmetadata = () => vid.play().then(res).catch(res)
+          setTimeout(res, 1200)
+        })
+      }
 
       const track = s.getVideoTracks?.()[0]
       if (track?.getCapabilities?.()?.torch) setHasTorch(true)
@@ -258,7 +296,15 @@ export default function DoorScanner({ names = {}, students = [], passes = [], ex
       tick()
     } catch (e) {
       console.error(e)
-      setResult({ tone: 'bad', big: 'NO CAMERA', line: 'Camera unavailable or blocked — tap "Scan QR photo" or enter the code below.' })
+      stop()
+      const msg = e?.name === 'NotAllowedError'
+        ? 'Camera permission denied — allow camera access in Safari/Chrome settings, or tap "Scan photo".'
+        : e?.name === 'NotFoundError'
+          ? 'No camera found on this device — tap "Scan photo" or enter pass code.'
+          : `Could not open camera (${e?.message || e?.name || 'error'}) — tap "Scan photo" or type the code below.`
+      setResult({ tone: 'bad', big: 'NO CAMERA', line: msg })
+    } finally {
+      setCamStarting(false)
     }
   }
 
@@ -384,15 +430,16 @@ export default function DoorScanner({ names = {}, students = [], passes = [], ex
           {camSupported && (
             <button
               type="button"
+              disabled={camStarting}
               onClick={on ? stop : () => start(facing)}
-              className="text-xs sm:text-sm px-3.5 py-2.5 rounded-xl font-semibold transition-all"
+              className="text-xs sm:text-sm px-3.5 py-2.5 rounded-xl font-semibold transition-all disabled:opacity-60"
               style={{
                 background: on ? 'rgba(255,255,255,0.08)' : 'linear-gradient(155deg, var(--accent-light), var(--accent))',
                 color: on ? 'var(--bone)' : '#07101F',
                 border: on ? '1px solid rgba(255,255,255,0.16)' : 'none',
               }}
             >
-              {on ? '⏹ Stop camera' : '📷 Start scanner'}
+              {camStarting ? 'Opening camera…' : on ? '⏹ Stop camera' : '📷 Start scanner'}
             </button>
           )}
 
@@ -437,49 +484,47 @@ export default function DoorScanner({ names = {}, students = [], passes = [], ex
       {/* Hidden processing canvas */}
       <canvas ref={canvas} className="hidden" aria-hidden />
 
-      {/* Camera HUD Viewfinder */}
-      {on && (
-        <div className="relative w-full overflow-hidden rounded-2xl bg-black border border-[rgba(var(--accent-rgb),0.4)]">
-          <video ref={video} playsInline muted className="w-full max-h-[340px] object-cover block" />
-          {/* Aiming reticle overlay */}
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div className="relative w-48 h-48 sm:w-56 sm:h-56">
-              <span className="absolute top-0 left-0 w-7 h-7 border-t-[3px] border-l-[3px] border-[var(--accent-light)] rounded-tl-lg" />
-              <span className="absolute top-0 right-0 w-7 h-7 border-t-[3px] border-r-[3px] border-[var(--accent-light)] rounded-tr-lg" />
-              <span className="absolute bottom-0 left-0 w-7 h-7 border-b-[3px] border-l-[3px] border-[var(--accent-light)] rounded-bl-lg" />
-              <span className="absolute bottom-0 right-0 w-7 h-7 border-b-[3px] border-r-[3px] border-[var(--accent-light)] rounded-br-lg" />
-              <div
-                className="absolute inset-x-2 h-[2px] animate-pulse"
-                style={{ top: '50%', background: 'linear-gradient(90deg, transparent, var(--accent-light), transparent)', boxShadow: '0 0 12px var(--accent)' }}
-              />
-            </div>
-          </div>
-          {/* Lens controls */}
-          <div className="absolute bottom-3 inset-x-3 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-black/70 text-gray-200 border border-white/10">
-              Hold Vision Pass QR inside frame
-            </span>
-            <div className="flex gap-1.5">
-              {hasTorch && (
-                <button
-                  type="button"
-                  onClick={toggleTorch}
-                  className="text-xs px-2.5 py-1.5 rounded-lg font-semibold bg-black/75 text-white border border-white/20"
-                >
-                  {torchOn ? '🔦 On' : '🔦 Light'}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={flipCamera}
-                className="text-xs px-2.5 py-1.5 rounded-lg font-semibold bg-black/75 text-white border border-white/20"
-              >
-                ↺ Flip
-              </button>
-            </div>
+      {/* Camera HUD Viewfinder — video stays mounted so video.current exists before stream starts */}
+      <div className={on ? 'relative w-full overflow-hidden rounded-2xl bg-black border border-[rgba(var(--accent-rgb),0.4)]' : 'hidden'}>
+        <video ref={video} playsInline muted autoPlay className="w-full max-h-[340px] object-cover block" />
+        {/* Aiming reticle overlay */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div className="relative w-48 h-48 sm:w-56 sm:h-56">
+            <span className="absolute top-0 left-0 w-7 h-7 border-t-[3px] border-l-[3px] border-[var(--accent-light)] rounded-tl-lg" />
+            <span className="absolute top-0 right-0 w-7 h-7 border-t-[3px] border-r-[3px] border-[var(--accent-light)] rounded-tr-lg" />
+            <span className="absolute bottom-0 left-0 w-7 h-7 border-b-[3px] border-l-[3px] border-[var(--accent-light)] rounded-bl-lg" />
+            <span className="absolute bottom-0 right-0 w-7 h-7 border-b-[3px] border-r-[3px] border-[var(--accent-light)] rounded-br-lg" />
+            <div
+              className="absolute inset-x-2 h-[2px] animate-pulse"
+              style={{ top: '50%', background: 'linear-gradient(90deg, transparent, var(--accent-light), transparent)', boxShadow: '0 0 12px var(--accent)' }}
+            />
           </div>
         </div>
-      )}
+        {/* Lens controls */}
+        <div className="absolute bottom-3 inset-x-3 flex items-center justify-between gap-2">
+          <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-black/70 text-gray-200 border border-white/10">
+            Hold Vision Pass QR inside frame
+          </span>
+          <div className="flex gap-1.5">
+            {hasTorch && (
+              <button
+                type="button"
+                onClick={toggleTorch}
+                className="text-xs px-2.5 py-1.5 rounded-lg font-semibold bg-black/75 text-white border border-white/20"
+              >
+                {torchOn ? '🔦 On' : '🔦 Light'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={flipCamera}
+              className="text-xs px-2.5 py-1.5 rounded-lg font-semibold bg-black/75 text-white border border-white/20"
+            >
+              ↺ Flip
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* Manual pass code fallback — mobile overflow safe */}
       <form

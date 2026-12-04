@@ -51,15 +51,15 @@ export default function PolarBuddy({ size = 110 }) {
         </span>
       )}
 
-      {/* the 3D Pola — rendered in Blender, the same bear as the road banners */}
+      {/* Fountain-pen art Pola — engraved illustration waving hello */}
       <img
         className="buddy-body buddy-3d"
         src="/images/pola/pola-3d-right-320.webp"
         srcSet="/images/pola/pola-3d-right-320.webp 320w, /images/pola/pola-3d-right-640.webp 640w"
         sizes={`${size}px`}
         width={size}
-        height={Math.round(size * 1.02)}
-        alt=""
+        height={Math.round(size * 1.15)}
+        alt="Pola, the Vision Success pen-art polar bear mascot"
         loading="lazy"
         decoding="async"
         draggable={false}

@@ -17,9 +17,9 @@ OUT.mkdir(parents=True, exist_ok=True)
 CREST = Image.open(ROOT / "public/images/shield.png").convert("RGBA")
 POLA = Image.open(ROOT / "public/images/pola/pola-ink-gold.webp").convert("RGBA")   # engraved, like the card
 
-INK = (8, 20, 40)
-NAVY = (20, 41, 70)
-GOLD = (210, 180, 99)
+INK = (6, 14, 27)
+NAVY = (17, 35, 64)
+GOLD = (229, 193, 88)
 
 
 def fit(img, w, h):

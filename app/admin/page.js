@@ -12,6 +12,7 @@ import {
 import { db, auth } from '@/lib/firebase'
 import toast from 'react-hot-toast'
 import PassesAdmin from '@/components/pass/PassesAdmin'
+import NotesAdminTab from '@/components/pass/NotesAdmin'
 import { PASS_PATH, fmtCode } from '@/lib/pass'
 
 /* Legacy password gate (works only while Firestore rules are open).
@@ -19,7 +20,7 @@ import { PASS_PATH, fmtCode } from '@/lib/pass'
 const ADMIN_PASSWORD = process.env.NEXT_PUBLIC_ADMIN_PASSWORD || 'VisionSuccess@2025'
 
 const CATEGORIES = ['NDA', 'JEE', 'NEET', 'Foundation', 'General']
-const TABS = ['Appointments', 'Passes', 'Enrollments', 'Schools', 'Surveys', 'Predictions', 'Vlogs', 'Blog', 'Materials', 'Reviews']
+const TABS = ['Appointments', 'Passes', 'Notes', 'Enrollments', 'Schools', 'Surveys', 'Predictions', 'Vlogs', 'Blog', 'Materials', 'Reviews']
 
 const AUTH_ERRORS = {
   'auth/invalid-credential': 'Wrong email or password.',
@@ -1422,6 +1423,7 @@ export default function AdminPage() {
           >
             {activeTab === 'Appointments' && <AppointmentsTab />}
             {activeTab === 'Passes' && <PassesAdmin />}
+            {activeTab === 'Notes' && <NotesAdminTab />}
             {activeTab === 'Enrollments' && <EnrollmentsTab />}
             {activeTab === 'Schools' && <SeminarsTab />}
             {activeTab === 'Surveys' && <SurveysTab />}

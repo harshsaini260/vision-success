@@ -28,7 +28,8 @@
      for interface, and Caveat kept for handwritten marginalia. */
   --font-display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
   --font-ui: 'Inter', -apple-system, sans-serif;
-  --font-hand: 'Caveat', 'Segoe Script', cursive;
+  --font-hand: 'Kalam', 'Caveat', 'Segoe Script', cursive;
+  --font-pen: 'Kalam', 'Caveat', cursive;
 
   /* ── The uniform (lib/defence.js) ──
      Two more voices for the defence pages only: an inscriptional capital

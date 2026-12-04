@@ -286,8 +286,64 @@
   .vp-card { transform: none; }
 }
 
-/* ── the engraved Pola (pola-ink-gold.webp): pen work on the note, so no glow, a touch of light */
-.vp-pola { filter: none; opacity: 0.92; mix-blend-mode: screen; height: 82%; right: -2%; bottom: -4%; }
+/* ── the engraved Pola (pola-ink-gold.webp): crisp gilded pen art directly over obsidian ink ── */
+.vp-pola { filter: drop-shadow(-4px 6px 12px rgba(0, 0, 0, 0.5)); opacity: 0.96; mix-blend-mode: normal; height: 84%; right: -2%; bottom: -4%; }
+
+/* ── creative tier auras + weekly rhythm bar ── */
+.vp-card[data-tier='Ranker'] .vp-front {
+  background: radial-gradient(120% 90% at 95% 100%, #103A33 0%, transparent 60%), radial-gradient(70% 60% at 0% 0%, rgba(69, 168, 127, 0.34), transparent 70%), linear-gradient(135deg, #071923 0%, #060E1B 52%, #112A2F 100%);
+}
+.vp-card[data-tier='Topper'] .vp-front {
+  background: radial-gradient(120% 90% at 95% 100%, #2C1B47 0%, transparent 60%), radial-gradient(70% 60% at 0% 0%, rgba(145, 110, 201, 0.34), transparent 70%), linear-gradient(135deg, #100E28 0%, #060E1B 52%, #221636 100%);
+}
+.vp-card[data-tier='Legend'] .vp-front {
+  background: radial-gradient(120% 90% at 95% 100%, #4A3710 0%, transparent 60%), radial-gradient(80% 70% at 0% 0%, rgba(250, 230, 162, 0.42), transparent 72%), linear-gradient(135deg, #1B1508 0%, #060E1B 50%, #2C220D 100%);
+}
+.vp-card[data-tier='Legend'] .vp-face {
+  box-shadow: 0 30px 70px -15px rgba(229, 193, 88, 0.35), 0 0 0 1.5px rgba(250, 230, 162, 0.7) inset;
+}
+
+.vp-tier-card {
+  margin-top: 1.2rem;
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.14), rgba(10, 22, 41, 0.85));
+  border: 1px solid rgba(var(--accent-rgb), 0.36);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.vp-tier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 99px;
+  font: 700 0.78rem/1 var(--font-ui);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: linear-gradient(155deg, var(--accent-light), var(--accent));
+  color: var(--ink);
+}
+.vp-tier-note {
+  margin: 0.9rem 0 0;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: #FDF9EC;
+  color: #1B3B82;
+  border-left: 4px solid #C85A53;
+  font: 600 1.05rem/1.45 var(--font-pen, 'Kalam', cursive);
+}
+.vp-tier-note small {
+  display: block;
+  margin-top: 0.25rem;
+  font: 600 0.72rem/1.2 var(--font-ui);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #B8322E;
+}
 
 /* ── today at the door ── */
 .vp-door { display: inline-flex; align-items: center; gap: 0.55rem; margin: 0.2rem 0 1rem; padding: 0.55rem 0.9rem; border-radius: 99px; font: 600 0.88rem/1.2 var(--font-ui); background: rgba(232, 240, 247, 0.06); border: 1px solid var(--hairline); }

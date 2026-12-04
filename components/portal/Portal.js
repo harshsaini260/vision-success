@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { collection, doc, getDoc, limit, onSnapshot, orderBy, query } from 'firebase/firestore'
 import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from 'firebase/auth'
@@ -9,8 +9,11 @@ import { SITE, wa } from '@/lib/site'
 import { PASS_PATH, clock, doorDuration, moodMeta, tierOf } from '@/lib/pass'
 import { rupees } from '@/lib/fees'
 import { calcTrialStats, sortTrialsDesc } from '@/lib/trials'
+import { MASTER_NOTES, resolveStudentNotes } from '@/lib/handwrittenNotes'
+import { normalizeLoginIdentifier } from '@/components/pass/studentLifecycle'
 import { PassCard } from '@/components/pass/VisionPass'
 import { watchDoor } from '@/components/pass/door'
+import HandwrittenReader from '@/components/portal/HandwrittenReader'
 import Icon from '@/components/Icon'
 import './portal.css'
 
@@ -25,6 +28,29 @@ const day = (ts) => {
 }
 const t12 = (iso, hhmm) => (iso ? clock(iso) : hhmm || '—')
 
+const toYmdIst = (v) => {
+  const d = v?.toDate?.() || (v ? new Date(v) : null)
+  return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) : ''
+}
+
+function weekRhythm(days = []) {
+  const attended = new Set(
+    (days || [])
+      .filter((d) => d.present !== false && d.inTime)
+      .map((d) => toYmdIst(d.date))
+      .filter(Boolean),
+  )
+  const nowIst = toYmdIst(new Date())
+  const todayUtc = new Date(`${nowIst}T00:00:00Z`)
+  const dow = todayUtc.getUTCDay() // 0 Sun .. 6 Sat
+  const mondayOffset = dow === 0 ? -6 : 1 - dow
+  return ['M', 'T', 'W', 'T', 'F', 'S'].map((lbl, idx) => {
+    const dt = new Date(todayUtc.getTime() + (mondayOffset + idx) * 86400000)
+    const ymd = dt.toISOString().slice(0, 10)
+    return { lbl, ymd, hit: attended.has(ymd) }
+  })
+}
+
 function SignIn() {
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
@@ -35,28 +61,31 @@ function SignIn() {
     setBusy(true)
     setMsg('')
     try {
-      await signInWithEmailAndPassword(auth, email.trim(), pw)
+      const loginEmail = normalizeLoginIdentifier(email)
+      await signInWithEmailAndPassword(auth, loginEmail, pw)
     } catch (err) {
-      setMsg({ 'auth/invalid-credential': 'That email and password do not match.', 'auth/too-many-requests': 'Too many tries. Wait a minute.', 'auth/network-request-failed': 'No internet.' }[err.code] || 'Could not sign in.')
+      setMsg({ 'auth/invalid-credential': 'That Login ID/email and password do not match.', 'auth/too-many-requests': 'Too many tries. Wait a minute.', 'auth/network-request-failed': 'No internet.' }[err.code] || 'Could not sign in.')
     }
     setBusy(false)
   }
   const reset = async () => {
-    if (!email.trim()) return setMsg('Type your email above, then tap “Forgot password”.')
-    try { await sendPasswordResetEmail(auth, email.trim()); setMsg('A reset link is on its way to your email.') } catch { setMsg('Could not send the reset email. Check the address.') }
+    const clean = email.trim()
+    if (!clean) return setMsg('Type your Login ID or email above, then tap “Forgot password”.')
+    if (!clean.includes('@')) return setMsg('Short Login IDs reset at the institute desk — ask Harsh Sir on WhatsApp for a new password.')
+    try { await sendPasswordResetEmail(auth, clean); setMsg('A reset link is on its way to your email.') } catch { setMsg('Could not send the reset email. Check the address.') }
   }
   return (
     <form className="pt-signin" onSubmit={go}>
       <img src="/images/pola/pola-ink-gold.webp" alt="" width="614" height="640" className="pt-pola" />
       <p className="vp-kicker">Parents &amp; students</p>
-      <h1 className="vp-h1">Every arrival, comment &amp; test, <em>live.</em></h1>
-      <p className="vp-body">Sign in with your Vision Success app login to see check-in/out timings, daily teacher comments, mock test results, fees, and your Apple/Google Wallet passes.</p>
-      <label className="pt-field"><span>Email</span><input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+      <h1 className="vp-h1">Every arrival, comment &amp; note, <em>live.</em></h1>
+      <p className="vp-body">Sign in with your unique Login ID (or email) issued by Harsh Saini to open handwritten Class 10–12 notes with diagrams, check-in/out timings, teacher comments, mock scores, and Wallet passes.</p>
+      <label className="pt-field"><span>Login ID or Email</span><input type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" placeholder="e.g. aditi.10 or name@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
       <label className="pt-field"><span>Password</span><input type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} required /></label>
       {msg && <p className="pt-msg" role="alert">{msg}</p>}
       <button className="vp-btn vp-btn--gold vp-btn--wide" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       <button type="button" className="vp-link-btn" onClick={reset}>Forgot password</button>
-      <p className="vp-fine">No login yet? <a href={wa(`Namaste ${SITE.contactName}! Please create a parent/student portal login for Vision Success. Student name: ___`)} target="_blank" rel="noopener noreferrer">Ask the institute on WhatsApp</a>.</p>
+      <p className="vp-fine">Need your unique Login ID? <a href={wa(`Namaste ${SITE.contactName}! Please share my unique parent/student portal Login ID & password for Vision Success. Student name: ___`)} target="_blank" rel="noopener noreferrer">Ask Harsh Sir on WhatsApp</a>.</p>
     </form>
   )
 }
@@ -141,15 +170,21 @@ function Home({ me }) {
   const [trials, setTrials] = useState(null)
   const [studentPass, setStudentPass] = useState(null)
   const [parentPassDoc, setParentPassDoc] = useState(null)
+  const [customNotes, setCustomNotes] = useState([])
+  const [noteConfig, setNoteConfig] = useState({})
 
   useEffect(() => {
-    const u1 = onSnapshot(doc(db, 'students', sid), (d) => setS(d.exists() ? d.data() : false), () => setS(false))
+    const u1 = onSnapshot(doc(db, 'students', sid), (d) => setS(d.exists() ? { id: d.id, ...d.data() } : false), () => setS(false))
     const u2 = watchDoor(sid, setDoor)
     const u3 = onSnapshot(query(collection(db, 'students', sid, 'attendance'), orderBy('date', 'desc'), limit(30)),
       (q) => setDays(q.docs.map((d) => d.data())), () => setDays([]))
     const u4 = onSnapshot(collection(db, 'students', sid, 'trials'),
       (q) => setTrials(sortTrialsDesc(q.docs)), () => setTrials([]))
-    return () => { u1(); u2(); u3(); u4() }
+    const u5 = onSnapshot(collection(db, 'notes'),
+      (q) => setCustomNotes(q.docs.map((d) => ({ id: d.id, ...d.data() }))), () => setCustomNotes([]))
+    const u6 = onSnapshot(doc(db, 'config', 'handwrittenNotes'),
+      (d) => setNoteConfig(d.exists() ? d.data() : {}), () => setNoteConfig({}))
+    return () => { u1(); u2(); u3(); u4(); u5(); u6() }
   }, [sid])
 
   useEffect(() => {
@@ -173,6 +208,13 @@ function Home({ me }) {
   const stats = calcTrialStats(trials || [])
   const estScore = studentPass?.est || stats.latest || (s.lastExamPercent != null ? Math.round(s.lastExamPercent) : null)
   const activeCard = parent ? (parentPassDoc || studentPass) : (studentPass || parentPassDoc)
+  const activePoints = studentPass?.points ?? s.xp ?? 0
+  const rank = tierOf(activePoints)
+  const rhythm = useMemo(() => weekRhythm(days || []), [days])
+  const myNotes = useMemo(
+    () => (s && s !== false ? resolveStudentNotes([...MASTER_NOTES, ...customNotes], s, noteConfig) : []),
+    [customNotes, s, noteConfig],
+  )
   const chapters = s.chapterScores && typeof s.chapterScores === 'object' ? Object.entries(s.chapterScores).slice(0, 6) : []
 
   return (
@@ -209,6 +251,35 @@ function Home({ me }) {
           <b>{studentPass?.points ?? s.xp ?? 0}</b>
           <span>Vision Points</span>
           <small>{studentPass ? tierOf(studentPass.points).tier.name : (s.examTier || 'Member')}</small>
+        </div>
+      </section>
+
+      {/* Rank Tier + This Week's Attendance Rhythm + Handwritten Vault Jump */}
+      <section className="pt-tier-strip" aria-label="Tier progress and weekly study rhythm">
+        <div className="pt-tier-meta">
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
+            <span className="pt-tier-pill">★ {rank.tier.name} Rank</span>
+            <a href="#pt-vault" className="pt-chip" style={{ textDecoration: 'none' }}>
+              ✍ {myNotes.length} Handwritten {myNotes.length === 1 ? 'Note' : 'Notes'} →
+            </a>
+          </div>
+          <small>
+            {rank.next
+              ? `${rank.toNext} pts away from ${rank.next.name} (${rank.next.at} pts)`
+              : 'Legend tier achieved · Full honours at Vision Success'}
+          </small>
+        </div>
+        <div>
+          <div style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--bone-dim)', marginBottom: '0.35rem' }}>
+            This Week (Mon–Sat)
+          </div>
+          <div className="pt-rhythm" aria-label="Weekly attendance dots">
+            {rhythm.map((d) => (
+              <span key={d.ymd} title={d.ymd} className={`pt-rhythm-day ${d.hit ? 'is-hit' : ''}`}>
+                {d.lbl}
+              </span>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -250,6 +321,9 @@ function Home({ me }) {
               <p className="vp-body">Your evaluated mock test marks, batch rank, percentage trend, and teacher feedback will appear here after your next test.</p>
             )}
           </section>
+
+          {/* Harsh Saini Handwritten Notes & Diagram Engine */}
+          <HandwrittenReader notes={myNotes} studentName={s.name || 'Student'} />
 
           {/* App Chapter Mastery (when populated by student app) */}
           {chapters.length > 0 && (
