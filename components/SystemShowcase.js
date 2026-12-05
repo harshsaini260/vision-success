@@ -195,10 +195,17 @@ export default function SystemShowcase() {
               ✍ Read Handwritten Notes Free
             </Link>
             <Link
+              href="/playground"
+              className="btn-ghost inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold"
+              style={{ borderColor: 'rgba(250,204,21,0.45)', color: '#FEF08A' }}
+            >
+              🧪 Cartoon Science Lab
+            </Link>
+            <Link
               href="/portal"
               className="btn-ghost inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold"
             >
-              👨‍👩‍👦 Open Parent / Student Portal →
+              👨‍👩‍👦 Parent / Student Portal →
             </Link>
           </div>
         </div>

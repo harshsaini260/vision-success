@@ -24,6 +24,7 @@ const primaryLinks = [
 
 const moreLinks = [
   { href: '/notes', label: 'Handwritten Notes', hint: 'Harsh Saini font · Class 10–12' },
+  { href: '/playground', label: 'Cartoon Science Lab', hint: 'Molecules, DNA & Mini-Games' },
   { href: '/portal', label: 'Parent & Student Portal', hint: 'Live timings, 1–10 score & notes' },
   { href: '/surinder', label: 'The Surinder', hint: 'The documentary' },
   { href: '/reviews', label: 'Reviews', hint: 'Wanted posters & 12 films' },

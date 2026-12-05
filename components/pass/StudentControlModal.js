@@ -23,8 +23,18 @@ const PORTAL_URL = `${SITE?.url || 'https://visionsuccessuna.com'}/portal`
    2. Choose EXACT Handwritten Notes each student is allowed to see
    3. Permanently remove a student & all their linked records if they quit */
 export default function StudentControlModal({ student, customNotes = [], onClose, onStudentUpdated, onStudentDeleted }) {
-  const [tab, setTab] = useState('logins') // 'logins' | 'notes' | 'delete'
+  const [tab, setTab] = useState('logins') // 'logins' | 'notes' | 'wealth' | 'delete'
   const [busy, setBusy] = useState(false)
+
+  // Wealth / Fees & Power quick-edit state
+  const [feeTotal, setFeeTotal] = useState(String(student.feeTotal ?? ''))
+  const [feePaid, setFeePaid] = useState(String(student.feePaid ?? ''))
+  const [xpVal, setXpVal] = useState(String(student.xp ?? 0))
+  const [streakVal, setStreakVal] = useState(String(student.streak ?? 0))
+  const [batchVal, setBatchVal] = useState(student.batch || student.classGroup || '')
+  const [rollVal, setRollVal] = useState(student.rollNo || '')
+  const [fatherPhoneVal, setFatherPhoneVal] = useState(student.fatherPhone || '')
+  const [teacherNoteVal, setTeacherNoteVal] = useState(student.teacherNote || '')
 
   // Login provisioning state
   const [role, setRole] = useState('student')
@@ -127,6 +137,31 @@ export default function StudentControlModal({ student, customNotes = [], onClose
     }
   }
 
+  const saveWealthPower = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    try {
+      const payload = {
+        feeTotal: Math.max(0, Number(feeTotal) || 0),
+        feePaid: Math.max(0, Number(feePaid) || 0),
+        xp: Math.max(0, Number(xpVal) || 0),
+        streak: Math.max(0, Number(streakVal) || 0),
+        batch: batchVal.trim(),
+        classGroup: batchVal.trim(),
+        rollNo: rollVal.trim(),
+        fatherPhone: fatherPhoneVal.trim(),
+        teacherNote: teacherNoteVal.trim(),
+      }
+      await updateDoc(doc(db, 'students', student.id), payload)
+      onStudentUpdated({ ...student, ...payload })
+      toast.success(`Saved Fees, Banana XP & Profile for ${student.name} ✓`)
+    } catch {
+      toast.error('Could not update profile')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const handleDelete = async () => {
     if (confirmText.trim().toLowerCase() !== firstWord.toLowerCase()) {
       return toast.error(`Type "${firstWord}" to confirm removal`)
@@ -182,9 +217,10 @@ export default function StudentControlModal({ student, customNotes = [], onClose
         {/* Subtabs */}
         <div className="flex flex-wrap gap-1.5">
           {[
-            ['logins', '🔑 Logins (Student & Parent)'],
-            ['notes', '📓 Handwritten Notes Access'],
-            ['delete', '🗑 Remove Student'],
+            ['logins', '🔑 Logins'],
+            ['notes', '📓 Notes Access'],
+            ['wealth', '💰 Fees & Bananas'],
+            ['delete', '🗑 Remove'],
           ].map(([k, lbl]) => (
             <button
               key={k}
@@ -399,6 +435,47 @@ export default function StudentControlModal({ student, customNotes = [], onClose
               {busy ? 'Saving…' : '💾 Save Handwritten Notes Permissions'}
             </button>
           </div>
+        )}
+
+        {tab === 'wealth' && (
+          <form onSubmit={saveWealthPower} className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label className="block space-y-1">
+                <span className="text-[11px] uppercase tracking-wider text-gray-400">Total Agreed Fee (₹)</span>
+                <input type="number" value={feeTotal} onChange={(e) => setFeeTotal(e.target.value)} className="w-full rounded-xl px-3 py-2 text-sm text-white bg-[#091529] border border-white/15" />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-[11px] uppercase tracking-wider text-gray-400">Fee Paid So Far (₹)</span>
+                <input type="number" value={feePaid} onChange={(e) => setFeePaid(e.target.value)} className="w-full rounded-xl px-3 py-2 text-sm text-white bg-[#091529] border border-white/15" />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-[11px] uppercase tracking-wider text-amber-300">🍌 Vision XP / Bananas</span>
+                <input type="number" value={xpVal} onChange={(e) => setXpVal(e.target.value)} className="w-full rounded-xl px-3 py-2 text-sm text-white bg-[#091529] border border-amber-400/35" />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-[11px] uppercase tracking-wider text-gray-400">Daily App Streak</span>
+                <input type="number" value={streakVal} onChange={(e) => setStreakVal(e.target.value)} className="w-full rounded-xl px-3 py-2 text-sm text-white bg-[#091529] border border-white/15" />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-[11px] uppercase tracking-wider text-gray-400">Batch</span>
+                <input value={batchVal} onChange={(e) => setBatchVal(e.target.value)} className="w-full rounded-xl px-3 py-2 text-sm text-white bg-[#091529] border border-white/15" />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-[11px] uppercase tracking-wider text-gray-400">Roll No &amp; Parent Phone</span>
+                <div className="flex gap-1.5">
+                  <input value={rollVal} onChange={(e) => setRollVal(e.target.value)} placeholder="Roll" className="w-24 rounded-xl px-3 py-2 text-sm text-white bg-[#091529] border border-white/15" />
+                  <input value={fatherPhoneVal} onChange={(e) => setFatherPhoneVal(e.target.value)} placeholder="Parent WhatsApp" className="flex-1 min-w-0 rounded-xl px-3 py-2 text-sm text-white bg-[#091529] border border-white/15" />
+                </div>
+              </label>
+            </div>
+            <label className="block space-y-1">
+              <span className="text-[11px] uppercase tracking-wider text-gray-400">Pinned Harsh Sir Portal Note</span>
+              <textarea rows={2} value={teacherNoteVal} onChange={(e) => setTeacherNoteVal(e.target.value)} className="w-full rounded-xl px-3 py-2 text-sm text-white bg-[#091529] border border-white/15 resize-none" />
+            </label>
+            <button type="submit" disabled={busy} className="w-full sm:w-auto text-xs sm:text-sm px-5 py-2.5 rounded-xl font-bold disabled:opacity-50" style={{ background: 'linear-gradient(155deg, #FEF08A, #FACC15)', color: '#422006' }}>
+              {busy ? 'Saving…' : '💾 Save Wealth, XP & Profile'}
+            </button>
+          </form>
         )}
 
         {tab === 'delete' && (

@@ -118,6 +118,7 @@ export default function Footer() {
                 { href: '/enroll', label: 'Enroll Now' },
                 { href: '/materials', label: 'Materials' },
                 { href: '/notes', label: 'Handwritten Notes' },
+                { href: '/playground', label: 'Cartoon Science Lab' },
                 { href: '/portal', label: 'Parent & Student Portal' },
                 { href: '/surinder', label: 'The Surinder' },
                 { href: '/reviews', label: 'Reviews' },

@@ -509,6 +509,9 @@
 }
 
 @media print {
+  body:has(.pt-wrap):not(:has(.pt-paper-sheet)) nav,
+  body:has(.pt-wrap):not(:has(.pt-paper-sheet)) footer,
+  body:has(.pt-wrap):not(:has(.pt-paper-sheet)) .vp-sticky-bar { display: none !important; }
   body:has(.pt-paper-sheet) * { visibility: hidden; }
   body:has(.pt-paper-sheet) .pt-paper-sheet,
   body:has(.pt-paper-sheet) .pt-paper-sheet * { visibility: visible; }

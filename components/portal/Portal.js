@@ -14,6 +14,8 @@ import { normalizeLoginIdentifier } from '@/components/pass/studentLifecycle'
 import { PassCard } from '@/components/pass/VisionPass'
 import { watchDoor } from '@/components/pass/door'
 import HandwrittenReader from '@/components/portal/HandwrittenReader'
+import ScienceArcade from '@/components/arcade/ScienceArcade'
+import { AcademicRadar, GuardianBridge, InstituteNotices, StreakCalendar } from '@/components/portal/ParentInteractiveExtras'
 import Icon from '@/components/Icon'
 import './portal.css'
 
@@ -259,6 +261,8 @@ function Home({ me }) {
   const [parentPassDoc, setParentPassDoc] = useState(null)
   const [customNotes, setCustomNotes] = useState([])
   const [noteConfig, setNoteConfig] = useState({})
+  const [notices, setNotices] = useState([])
+  const [arcadeLab, setArcadeLab] = useState('chem')
 
   useEffect(() => {
     const u1 = onSnapshot(doc(db, 'students', sid), (d) => setS(d.exists() ? { id: d.id, ...d.data() } : false), () => setS(false))
@@ -271,8 +275,16 @@ function Home({ me }) {
       (q) => setCustomNotes(q.docs.map((d) => ({ id: d.id, ...d.data() }))), () => setCustomNotes([]))
     const u6 = onSnapshot(doc(db, 'config', 'handwrittenNotes'),
       (d) => setNoteConfig(d.exists() ? d.data() : {}), () => setNoteConfig({}))
-    return () => { u1(); u2(); u3(); u4(); u5(); u6() }
+    const u7 = onSnapshot(collection(db, 'notices'),
+      (q) => setNotices(q.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))),
+      () => setNotices([]))
+    return () => { u1(); u2(); u3(); u4(); u5(); u6(); u7() }
   }, [sid])
+
+  const launchLab = (labId) => {
+    setArcadeLab(labId)
+    setTimeout(() => document.getElementById('science-arcade')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 90)
+  }
 
   useEffect(() => {
     if (!s?.passCode) return
@@ -317,6 +329,10 @@ function Home({ me }) {
       </header>
 
       <DailyBriefing door={door} s={s} days={days} stats={stats} first={parent ? first : 'You'} parent={parent} />
+
+      <div style={{ marginTop: '0.85rem' }}>
+        <InstituteNotices notices={notices} />
+      </div>
 
       {/* Summary KPI Strip */}
       <section className="pt-kpis" aria-label="Performance overview">
@@ -411,7 +427,13 @@ function Home({ me }) {
           </section>
 
           {/* Harsh Saini Handwritten Notes & Diagram Engine */}
-          <HandwrittenReader notes={myNotes} studentName={s.name || 'Student'} />
+          <HandwrittenReader notes={myNotes} studentName={s.name || 'Student'} onLaunchLab={launchLab} />
+
+          {/* Interactive Cartoon Science & Concept Arcade */}
+          <ScienceArcade studentId={me.role === 'student' ? sid : ''} initialLab={arcadeLab} />
+
+          {/* Interactive 30-Day Calendar Heatmap */}
+          <StreakCalendar days={days} />
 
           {/* App Chapter Mastery (when populated by student app) */}
           {chapters.length > 0 && (
@@ -513,8 +535,29 @@ function Home({ me }) {
             </section>
           )}
 
+          <AcademicRadar
+            stats={stats}
+            present={present}
+            avgRating={(() => {
+              const rs = (days || []).filter((d) => Number.isFinite(Number(d.rating)) && d.rating != null)
+              return rs.length ? rs.reduce((sum, d) => sum + Number(d.rating), 0) / rs.length : null
+            })()}
+            xp={activePoints}
+          />
+
+          <GuardianBridge
+            studentId={sid}
+            studentName={s.name || first}
+            parent={parent}
+            feeBalance={Math.max(0, (s.feeTotal || 0) - (s.feePaid || 0))}
+          />
+
+          <button type="button" onClick={() => window.print()} className="vp-btn vp-btn--wide">
+            🖨 Print Executive Progress Report
+          </button>
+
           <a className="vp-btn vp-btn--wide" href={wa(`Namaste ${SITE.contactName}! I am ${parent ? `${first}'s parent` : first}. `)} target="_blank" rel="noopener noreferrer">
-            <Icon name="whatsapp" size={17} /> Message the institute
+            <Icon name="whatsapp" size={17} /> Message Harsh Sir Directly
           </a>
         </div>
       </div>

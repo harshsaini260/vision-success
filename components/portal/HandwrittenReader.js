@@ -1,8 +1,10 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { NOTE_CLASSES, NOTE_SUBJECTS } from '@/lib/handwrittenNotes'
+import { NOTE_CLASSES, NOTE_ENHANCEMENTS, NOTE_SUBJECTS } from '@/lib/handwrittenNotes'
 import NoteDiagram from '@/components/portal/NoteDiagrams'
+import { sfxBanana, sfxBoing, sfxSplatter } from '@/lib/sfx'
+import { ComicBurst, LabBuddy } from '@/components/CartoonCrew'
 import { SITE, wa } from '@/lib/site'
 import './portal.css'
 
@@ -24,6 +26,7 @@ export default function HandwrittenReader({
   studentName = 'Student',
   kickerText = '',
   headingNode = null,
+  onLaunchLab = null,
 }) {
   const [klass, setKlass] = useState('All')
   const [subject, setSubject] = useState('All')
@@ -32,6 +35,7 @@ export default function HandwrittenReader({
   const [ink, setInk] = useState('royal')
   const [revisedIds, setRevisedIds] = useState([])
   const [copiedIdx, setCopiedIdx] = useState(-1)
+  const [quizAnswer, setQuizAnswer] = useState({})
 
   useEffect(() => {
     try {
@@ -239,6 +243,65 @@ export default function HandwrittenReader({
             <NoteDiagram diagramKey={activeNote.diagramKey} caption={activeNote.diagramCaption} />
           )}
 
+          {/* Piece-of-Cake Cartoon Intuition Strip + Interactive Lab Shortcut */}
+          {NOTE_ENHANCEMENTS[activeNote.id]?.analogy && (
+            <div
+              style={{
+                marginBottom: '0.9rem',
+                padding: '0.85rem',
+                borderRadius: '14px',
+                background: 'linear-gradient(135deg, rgba(254,249,195,0.95), rgba(254,240,138,0.65))',
+                border: '1.5px solid #D97706',
+                color: '#422006',
+                display: 'grid',
+                gap: '0.55rem',
+              }}
+            >
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                <span style={{ font: '800 0.72rem/1.2 var(--font-ui)', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#92400E' }}>
+                  🍰 Piece of Cake Intuition · Cartoon Brain Hack
+                </span>
+                {NOTE_ENHANCEMENTS[activeNote.id]?.labId && (
+                  onLaunchLab ? (
+                    <button
+                      type="button"
+                      onClick={() => { sfxBoing(); onLaunchLab(NOTE_ENHANCEMENTS[activeNote.id].labId) }}
+                      style={{
+                        padding: '0.32rem 0.75rem',
+                        borderRadius: '99px',
+                        font: '700 0.72rem/1 var(--font-ui)',
+                        background: '#1B3B82',
+                        color: '#FDF9EC',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      🧪 Play Live Concept Lab ↓
+                    </button>
+                  ) : (
+                    <a
+                      href={`/playground?lab=${NOTE_ENHANCEMENTS[activeNote.id].labId}`}
+                      style={{
+                        padding: '0.32rem 0.75rem',
+                        borderRadius: '99px',
+                        font: '700 0.72rem/1 var(--font-ui)',
+                        background: '#1B3B82',
+                        color: '#FDF9EC',
+                        textDecoration: 'none',
+                      }}
+                    >
+                      🧪 Play Concept Lab →
+                    </a>
+                  )
+                )}
+              </div>
+              <LabBuddy
+                mood={NOTE_ENHANCEMENTS[activeNote.id].labId === 'bio' ? 'bio' : NOTE_ENHANCEMENTS[activeNote.id].labId === 'phys' ? 'phys' : 'chem'}
+                size={52}
+                line={NOTE_ENHANCEMENTS[activeNote.id].analogy}
+              />
+            </div>
+          )}
+
           {/* Handwritten Notebook Pages */}
           {(activeNote.pages || []).map((pg, idx) => (
             <section key={idx} className="pt-paper-sec">
@@ -270,6 +333,61 @@ export default function HandwrittenReader({
               )}
             </section>
           ))}
+
+          {/* Interactive 1-Tap Quick-Check MCQ on this Chapter */}
+          {NOTE_ENHANCEMENTS[activeNote.id]?.quiz && (() => {
+            const qz = NOTE_ENHANCEMENTS[activeNote.id].quiz
+            const picked = quizAnswer[activeNote.id]
+            const isCorrect = picked === qz.a
+            return (
+              <div
+                style={{
+                  marginTop: '1rem',
+                  padding: '0.85rem',
+                  borderRadius: '14px',
+                  background: 'rgba(27, 59, 130, 0.07)',
+                  border: '1.5px dashed rgba(27, 59, 130, 0.36)',
+                  display: 'grid',
+                  gap: '0.5rem',
+                }}
+              >
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.4rem' }}>
+                  <span style={{ font: '800 0.72rem/1.2 var(--font-ui)', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#B8322E' }}>
+                    ⚡ 1-Tap Chapter Quick Check
+                  </span>
+                  {picked !== undefined && <ComicBurst word={isCorrect ? '✓ NAILED IT!' : 'TRY AGAIN!'} tone={isCorrect ? 'cake' : 'oops'} />}
+                </div>
+                <p style={{ margin: 0, font: '400 1.08rem/1.38 var(--font-pen)', color: '#16243E' }}>{qz.q}</p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+                  {qz.opts.map((opt, oi) => {
+                    const sel = picked === oi
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => {
+                          setQuizAnswer((prev) => ({ ...prev, [activeNote.id]: oi }))
+                          if (oi === qz.a) sfxBanana()
+                          else sfxSplatter()
+                        }}
+                        style={{
+                          padding: '0.4rem 0.78rem',
+                          borderRadius: '10px',
+                          font: '600 0.78rem/1.2 var(--font-ui)',
+                          cursor: 'pointer',
+                          background: sel ? (oi === qz.a ? '#16A34A' : '#DC2626') : '#FFFFFF',
+                          color: sel ? '#FFFFFF' : '#16243E',
+                          border: '1.5px solid rgba(27, 59, 130, 0.3)',
+                        }}
+                      >
+                        {opt}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })()}
 
           <footer className="pt-paper-sign">
             <div>

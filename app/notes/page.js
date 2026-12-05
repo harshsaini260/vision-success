@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import { MASTER_NOTES } from '@/lib/handwrittenNotes'
-import HandwrittenReader from '@/components/portal/HandwrittenReader'
+import NotesExperience from '@/components/portal/NotesExperience'
 import { SITE, wa } from '@/lib/site'
 
 export const metadata = {
-  title: 'Handwritten Notes (Class 10–12 PCM & PCB) — Harsh Saini',
+  title: 'Handwritten Notes & Cartoon Science Labs (Class 10–12 PCM & PCB) — Harsh Saini',
   description:
-    'Read Class 10, 11, and 12 Physics, Chemistry, Mathematics, and Biology handwritten revision notes with fountain-pen diagrams, formula sheets, and exam traps — rendered in Harsh Saini’s own handwriting font.',
+    'Read Class 10, 11, and 12 Physics, Chemistry, Mathematics, and Biology handwritten revision notes in Harsh Saini’s own handwriting font with fountain-pen diagrams, quick-check MCQs, and interactive science mini-games.',
   alternates: { canonical: '/notes' },
 }
 
@@ -19,7 +19,7 @@ export default function HandwrittenNotesPage() {
       <div className="max-w-5xl mx-auto space-y-8">
         {/* Header Hero */}
         <header className="text-center space-y-3">
-          <span className="section-tag inline-block">✍ Harsh Saini Desk Archive · Free Access</span>
+          <span className="section-tag inline-block">✍ Harsh Saini Desk Archive · Cartoon Concept Lab</span>
           <h1
             className="text-4xl sm:text-5xl md:text-6xl font-semibold text-white"
             style={{ fontFamily: 'var(--font-display)' }}
@@ -28,8 +28,8 @@ export default function HandwrittenNotesPage() {
           </h1>
           <p className="text-gray-300 max-w-2xl mx-auto text-sm sm:text-base">
             Every chapter from Class 10 to 12 (Physics, Chemistry, Maths &amp; Biology) — written
-            in Harsh Saini’s custom vectorized handwriting font with ink diagrams, Board/JEE/NEET
-            trap alerts, and one-tap copyable formulas.
+            in Harsh Saini’s custom handwriting font with diagrams, Piece-of-Cake analogies, quick
+            MCQs, and live interactive simulators right below.
           </p>
         </header>
 
@@ -49,10 +49,17 @@ export default function HandwrittenNotesPage() {
               Authentic Gel-Pen Typeface · Harsh Saini Hand v1.0
             </div>
             <p className="text-lg sm:text-2xl m-0" style={{ fontFamily: 'var(--font-pen)', letterSpacing: '0.015em', color: '#1B3B82' }}>
-              Class 10–12 PCM &amp; PCB · Pick Any Notebook Below &amp; Flip Page by Page!
+              Class 10–12 PCM &amp; PCB · Pick Any Notebook, Crack the Quiz &amp; Play Live Labs!
             </p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
+            <Link
+              href="/playground"
+              className="px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap"
+              style={{ background: '#FACC15', color: '#422006' }}
+            >
+              🧪 Concept Arcade
+            </Link>
             <Link
               href="/portal"
               className="px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap"
@@ -60,23 +67,11 @@ export default function HandwrittenNotesPage() {
             >
               Student Portal →
             </Link>
-            <Link
-              href="/materials"
-              className="px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap"
-              style={{ background: 'rgba(27,59,130,0.1)', color: '#1B3B82', border: '1px solid rgba(27,59,130,0.28)' }}
-            >
-              Full Library &amp; PDFs
-            </Link>
           </div>
         </div>
 
-        {/* Full Interactive Handwritten Vault (20 Chapters · Class 10-12 PCM & PCB) */}
-        <HandwrittenReader
-          notes={MASTER_NOTES}
-          studentName="Visitor Copy"
-          kickerText="Open To All · Class 10, 11 & 12 PCM & PCB · Harsh Saini Font"
-          headingNode={<>Complete Handwritten <em>Notebooks</em> ({MASTER_NOTES.length})</>}
-        />
+        {/* Interactive Notes + Science Arcade */}
+        <NotesExperience notes={MASTER_NOTES} />
 
         {/* CTA Strip */}
         <div
