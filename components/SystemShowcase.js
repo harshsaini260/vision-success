@@ -176,7 +176,7 @@ export default function SystemShowcase() {
                 ✍ Sample Written in Harsh Saini’s Custom Font
               </span>
               <span className="text-[11px] font-semibold" style={{ color: '#4A5568', fontFamily: 'var(--font-ui)' }}>
-                Class 10–12 PCM &amp; PCB · 20 Chapters Live
+                Class 10–12 PCMB · 48 Full-Marks Chapters Live
               </span>
             </div>
             <p

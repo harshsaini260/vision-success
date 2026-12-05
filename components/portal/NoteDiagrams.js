@@ -331,6 +331,149 @@ const SVGS = {
       <text x="114" y="164" fontSize="10" fill={INK} fontWeight="700">H₂L₂ Structure · IgG / IgA / IgE</text>
     </>
   ),
+  magnet: (
+    <>
+      <rect x="34" y="70" width="44" height="32" rx="3" fill="rgba(184,50,46,0.12)" stroke={RED} strokeWidth="2.2" />
+      <rect x="78" y="70" width="44" height="32" rx="3" fill="rgba(27,59,130,0.12)" stroke={INK} strokeWidth="2.2" />
+      <text x="50" y="90" fontSize="12" fill={RED} fontWeight="700">N</text>
+      <text x="95" y="90" fontSize="12" fill={INK} fontWeight="700">S</text>
+      <path d="M 56 70 C 56 32 100 32 100 70" stroke={INK} strokeWidth="1.8" fill="none" />
+      <path d="M 56 102 C 56 140 100 140 100 102" stroke={INK} strokeWidth="1.8" fill="none" />
+      <path d="M 122 86 L 154 86" stroke={PENCIL} strokeWidth="1.4" strokeDasharray="3 3" />
+      {/* Solenoid */}
+      <path d="M 184 72 C 192 50 202 50 206 72 C 210 94 218 94 222 72 C 226 50 234 50 238 72 C 242 94 250 94 254 72 C 258 50 266 50 270 72" stroke={RED} strokeWidth="2.2" fill="none" />
+      <line x1="176" y1="72" x2="282" y2="72" stroke={GRN} strokeWidth="2" strokeDasharray="4 3" />
+      <text x="182" y="114" fontSize="10" fill={INK} fontWeight="700">Solenoid B = μ₀ n I</text>
+      <text x="182" y="130" fontSize="9.5" fill={GRN} fontWeight="700">Uniform Field Inside!</text>
+      <text x="24" y="156" fontSize="9.5" fill={RED} fontWeight="700">Fleming Left (Force) · Right (Induced I)</text>
+    </>
+  ),
+  acids: (
+    <>
+      <rect x="28" y="54" width="264" height="32" rx="8" fill="rgba(229,193,88,0.16)" stroke={INK} strokeWidth="2" />
+      <rect x="28" y="54" width="110" height="32" rx="8" fill="rgba(184,50,46,0.22)" />
+      <rect x="182" y="54" width="110" height="32" rx="8" fill="rgba(30,111,78,0.22)" />
+      <text x="44" y="74" fontSize="11" fill={RED} fontWeight="700">pH 0–6 (H⁺)</text>
+      <text x="148" y="74" fontSize="11" fill={INK} fontWeight="700">7</text>
+      <text x="200" y="74" fontSize="11" fill={GRN} fontWeight="700">8–14 (OH⁻)</text>
+      <text x="28" y="112" fontSize="10.5" fill={INK} fontWeight="700">Bleaching Powder: Ca(OCl)Cl · Plaster: CaSO₄·½H₂O</text>
+      <text x="28" y="130" fontSize="10.5" fill={RED} fontWeight="700">Baking Soda: NaHCO₃ · Washing Soda: Na₂CO₃·10H₂O</text>
+      <text x="28" y="150" fontSize="9.5" fill={GRN}>Neutralisation: Acid + Base → Salt + H₂O (Exothermic!)</text>
+    </>
+  ),
+  synapse: (
+    <>
+      <circle cx="72" cy="86" r="24" fill="rgba(27,59,130,0.08)" stroke={INK} strokeWidth="2.2" />
+      <circle cx="72" cy="86" r="7" fill={RED} />
+      <line x1="42" y1="68" x2="54" y2="76" stroke={INK} strokeWidth="2" />
+      <line x1="40" y1="90" x2="48" y2="88" stroke={INK} strokeWidth="2" />
+      <line x1="96" y1="86" x2="188" y2="86" stroke={RED} strokeWidth="3.2" />
+      <path d="M 188 70 Q 204 86 188 102" stroke={RED} strokeWidth="2.4" fill="none" />
+      <path d="M 218 68 Q 202 86 218 104" stroke={GRN} strokeWidth="2.4" fill="none" />
+      <circle cx="204" cy="80" r="2.2" fill={RED} /><circle cx="206" cy="92" r="2.2" fill={RED} />
+      <text x="40" y="46" fontSize="10" fill={INK} fontWeight="700">Dendrite → Soma</text>
+      <text x="116" y="76" fontSize="10" fill={RED} fontWeight="700">Axon (Impulse)</text>
+      <text x="218" y="88" fontSize="10" fill={GRN} fontWeight="700">Synapse Gap</text>
+      <text x="48" y="148" fontSize="9.5" fill={INK} fontWeight="700">Reflex Arc: Receptor → Sensory → Spinal Cord → Motor → Muscle</text>
+    </>
+  ),
+  'flower-repro': (
+    <>
+      <circle cx="156" cy="92" r="22" fill="rgba(30,111,78,0.08)" stroke={GRN} strokeWidth="2.2" />
+      <line x1="156" y1="36" x2="156" y2="70" stroke={GRN} strokeWidth="3" />
+      <ellipse cx="156" cy="34" rx="14" ry="6" fill="rgba(184,50,46,0.2)" stroke={RED} strokeWidth="2" />
+      <line x1="120" y1="48" x2="136" y2="96" stroke={INK} strokeWidth="2" />
+      <ellipse cx="118" cy="44" rx="8" ry="5" fill="#FEF08A" stroke={RED} strokeWidth="1.6" />
+      <line x1="192" y1="48" x2="176" y2="96" stroke={INK} strokeWidth="2" />
+      <ellipse cx="194" cy="44" rx="8" ry="5" fill="#FEF08A" stroke={RED} strokeWidth="1.6" />
+      <circle cx="156" cy="94" r="6" fill={RED} />
+      <text x="180" y="34" fontSize="9.5" fill={RED} fontWeight="700">Stigma (Pollen Lands)</text>
+      <text x="44" y="46" fontSize="9.5" fill={INK} fontWeight="700">Anther</text>
+      <text x="186" y="102" fontSize="9.5" fill={GRN} fontWeight="700">Ovary → Fruit</text>
+      <text x="46" y="146" fontSize="9.5" fill={INK} fontWeight="700">Double Fertilisation: Syngamy (2n) + Triple Fusion (PEN 3n)</text>
+    </>
+  ),
+  'laws-fbd': (
+    <>
+      <line x1="34" y1="128" x2="286" y2="128" stroke={INK} strokeWidth="2" />
+      <rect x="116" y="76" width="68" height="52" rx="4" fill="rgba(229,193,88,0.25)" stroke={INK} strokeWidth="2.4" />
+      <text x="142" y="106" fontSize="13" fill={INK} fontWeight="700">m</text>
+      <line x1="150" y1="76" x2="150" y2="30" stroke={GRN} strokeWidth="2.4" markerEnd="url(#arrowR)" />
+      <text x="158" y="42" fontSize="10.5" fill={GRN} fontWeight="700">N (Normal)</text>
+      <line x1="150" y1="128" x2="150" y2="162" stroke={RED} strokeWidth="2.4" />
+      <text x="158" y="156" fontSize="10.5" fill={RED} fontWeight="700">mg</text>
+      <line x1="184" y1="102" x2="250" y2="102" stroke={INK} strokeWidth="2.4" markerEnd="url(#arrowR)" />
+      <text x="218" y="94" fontSize="10.5" fill={INK} fontWeight="700">F_ext</text>
+      <line x1="116" y1="120" x2="64" y2="120" stroke={RED} strokeWidth="2.2" />
+      <text x="42" y="114" fontSize="10" fill={RED} fontWeight="700">f ≤ μN</text>
+      <text x="22" y="28" fontSize="10" fill={INK} fontWeight="700">F_net = ma   |   W = ΔKE</text>
+    </>
+  ),
+  'atom-bohr': (
+    <>
+      <circle cx="152" cy="86" r="10" fill={RED} />
+      <text x="148" y="90" fontSize="10" fill="#fff" fontWeight="700">+</text>
+      <circle cx="152" cy="86" r="28" fill="none" stroke={INK} strokeWidth="1.6" strokeDasharray="4 2" />
+      <circle cx="152" cy="86" r="50" fill="none" stroke={INK} strokeWidth="1.6" />
+      <circle cx="180" cy="86" r="4.5" fill={GRN} />
+      <circle cx="152" cy="36" r="4.5" fill={RED} />
+      <text x="214" y="46" fontSize="10" fill={INK} fontWeight="700">r_n = 0.529 n² / Z Å</text>
+      <text x="214" y="66" fontSize="10" fill={RED} fontWeight="700">E_n = −13.6 Z² / n² eV</text>
+      <text x="214" y="86" fontSize="10" fill={GRN} fontWeight="700">L = n h / 2π</text>
+      <text x="26" y="156" fontSize="9.5" fill={INK} fontWeight="700">de Broglie λ = h / mv · Δx · Δp ≥ h / 4π</text>
+    </>
+  ),
+  'kinetics-cat': (
+    <>
+      <line x1="40" y1="26" x2="40" y2="140" stroke={INK} strokeWidth="2" />
+      <line x1="40" y1="140" x2="278" y2="140" stroke={INK} strokeWidth="2" />
+      <path d="M 48 118 Q 140 24 258 118" stroke={RED} strokeWidth="2.2" fill="none" />
+      <path d="M 48 118 Q 140 62 258 118" stroke={GRN} strokeWidth="2.2" strokeDasharray="5 3" fill="none" />
+      <text x="122" y="40" fontSize="9.5" fill={RED} fontWeight="700">Uncatalysed Eₐ</text>
+      <text x="120" y="76" fontSize="9.5" fill={GRN} fontWeight="700">Catalyst lowers Eₐ!</text>
+      <text x="48" y="158" fontSize="10" fill={INK} fontWeight="700">1st Order: t½ = 0.693 / k   ·   k = A e^(−Eₐ/RT)</text>
+    </>
+  ),
+  'modern-photo': (
+    <>
+      <rect x="64" y="54" width="12" height="72" fill="rgba(27,59,130,0.2)" stroke={INK} strokeWidth="2" />
+      <path d="M 22 44 L 62 74 M 22 66 L 62 96" stroke={RED} strokeWidth="2.2" markerEnd="url(#arrowR)" />
+      <text x="20" y="34" fontSize="10" fill={RED} fontWeight="700">hν Photon</text>
+      <path d="M 78 78 Q 146 66 218 82" stroke={GRN} strokeWidth="2" strokeDasharray="4 3" fill="none" />
+      <circle cx="146" cy="72" r="5" fill={GRN} />
+      <text x="136" y="60" fontSize="10" fill={GRN} fontWeight="700">e⁻ (KE_max)</text>
+      <rect x="218" y="54" width="12" height="72" fill="none" stroke={INK} strokeWidth="2" />
+      <text x="36" y="152" fontSize="10" fill={INK} fontWeight="700">hν = Φ₀ + KE_max = Φ₀ + eV₀   (Einstein 1905)</text>
+    </>
+  ),
+  'calculus-int': (
+    <>
+      <line x1="36" y1="136" x2="276" y2="136" stroke={INK} strokeWidth="2" />
+      <line x1="48" y1="24" x2="48" y2="146" stroke={INK} strokeWidth="2" />
+      <path d="M 88 136 L 88 86 C 122 52 178 44 218 68 L 218 136 Z" fill="rgba(229,193,88,0.28)" stroke={RED} strokeWidth="2" />
+      <text x="84" y="150" fontSize="10" fill={INK} fontWeight="700">x=a</text>
+      <text x="214" y="150" fontSize="10" fill={INK} fontWeight="700">x=b</text>
+      <text x="116" y="106" fontSize="11" fill={RED} fontWeight="700">Area = ∫ f(x) dx</text>
+      <text x="108" y="34" fontSize="10" fill={GRN} fontWeight="700">Slope = dy/dx · Area = ∫ₐᵇ y dx</text>
+    </>
+  ),
+  'biotech-pcr': (
+    <>
+      <rect x="28" y="44" width="78" height="36" rx="8" fill="rgba(27,59,130,0.08)" stroke={INK} strokeWidth="1.8" />
+      <text x="38" y="60" fontSize="9.5" fill={INK} fontWeight="700">1. Denaturation</text>
+      <text x="48" y="72" fontSize="9" fill={RED} fontWeight="700">94°C H-Break</text>
+      <line x1="108" y1="62" x2="124" y2="62" stroke={RED} strokeWidth="2" />
+      <rect x="126" y="44" width="76" height="36" rx="8" fill="rgba(30,111,78,0.1)" stroke={GRN} strokeWidth="1.8" />
+      <text x="136" y="60" fontSize="9.5" fill={GRN} fontWeight="700">2. Annealing</text>
+      <text x="138" y="72" fontSize="9" fill={INK} fontWeight="700">54°C Primers</text>
+      <line x1="204" y1="62" x2="220" y2="62" stroke={RED} strokeWidth="2" />
+      <rect x="222" y="44" width="78" height="36" rx="8" fill="rgba(184,50,46,0.1)" stroke={RED} strokeWidth="1.8" />
+      <text x="230" y="60" fontSize="9.5" fill={RED} fontWeight="700">3. Extension</text>
+      <text x="230" y="72" fontSize="9" fill={INK} fontWeight="700">72°C Taq Pol</text>
+      <text x="34" y="114" fontSize="10" fill={INK} fontWeight="700">pBR322 Vector: ampᴿ, tetᴿ, ori, rop + EcoRI / BamHI</text>
+      <text x="34" y="136" fontSize="9.5" fill={GRN} fontWeight="700">PCR Amplifies DNA 2ⁿ× in n cycles!</text>
+    </>
+  ),
 }
 
 export default function NoteDiagram({ diagramKey, caption }) {

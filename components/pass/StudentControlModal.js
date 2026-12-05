@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { doc, updateDoc } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
-import { MASTER_NOTES, NOTE_CLASSES } from '@/lib/handwrittenNotes'
+import { MASTER_NOTES, NOTE_CLASSES, NOTE_STREAMS } from '@/lib/handwrittenNotes'
 import { SITE } from '@/lib/site'
 import { waHref } from '@/components/pass/passAdminUtils'
 import {
@@ -44,6 +44,8 @@ export default function StudentControlModal({ student, customNotes = [], onClose
 
   // Handwritten Notes access state
   const allNotes = useMemo(() => [...MASTER_NOTES, ...customNotes], [customNotes])
+  const [noteClass, setNoteClass] = useState(student.noteClass || '')
+  const [noteStream, setNoteStream] = useState(student.noteStream || 'PCMB')
   const [noteAccessMode, setNoteAccessMode] = useState(student.noteAccessMode || 'auto')
   const [noteMatrix, setNoteMatrix] = useState(student.noteMatrix || {})
   const [noteFilterClass, setNoteFilterClass] = useState('All')
@@ -123,13 +125,13 @@ export default function StudentControlModal({ student, customNotes = [], onClose
     setNoteMatrix((prev) => ({ ...prev, [id]: !prev[id] }))
   }
 
-  const saveNotesAccess = async () => {
+  const saveNotesAccess = async (nc = noteClass, ns = noteStream) => {
     setBusy(true)
     try {
-      const payload = { noteAccessMode, noteMatrix }
+      const payload = { noteClass: nc, noteStream: ns, noteAccessMode, noteMatrix }
       await updateDoc(doc(db, 'students', student.id), payload)
       onStudentUpdated({ ...student, ...payload })
-      toast.success(`Handwritten notes permissions saved for ${student.name}`)
+      toast.success(`Handwritten notes updated for ${student.name}`)
     } catch {
       toast.error('Could not save permissions')
     } finally {
@@ -362,9 +364,42 @@ export default function StudentControlModal({ student, customNotes = [], onClose
 
         {tab === 'notes' && (
           <div className="space-y-3">
+            {/* Simple 1-Tap Class + 4-Subject PCMB Assignment */}
+            <div className="rounded-xl p-3 bg-black/35 border border-amber-400/35 space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                1-Tap Class &amp; 4-Subject Stream Assignment
+              </div>
+              <div className="flex flex-wrap gap-1.5 items-center">
+                <span className="text-xs text-gray-400 mr-1">Class:</span>
+                {[...NOTE_CLASSES, 'All'].map((cls) => (
+                  <button
+                    key={cls}
+                    type="button"
+                    onClick={() => { setNoteClass(cls); setNoteAccessMode('class'); setNoteMatrix({}) }}
+                    className={`text-xs px-3 py-1.5 rounded-lg font-semibold ${noteClass === cls ? 'bg-[rgba(var(--accent-rgb),0.24)] text-[var(--accent-light)] border border-[var(--accent)]' : 'bg-white/5 text-gray-300'}`}
+                  >
+                    {cls}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1.5 items-center">
+                <span className="text-xs text-gray-400 mr-1">Subjects:</span>
+                {NOTE_STREAMS.map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => { setNoteStream(st); setNoteAccessMode('class'); setNoteMatrix({}) }}
+                    className={`text-xs px-3 py-1.5 rounded-lg font-semibold ${noteStream === st ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/50' : 'bg-white/5 text-gray-300'}`}
+                  >
+                    {st === 'PCMB' ? 'All 4 (PCMB)' : st}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs text-gray-300">
-                Mode: <b className="text-[var(--accent-light)]">{noteAccessMode === 'custom' ? 'Custom Per-Chapter Control' : 'Auto by Batch + Overrides'}</b>
+                Per-Chapter Overrides ({allNotes.length} Chapters):
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {[
@@ -428,7 +463,7 @@ export default function StudentControlModal({ student, customNotes = [], onClose
             <button
               type="button"
               disabled={busy}
-              onClick={saveNotesAccess}
+              onClick={() => saveNotesAccess()}
               className="w-full sm:w-auto text-xs sm:text-sm px-5 py-2.5 rounded-xl font-semibold disabled:opacity-50"
               style={{ background: 'linear-gradient(155deg, var(--accent-light), var(--accent))', color: '#07101F' }}
             >

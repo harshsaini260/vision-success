@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import { collection, doc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { PASS_CODE, PASS_PATH, clock, doorDuration, fmtCode, istDay, newCode, parentPass, studentPass, tierOf } from '@/lib/pass'
+import { NOTE_CLASSES, NOTE_STREAMS } from '@/lib/handwrittenNotes'
 import DoorScanner from '@/components/pass/DoorScanner'
 import { DeskQrPrintBinder, DeskQrWall } from '@/components/pass/DeskQrSheet'
 import { downloadDeskPassesPdf } from '@/components/pass/deskPdf'
@@ -558,6 +559,22 @@ export default function PassesAdmin() {
     setExternalScan({ seq: Date.now(), code: passCode, forceOut, inspectOnly, openNote: true })
   }
 
+  const assignNoteClassStream = async (student, nextClass, nextStream) => {
+    setBusy(true)
+    try {
+      const nc = nextClass ?? student.noteClass ?? 'Class 12'
+      const ns = nextStream ?? student.noteStream ?? 'PCMB'
+      const payload = { noteClass: nc, noteStream: ns, noteAccessMode: 'class', noteMatrix: {} }
+      await updateDoc(doc(db, 'students', student.id), payload)
+      setStudents((prev) => prev.map((x) => (x.id === student.id ? { ...x, ...payload } : x)))
+      toast.success(`${student.name} → ${nc} (${ns}) Notes Unlocked ✓`)
+    } catch {
+      toast.error('Could not assign notes class')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const printDeskBinder = () => {
     const readyCount = exportTargetStudents.filter((s) => !!cardOf[s.id]).length
     if (!readyCount) return toast.error('Issue student cards first before printing the Desk QR sheet')
@@ -886,6 +903,50 @@ export default function PassesAdmin() {
                           {tierOf(p.points).tier.name} · {p.points || 0} pts{p.est ? ` · ${p.est}% est` : ''}
                         </span>
                       )}
+                    </div>
+
+                    {/* Dead-Simple 1-Tap Class (10/11/12) + PCMB Notes Selector */}
+                    <div className="flex flex-wrap items-center gap-1.5 py-1.5 px-2.5 rounded-xl bg-black/30 border border-white/[0.08]">
+                      <span className="text-[11px] font-semibold text-gray-300 mr-1">📚 Notes:</span>
+                      {[...NOTE_CLASSES, 'All'].map((cls) => {
+                        const onCls = s.noteClass === cls
+                        return (
+                          <button
+                            key={cls}
+                            type="button"
+                            disabled={busy}
+                            onClick={() => assignNoteClassStream(s, cls, s.noteStream || 'PCMB')}
+                            className="text-[11px] px-2.5 py-1 rounded-lg font-semibold transition-all disabled:opacity-50"
+                            style={{
+                              background: onCls ? 'rgba(var(--accent-rgb),0.24)' : 'rgba(255,255,255,0.06)',
+                              border: `1px solid ${onCls ? 'var(--accent)' : 'rgba(226,236,248,0.12)'}`,
+                              color: onCls ? 'var(--accent-light)' : 'rgba(226,236,248,0.72)',
+                            }}
+                          >
+                            {cls.replace('Class ', '')}
+                          </button>
+                        )
+                      })}
+                      <span className="text-gray-600 mx-0.5">|</span>
+                      {NOTE_STREAMS.map((st) => {
+                        const onSt = (s.noteStream || 'PCMB') === st
+                        return (
+                          <button
+                            key={st}
+                            type="button"
+                            disabled={busy}
+                            onClick={() => assignNoteClassStream(s, s.noteClass || 'Class 12', st)}
+                            className="text-[11px] px-2.5 py-1 rounded-lg font-semibold transition-all disabled:opacity-50"
+                            style={{
+                              background: onSt && s.noteClass ? 'rgba(61,220,132,0.18)' : 'rgba(255,255,255,0.05)',
+                              border: `1px solid ${onSt && s.noteClass ? 'rgba(61,220,132,0.5)' : 'rgba(226,236,248,0.12)'}`,
+                              color: onSt && s.noteClass ? '#86EFAC' : 'rgba(226,236,248,0.68)',
+                            }}
+                          >
+                            {st}
+                          </button>
+                        )
+                      })}
                     </div>
 
                     <div className="flex flex-wrap gap-2">

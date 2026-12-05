@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { NOTE_CLASSES, NOTE_ENHANCEMENTS, NOTE_SUBJECTS } from '@/lib/handwrittenNotes'
+import { NOTE_CLASSES, NOTE_SUBJECTS, noteEnhancementOf } from '@/lib/handwrittenNotes'
 import NoteDiagram from '@/components/portal/NoteDiagrams'
 import { sfxBanana, sfxBoing, sfxSplatter } from '@/lib/sfx'
 import { ComicBurst, LabBuddy } from '@/components/CartoonCrew'
@@ -149,16 +149,20 @@ export default function HandwrittenReader({
               )}
               {availableSubjects.length > 2 && (
                 <div className="pt-filter-row no-scrollbar">
-                  {availableSubjects.map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => setSubject(s)}
-                      className={`pt-pill ${subject === s ? 'is-on' : ''}`}
-                    >
-                      {s}
-                    </button>
-                  ))}
+                  {availableSubjects.map((s) => {
+                    const subAll = notes.filter((n) => n.subject === s && (klass === 'All' || n.klass === klass))
+                    const subDone = subAll.filter((n) => revisedIds.includes(n.id)).length
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setSubject(s)}
+                        className={`pt-pill ${subject === s ? 'is-on' : ''}`}
+                      >
+                        {s}{s !== 'All' && subAll.length > 0 ? ` (${subDone}/${subAll.length})` : ''}
+                      </button>
+                    )
+                  })}
                 </div>
               )}
             </div>
@@ -244,63 +248,67 @@ export default function HandwrittenReader({
           )}
 
           {/* Piece-of-Cake Cartoon Intuition Strip + Interactive Lab Shortcut */}
-          {NOTE_ENHANCEMENTS[activeNote.id]?.analogy && (
-            <div
-              style={{
-                marginBottom: '0.9rem',
-                padding: '0.85rem',
-                borderRadius: '14px',
-                background: 'linear-gradient(135deg, rgba(254,249,195,0.95), rgba(254,240,138,0.65))',
-                border: '1.5px solid #D97706',
-                color: '#422006',
-                display: 'grid',
-                gap: '0.55rem',
-              }}
-            >
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                <span style={{ font: '800 0.72rem/1.2 var(--font-ui)', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#92400E' }}>
-                  🍰 Piece of Cake Intuition · Cartoon Brain Hack
-                </span>
-                {NOTE_ENHANCEMENTS[activeNote.id]?.labId && (
-                  onLaunchLab ? (
-                    <button
-                      type="button"
-                      onClick={() => { sfxBoing(); onLaunchLab(NOTE_ENHANCEMENTS[activeNote.id].labId) }}
-                      style={{
-                        padding: '0.32rem 0.75rem',
-                        borderRadius: '99px',
-                        font: '700 0.72rem/1 var(--font-ui)',
-                        background: '#1B3B82',
-                        color: '#FDF9EC',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      🧪 Play Live Concept Lab ↓
-                    </button>
-                  ) : (
-                    <a
-                      href={`/playground?lab=${NOTE_ENHANCEMENTS[activeNote.id].labId}`}
-                      style={{
-                        padding: '0.32rem 0.75rem',
-                        borderRadius: '99px',
-                        font: '700 0.72rem/1 var(--font-ui)',
-                        background: '#1B3B82',
-                        color: '#FDF9EC',
-                        textDecoration: 'none',
-                      }}
-                    >
-                      🧪 Play Concept Lab →
-                    </a>
-                  )
-                )}
+          {(() => {
+            const enh = noteEnhancementOf(activeNote)
+            if (!enh?.analogy) return null
+            return (
+              <div
+                style={{
+                  marginBottom: '0.9rem',
+                  padding: '0.85rem',
+                  borderRadius: '14px',
+                  background: 'linear-gradient(135deg, rgba(254,249,195,0.95), rgba(254,240,138,0.65))',
+                  border: '1.5px solid #D97706',
+                  color: '#422006',
+                  display: 'grid',
+                  gap: '0.55rem',
+                }}
+              >
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                  <span style={{ font: '800 0.72rem/1.2 var(--font-ui)', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#92400E' }}>
+                    🍰 Piece of Cake Intuition · Cartoon Brain Hack
+                  </span>
+                  {enh.labId && (
+                    onLaunchLab ? (
+                      <button
+                        type="button"
+                        onClick={() => { sfxBoing(); onLaunchLab(enh.labId) }}
+                        style={{
+                          padding: '0.32rem 0.75rem',
+                          borderRadius: '99px',
+                          font: '700 0.72rem/1 var(--font-ui)',
+                          background: '#1B3B82',
+                          color: '#FDF9EC',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        🧪 Play Live Concept Lab ↓
+                      </button>
+                    ) : (
+                      <a
+                        href={`/playground?lab=${enh.labId}`}
+                        style={{
+                          padding: '0.32rem 0.75rem',
+                          borderRadius: '99px',
+                          font: '700 0.72rem/1 var(--font-ui)',
+                          background: '#1B3B82',
+                          color: '#FDF9EC',
+                          textDecoration: 'none',
+                        }}
+                      >
+                        🧪 Play Concept Lab →
+                      </a>
+                    )
+                  )}
+                </div>
+                <LabBuddy
+                  mood={enh.labId === 'bio' ? 'bio' : enh.labId === 'phys' ? 'phys' : 'chem'}
+                  size={52}
+                  line={enh.analogy}
+                />
               </div>
-              <LabBuddy
-                mood={NOTE_ENHANCEMENTS[activeNote.id].labId === 'bio' ? 'bio' : NOTE_ENHANCEMENTS[activeNote.id].labId === 'phys' ? 'phys' : 'chem'}
-                size={52}
-                line={NOTE_ENHANCEMENTS[activeNote.id].analogy}
-              />
-            </div>
-          )}
+            )
+          })()}
 
           {/* Handwritten Notebook Pages */}
           {(activeNote.pages || []).map((pg, idx) => (
@@ -311,6 +319,26 @@ export default function HandwrittenReader({
                   <li key={li}>{line}</li>
                 ))}
               </ul>
+              {pg.solved && (
+                <div
+                  style={{
+                    marginTop: '0.7rem',
+                    padding: '0.75rem 0.9rem',
+                    borderRadius: '10px',
+                    background: 'rgba(21, 128, 61, 0.08)',
+                    border: '1.5px solid rgba(21, 128, 61, 0.35)',
+                    borderLeft: '4px solid #15803D',
+                    display: 'grid',
+                    gap: '0.35rem',
+                  }}
+                >
+                  <b style={{ font: '800 0.74rem/1.2 var(--font-ui)', letterSpacing: '0.07em', textTransform: 'uppercase', color: '#15803D' }}>
+                    ★ Full-Marks Solved Example (Stepwise Board Key)
+                  </b>
+                  <div style={{ font: '600 0.9rem/1.4 var(--font-ui)', color: '#16243E' }}>Q. {pg.solved.q}</div>
+                  <div style={{ font: '400 1.06rem/1.48 var(--font-pen)', color: '#1B3B82' }}>{pg.solved.a}</div>
+                </div>
+              )}
               {pg.boxText && (
                 <div className="pt-paper-trap">
                   <b>{pg.boxTitle || 'Exam Highlight ★'}</b>
@@ -335,8 +363,9 @@ export default function HandwrittenReader({
           ))}
 
           {/* Interactive 1-Tap Quick-Check MCQ on this Chapter */}
-          {NOTE_ENHANCEMENTS[activeNote.id]?.quiz && (() => {
-            const qz = NOTE_ENHANCEMENTS[activeNote.id].quiz
+          {(() => {
+            const qz = noteEnhancementOf(activeNote)?.quiz
+            if (!qz) return null
             const picked = quizAnswer[activeNote.id]
             const isCorrect = picked === qz.a
             return (

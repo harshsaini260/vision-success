@@ -112,7 +112,7 @@ export default function MaterialsPage() {
           <HandwrittenReader
             notes={MASTER_NOTES}
             studentName="Library Reader"
-            kickerText="Written in Harsh Saini’s Actual Handwriting Font · Class 10–12 PCM & PCB"
+            kickerText="Written in Harsh Saini’s Actual Handwriting Font · Complete Class 10–12 PCMB Full-Marks Syllabus"
             headingNode={<>Handwritten <em>Notebooks</em> ({MASTER_NOTES.length} Chapters)</>}
           />
         </section>

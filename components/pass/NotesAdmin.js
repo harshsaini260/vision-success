@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, setDoc } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
-import { MASTER_NOTES, NOTE_CLASSES, NOTE_SUBJECTS } from '@/lib/handwrittenNotes'
+import { MASTER_NOTES, NOTE_CLASSES, NOTE_STREAMS, NOTE_SUBJECTS } from '@/lib/handwrittenNotes'
 import NoteDiagram from '@/components/portal/NoteDiagrams'
 import HandwrittenReader from '@/components/portal/HandwrittenReader'
 
@@ -12,11 +12,17 @@ const DIAGRAM_OPTIONS = [
   ['', 'No diagram'],
   ['mirror-lens', 'Concave Mirror Ray Diagram'],
   ['circuit', 'Series-Parallel Ohm Circuit'],
+  ['magnet', 'Magnet & Solenoid Field'],
+  ['acids', 'pH Scale & 5 Salts'],
   ['carbon', 'Covalent Carbon / Ethanol'],
   ['trig-height', 'Right-Triangle Trig Elevation'],
   ['heart', 'Heart 4-Chamber Circulation'],
+  ['synapse', 'Neuron Synapse & Reflex Arc'],
+  ['flower-repro', 'Flower Double Fertilisation'],
   ['projectile', 'Parabolic Projectile Trajectory'],
+  ['laws-fbd', 'Newton Laws Free-Body Diagram'],
   ['incline-rot', 'Rolling Cylinder on Incline'],
+  ['atom-bohr', 'Bohr Atom & de Broglie'],
   ['vsepr', 'VSEPR Hybridisation Shapes'],
   ['enthalpy', 'Exothermic Activation Profile'],
   ['parabola', 'Parabola Focus & Directrix'],
@@ -24,12 +30,16 @@ const DIAGRAM_OPTIONS = [
   ['electrostatics', 'Gauss Law & Dielectric Capacitor'],
   ['wheatstone', 'Balanced Wheatstone Bridge'],
   ['prism-ydse', 'Prism Deviation & YDSE'],
+  ['modern-photo', 'Photoelectric Effect Diagram'],
   ['galvanic', 'Galvanic Daniell Cell'],
+  ['kinetics-cat', 'Catalyst Activation Energy'],
   ['organic-arrows', 'Aldol Curved-Arrow Mechanism'],
+  ['calculus-int', 'Integral Area & Tangent Curve'],
   ['vectors-3d', '3D Skew Lines Distance'],
   ['matrices', 'Matrices AX = B System'],
   ['dna-fork', 'DNA Replication Fork'],
   ['antibody', 'Antibody H₂L₂ Structure'],
+  ['biotech-pcr', 'PCR Cycle & pBR322 Plasmid'],
 ]
 
 export default function NotesAdminTab() {
@@ -42,6 +52,23 @@ export default function NotesAdminTab() {
   const [filterSubject, setFilterSubject] = useState('All')
   const [previewMode, setPreviewMode] = useState(false)
   const [showComposer, setShowComposer] = useState(false)
+  const [stuSearch, setStuSearch] = useState('')
+
+  const assignStudentNotes = async (stu, nextClass, nextStream) => {
+    const nc = nextClass ?? stu.noteClass ?? 'Class 12'
+    const ns = nextStream ?? stu.noteStream ?? 'PCMB'
+    setSavingId(stu.id)
+    try {
+      const payload = { noteClass: nc, noteStream: ns, noteAccessMode: 'class', noteMatrix: {} }
+      await updateDoc(doc(db, 'students', stu.id), payload)
+      setStudents((prev) => prev.map((x) => (x.id === stu.id ? { ...x, ...payload } : x)))
+      toast.success(`${stu.name} → ${nc} (${ns}) Notes Unlocked ✓`)
+    } catch {
+      toast.error('Could not save student class selection')
+    } finally {
+      setSavingId('')
+    }
+  }
 
   // New note form state
   const [klass, setKlass] = useState('Class 12')
@@ -186,6 +213,81 @@ export default function NotesAdminTab() {
           </button>
         </div>
       </div>
+
+      {/* Super-Simple Per-Student Class (10/11/12) + 4-Subject PCMB Selector */}
+      <section className="glass-card rounded-2xl p-4 sm:p-5 space-y-3 border border-[rgba(var(--accent-rgb),0.32)]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-base font-semibold text-white" style={{ fontFamily: 'var(--font-display)' }}>
+              ⚡ Quick Student Class &amp; 4-Subject PCMB Assigner ({students.length})
+            </h3>
+            <p className="text-xs text-gray-400">
+              Select which Class (10, 11, 12) and Stream (PCMB, PCM, PCB) each student sees inside their Portal in 1 click.
+            </p>
+          </div>
+          <input
+            value={stuSearch}
+            onChange={(e) => setStuSearch(e.target.value)}
+            placeholder="Filter student…"
+            className="rounded-xl px-3 py-1.5 text-xs sm:text-sm text-white bg-[#091529] border border-white/15"
+          />
+        </div>
+        <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
+          {students
+            .filter((s) => !stuSearch.trim() || `${s.name} ${s.batch || ''}`.toLowerCase().includes(stuSearch.trim().toLowerCase()))
+            .map((s) => (
+              <div key={s.id} className="rounded-xl p-2.5 bg-black/30 border border-white/10 flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-white truncate">{s.name}</div>
+                  <div className="text-[11px] text-gray-400">
+                    {s.noteClass ? `Unlocked: ${s.noteClass} · ${s.noteStream || 'PCMB'}` : `Auto batch: ${s.batch || 'All'}`}
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-1">
+                  {[...NOTE_CLASSES, 'All'].map((c) => {
+                    const active = s.noteClass === c
+                    return (
+                      <button
+                        key={c}
+                        type="button"
+                        disabled={savingId === s.id}
+                        onClick={() => assignStudentNotes(s, c, s.noteStream || 'PCMB')}
+                        className="text-[11px] px-2.5 py-1 rounded-lg font-semibold"
+                        style={{
+                          background: active ? 'rgba(var(--accent-rgb),0.26)' : 'rgba(255,255,255,0.06)',
+                          border: `1px solid ${active ? 'var(--accent)' : 'rgba(226,236,248,0.14)'}`,
+                          color: active ? 'var(--accent-light)' : 'rgba(226,236,248,0.75)',
+                        }}
+                      >
+                        {c.replace('Class ', '')}
+                      </button>
+                    )
+                  })}
+                  <span className="text-gray-600 mx-0.5">|</span>
+                  {NOTE_STREAMS.map((st) => {
+                    const active = (s.noteStream || 'PCMB') === st && !!s.noteClass
+                    return (
+                      <button
+                        key={st}
+                        type="button"
+                        disabled={savingId === s.id}
+                        onClick={() => assignStudentNotes(s, s.noteClass || 'Class 12', st)}
+                        className="text-[11px] px-2 py-1 rounded-lg font-semibold"
+                        style={{
+                          background: active ? 'rgba(61,220,132,0.2)' : 'rgba(255,255,255,0.05)',
+                          border: `1px solid ${active ? 'rgba(61,220,132,0.5)' : 'rgba(226,236,248,0.14)'}`,
+                          color: active ? '#86EFAC' : 'rgba(226,236,248,0.68)',
+                        }}
+                      >
+                        {st}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+        </div>
+      </section>
 
       {showComposer && (
         <form onSubmit={createNote} className="glass-card rounded-2xl p-4 sm:p-5 space-y-3 border border-[rgba(var(--accent-rgb),0.45)]">
