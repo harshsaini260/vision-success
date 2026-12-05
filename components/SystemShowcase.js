@@ -176,7 +176,7 @@ export default function SystemShowcase() {
                 ✍ Sample Written in Harsh Saini’s Custom Font
               </span>
               <span className="text-[11px] font-semibold" style={{ color: '#4A5568', fontFamily: 'var(--font-ui)' }}>
-                Class 10–12 PCMB · 48 Full-Marks Chapters Live
+                Class 10–12 PCMB · Free Peek + 48 Scholar Notes
               </span>
             </div>
             <p
@@ -192,7 +192,7 @@ export default function SystemShowcase() {
               href="/notes"
               className="btn-gold inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold"
             >
-              ✍ Read Handwritten Notes Free
+              ✨ Peek Handwritten Notes →
             </Link>
             <Link
               href="/playground"

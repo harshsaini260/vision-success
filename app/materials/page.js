@@ -14,7 +14,8 @@ import { SITE, wa } from '@/lib/site'
 import { CATEGORIES, OUR_DOWNLOADS, OUR_TOOLS, CHEAT_SHEETS, OFFICIAL_LINKS } from '@/lib/resources'
 import MaterialVault from '@/components/MaterialVault'
 import HandwrittenReader from '@/components/portal/HandwrittenReader'
-import { MASTER_NOTES } from '@/lib/handwrittenNotes'
+import { PUBLIC_PEEK_NOTES } from '@/lib/notes/publicPreview'
+import { NOTE_CATALOG_INDEX } from '@/lib/notes/noteIndex'
 
 function FadeIn({ children, delay = 0 }) {
   const ref = useRef()
@@ -42,7 +43,39 @@ const CATEGORY_ICONS = {
 
 export default function MaterialsPage() {
   const [uploaded, setUploaded] = useState([])
+  const [unlockedNotes, setUnlockedNotes] = useState(null)
   const [activeCategory, setActiveCategory] = useState('All')
+
+  /* Check if visitor is an enrolled student / admin so they see their full vault;
+     otherwise keep anonymous library visits restricted to Best-Of preview peeks. */
+  useEffect(() => {
+    let unsub = () => {}
+    ;(async () => {
+      try {
+        const [{ onAuthStateChanged }, { auth }] = await Promise.all([
+          import('firebase/auth'),
+          import('@/lib/firebase'),
+        ])
+        unsub = onAuthStateChanged(auth, async (u) => {
+          if (!u) { setUnlockedNotes(null); return }
+          try {
+            const token = await u.getIdToken()
+            const res = await fetch('/api/notes', {
+              headers: { Authorization: `Bearer ${token}` },
+              cache: 'no-store',
+            })
+            if (res.ok) {
+              const j = await res.json()
+              if (Array.isArray(j.notes)) setUnlockedNotes(j)
+            } else {
+              setUnlockedNotes(null)
+            }
+          } catch { setUnlockedNotes(null) }
+        })
+      } catch {}
+    })()
+    return () => unsub()
+  }, [])
 
   /* Admin-uploaded materials are a bonus layer — the page is already
      full without them, so a failure here is silent by design. */
@@ -94,26 +127,43 @@ export default function MaterialsPage() {
               href="#handwritten-notes"
               className="btn-gold px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-2"
             >
-              ✍ Jump to Handwritten Notes ({MASTER_NOTES.length})
+              ✍ Peek Handwritten Notes ({unlockedNotes ? unlockedNotes.notes.length : `${PUBLIC_PEEK_NOTES.length} Free · ${NOTE_CATALOG_INDEX.length} Syllabus`})
             </a>
             <Link
               href="/notes"
               className="btn-ghost px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold"
             >
-              Dedicated Reader Mode →
+              {unlockedNotes ? 'Open Scholar Vault →' : 'Unlock with Student ID →'}
             </Link>
           </div>
         </motion.div>
       </div>
 
       <div className="max-w-5xl mx-auto px-4 py-12">
-        {/* ── HARSH SAINI HANDWRITTEN NOTES ENGINE (PUBLIC ACCESS) ── */}
+        {/* ── HARSH SAINI HANDWRITTEN NOTES ENGINE (PEEK + SCHOLAR GATE) ── */}
         <section id="handwritten-notes" className="mb-14 scroll-mt-24">
           <HandwrittenReader
-            notes={MASTER_NOTES}
-            studentName="Library Reader"
-            kickerText="Written in Harsh Saini’s Actual Handwriting Font · Complete Class 10–12 PCMB Full-Marks Syllabus"
-            headingNode={<>Handwritten <em>Notebooks</em> ({MASTER_NOTES.length} Chapters)</>}
+            notes={unlockedNotes?.notes || PUBLIC_PEEK_NOTES}
+            lockedCatalog={unlockedNotes ? [] : NOTE_CATALOG_INDEX}
+            previewOnly={!unlockedNotes}
+            studentName={unlockedNotes?.studentName || 'Library Peek'}
+            kickerText={
+              unlockedNotes
+                ? `Unlocked Scholar Library · ${unlockedNotes.noteClass || 'Full Access'} · Harsh Saini Handwriting Font`
+                : 'Best-Of Peek (4 Samplers Free) · Complete 48-Chapter Syllabus Unlocks Exclusively for Enrolled Scholars'
+            }
+            headingNode={
+              unlockedNotes
+                ? <>Your Handwritten <em>Notebooks</em> ({unlockedNotes.notes.length})</>
+                : <>Best-Of <em>Handwritten Peek</em> ({PUBLIC_PEEK_NOTES.length} Free · {NOTE_CATALOG_INDEX.length} Full Vault)</>
+            }
+            cozyLockCta={
+              !unlockedNotes ? (
+                <Link href="/notes" className="pt-cozy-btn-ink">
+                  🔑 Unlock with Student Login ID →
+                </Link>
+              ) : null
+            }
           />
         </section>
 

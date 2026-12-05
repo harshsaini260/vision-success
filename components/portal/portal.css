@@ -524,3 +524,106 @@
   }
   .pt-paper-wa { display: none; }
 }
+
+/* ─── COZY SCHOLARS-ONLY PEEK VEIL & LOCKED CURRICULUM CARDS ─── */
+.pt-cozy-banner {
+  margin-bottom: 1rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #FDF9EC 0%, #FAF0CA 100%);
+  border: 1.5px solid #E5CE8E;
+  border-left: 4px solid #B8322E;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  color: #16243E;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+}
+.pt-cozy-banner-copy strong {
+  display: block;
+  font: 700 0.92rem/1.3 var(--font-ui);
+  color: #16243E;
+}
+.pt-cozy-banner-copy span {
+  display: block;
+  margin-top: 0.22rem;
+  font: 500 0.78rem/1.45 var(--font-ui);
+  color: #374151;
+}
+.pt-cozy-locked-card {
+  position: relative;
+  text-align: left;
+  padding: 0.85rem 0.95rem 0.85rem 1.05rem;
+  border-radius: 12px;
+  background: #FAF4E2;
+  border: 1.5px dashed rgba(27, 59, 130, 0.32);
+  color: #16243E;
+  cursor: pointer;
+  display: grid;
+  gap: 0.35rem;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.pt-cozy-locked-card:hover {
+  transform: translateY(-1px);
+  background: #FDF9EC;
+  border-color: #B8322E;
+}
+.pt-cozy-locked-card b {
+  font: 700 0.9rem/1.3 var(--font-ui);
+  color: #16243E;
+}
+.pt-cozy-locked-card small {
+  font: 500 0.76rem/1.38 var(--font-ui);
+  color: #5A6778;
+}
+.pt-cozy-veil {
+  position: relative;
+  margin-top: 1.15rem;
+  padding: 1.35rem 1.15rem;
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(253, 249, 236, 0.84) 0%, rgba(250, 238, 198, 0.97) 100%),
+    repeating-linear-gradient(180deg, transparent 0, transparent 27px, rgba(27, 59, 130, 0.10) 27px, rgba(27, 59, 130, 0.10) 28px);
+  border: 1.5px dashed rgba(184, 50, 46, 0.42);
+  box-shadow: 0 12px 30px rgba(22, 36, 62, 0.08);
+  display: grid;
+  gap: 0.85rem;
+}
+.pt-cozy-veil-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+.pt-cozy-btn-gold {
+  padding: 0.52rem 0.95rem;
+  border-radius: 99px;
+  font: 700 0.78rem/1.2 var(--font-ui);
+  background: linear-gradient(135deg, #D97706, #F59E0B);
+  color: #FFFDF7;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+}
+.pt-cozy-btn-ink {
+  padding: 0.52rem 0.95rem;
+  border-radius: 99px;
+  font: 700 0.78rem/1.2 var(--font-ui);
+  background: #1B3B82;
+  color: #FDF9EC;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+}
+.pt-cozy-btn-ghost {
+  padding: 0.5rem 0.88rem;
+  border-radius: 99px;
+  font: 600 0.76rem/1.2 var(--font-ui);
+  background: rgba(255, 255, 255, 0.88);
+  color: #16243E;
+  border: 1px solid rgba(27, 59, 130, 0.25);
+  text-decoration: none;
+  cursor: pointer;
+}

@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore'
-import { db } from '@/lib/firebase'
-import { MASTER_NOTES, NOTE_CLASSES, NOTE_STREAMS, NOTE_SUBJECTS } from '@/lib/handwrittenNotes'
+import { auth, db } from '@/lib/firebase'
+import { NOTE_CATALOG_INDEX, NOTE_CLASSES, NOTE_STREAMS, NOTE_SUBJECTS } from '@/lib/notes/noteIndex'
 import NoteDiagram from '@/components/portal/NoteDiagrams'
 import HandwrittenReader from '@/components/portal/HandwrittenReader'
 
@@ -51,6 +51,7 @@ export default function NotesAdminTab() {
   const [filterClass, setFilterClass] = useState('All')
   const [filterSubject, setFilterSubject] = useState('All')
   const [previewMode, setPreviewMode] = useState(false)
+  const [serverFullNotes, setServerFullNotes] = useState([])
   const [showComposer, setShowComposer] = useState(false)
   const [stuSearch, setStuSearch] = useState('')
 
@@ -101,11 +102,31 @@ export default function NotesAdminTab() {
     })()
   }, [])
 
-  const allNotes = useMemo(() => [...MASTER_NOTES, ...customNotes], [customNotes])
+  const allNotes = useMemo(() => [...NOTE_CATALOG_INDEX, ...customNotes], [customNotes])
   const filtered = useMemo(() => allNotes.filter((n) => (
     (filterClass === 'All' || n.klass === filterClass) &&
     (filterSubject === 'All' || n.subject === filterSubject)
   )), [allNotes, filterClass, filterSubject])
+  const previewFiltered = useMemo(() => {
+    const source = serverFullNotes.length > 0 ? serverFullNotes : allNotes
+    return source.filter((n) => (
+      (filterClass === 'All' || n.klass === filterClass) &&
+      (filterSubject === 'All' || n.subject === filterSubject)
+    ))
+  }, [serverFullNotes, allNotes, filterClass, filterSubject])
+
+  useEffect(() => {
+    if (!previewMode || serverFullNotes.length > 0) return
+    ;(async () => {
+      try {
+        const token = await auth.currentUser?.getIdToken()
+        if (!token) return
+        const res = await fetch('/api/notes', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' })
+        const j = await res.json()
+        if (res.ok && Array.isArray(j.notes)) setServerFullNotes(j.notes)
+      } catch {}
+    })()
+  }, [previewMode, serverFullNotes.length])
 
   const saveRule = async (noteId, ruleObj) => {
     setSavingId(noteId)
@@ -339,7 +360,7 @@ export default function NotesAdminTab() {
       )}
 
       {previewMode ? (
-        <HandwrittenReader notes={filtered} studentName="Admin Preview" />
+        <HandwrittenReader notes={previewFiltered} studentName="Admin Preview" />
       ) : (
         <>
           <div className="flex flex-wrap gap-2">

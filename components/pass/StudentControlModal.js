@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { doc, updateDoc } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
-import { MASTER_NOTES, NOTE_CLASSES, NOTE_STREAMS } from '@/lib/handwrittenNotes'
+import { NOTE_CATALOG_INDEX, NOTE_CLASSES, NOTE_STREAMS } from '@/lib/notes/noteIndex'
 import { SITE } from '@/lib/site'
 import { waHref } from '@/components/pass/passAdminUtils'
 import {
@@ -43,7 +43,7 @@ export default function StudentControlModal({ student, customNotes = [], onClose
   const [issuedCred, setIssuedCred] = useState(null)
 
   // Handwritten Notes access state
-  const allNotes = useMemo(() => [...MASTER_NOTES, ...customNotes], [customNotes])
+  const allNotes = useMemo(() => [...NOTE_CATALOG_INDEX, ...customNotes], [customNotes])
   const [noteClass, setNoteClass] = useState(student.noteClass || '')
   const [noteStream, setNoteStream] = useState(student.noteStream || 'PCMB')
   const [noteAccessMode, setNoteAccessMode] = useState(student.noteAccessMode || 'auto')

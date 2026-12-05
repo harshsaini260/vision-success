@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { NOTE_CLASSES, NOTE_SUBJECTS, noteEnhancementOf } from '@/lib/handwrittenNotes'
+import Link from 'next/link'
+import { NOTE_CLASSES, NOTE_SUBJECTS, noteEnhancementOf } from '@/lib/notes/noteIndex'
 import NoteDiagram from '@/components/portal/NoteDiagrams'
 import { sfxBanana, sfxBoing, sfxSplatter } from '@/lib/sfx'
 import { ComicBurst, LabBuddy } from '@/components/CartoonCrew'
@@ -23,10 +24,13 @@ const INKS = [
 
 export default function HandwrittenReader({
   notes = [],
+  lockedCatalog = [],
+  previewOnly = false,
   studentName = 'Student',
   kickerText = '',
   headingNode = null,
   onLaunchLab = null,
+  cozyLockCta = null,
 }) {
   const [klass, setKlass] = useState('All')
   const [subject, setSubject] = useState('All')
@@ -36,6 +40,7 @@ export default function HandwrittenReader({
   const [revisedIds, setRevisedIds] = useState([])
   const [copiedIdx, setCopiedIdx] = useState(-1)
   const [quizAnswer, setQuizAnswer] = useState({})
+  const [lockedPick, setLockedPick] = useState(null)
 
   useEffect(() => {
     try {
@@ -79,8 +84,25 @@ export default function HandwrittenReader({
     [filtered, activeIdx, notes, openId],
   )
 
-  const availableClasses = useMemo(() => ['All', ...NOTE_CLASSES.filter((c) => notes.some((n) => n.klass === c))], [notes])
-  const availableSubjects = useMemo(() => ['All', ...NOTE_SUBJECTS.filter((s) => notes.some((n) => n.subject === s))], [notes])
+  const catalogPool = useMemo(() => (lockedCatalog.length > 0 ? lockedCatalog : notes), [lockedCatalog, notes])
+  const unlockedIds = useMemo(() => new Set(notes.map((n) => n.id)), [notes])
+  const lockedFiltered = useMemo(() => {
+    if (!previewOnly || lockedCatalog.length === 0) return []
+    const q = search.trim().toLowerCase()
+    return lockedCatalog.filter((n) => {
+      if (unlockedIds.has(n.id)) return false
+      if (klass !== 'All' && n.klass !== klass) return false
+      if (subject !== 'All' && n.subject !== subject) return false
+      if (q) {
+        const hay = `${n.chapter} ${n.subtitle} ${n.subject} ${n.klass}`.toLowerCase()
+        if (!hay.includes(q)) return false
+      }
+      return true
+    })
+  }, [previewOnly, lockedCatalog, unlockedIds, klass, subject, search])
+
+  const availableClasses = useMemo(() => ['All', ...NOTE_CLASSES.filter((c) => catalogPool.some((n) => n.klass === c))], [catalogPool])
+  const availableSubjects = useMemo(() => ['All', ...NOTE_SUBJECTS.filter((s) => catalogPool.some((n) => n.subject === s))], [catalogPool])
   const revisedCount = useMemo(() => notes.filter((n) => revisedIds.includes(n.id)).length, [notes, revisedIds])
 
   return (
@@ -96,23 +118,32 @@ export default function HandwrittenReader({
         </div>
 
         <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
-          {notes.length > 0 && (
+          {!previewOnly && notes.length > 0 && (
             <span className="pt-score-badge is-high" title="Chapters marked revised on this device">
               ✓ {revisedCount}/{notes.length} Revised
             </span>
           )}
+          {previewOnly && (
+            <span className="pt-score-badge" style={{ background: 'rgba(217, 119, 6, 0.14)', color: '#92400E', borderColor: 'rgba(217, 119, 6, 0.38)' }}>
+              ✨ {notes.length} Free Samplers · {lockedCatalog.length || 48} Full Syllabus
+            </span>
+          )}
           {activeNote && (
             <>
-              <button
-                type="button"
-                className="pt-chip cursor-pointer"
-                onClick={() => toggleRevised(activeNote.id)}
-              >
-                {revisedIds.includes(activeNote.id) ? '★ Marked Revised' : '○ Mark Revised'}
-              </button>
-              <button type="button" className="pt-chip pt-chip--topic cursor-pointer" onClick={() => window.print()}>
-                🖨 Print Sheet
-              </button>
+              {!activeNote.isPreview && (
+                <button
+                  type="button"
+                  className="pt-chip cursor-pointer"
+                  onClick={() => toggleRevised(activeNote.id)}
+                >
+                  {revisedIds.includes(activeNote.id) ? '★ Marked Revised' : '○ Mark Revised'}
+                </button>
+              )}
+              {!activeNote.isPreview && (
+                <button type="button" className="pt-chip pt-chip--topic cursor-pointer" onClick={() => window.print()}>
+                  🖨 Print Sheet
+                </button>
+              )}
               <button type="button" className="pt-chip cursor-pointer" onClick={() => setOpenId(null)}>
                 ← All Notebooks
               </button>
@@ -150,7 +181,7 @@ export default function HandwrittenReader({
               {availableSubjects.length > 2 && (
                 <div className="pt-filter-row no-scrollbar">
                   {availableSubjects.map((s) => {
-                    const subAll = notes.filter((n) => n.subject === s && (klass === 'All' || n.klass === klass))
+                    const subAll = catalogPool.filter((n) => n.subject === s && (klass === 'All' || n.klass === klass))
                     const subDone = subAll.filter((n) => revisedIds.includes(n.id)).length
                     return (
                       <button
@@ -159,7 +190,12 @@ export default function HandwrittenReader({
                         onClick={() => setSubject(s)}
                         className={`pt-pill ${subject === s ? 'is-on' : ''}`}
                       >
-                        {s}{s !== 'All' && subAll.length > 0 ? ` (${subDone}/${subAll.length})` : ''}
+                        {s}
+                        {s !== 'All' && subAll.length > 0
+                          ? previewOnly
+                            ? ` (${subAll.length})`
+                            : ` (${subDone}/${subAll.length})`
+                          : ''}
                       </button>
                     )
                   })}
@@ -168,9 +204,82 @@ export default function HandwrittenReader({
             </div>
           )}
 
-          {filtered.length === 0 ? (
+          {previewOnly && (
+            <div className="pt-cozy-banner">
+              <div className="pt-cozy-banner-copy" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flex: '1 1 280px' }}>
+                <img src="/images/pola/pola-ink.webp" alt="" width="44" height="50" style={{ width: 42, height: 'auto', flexShrink: 0 }} />
+                <div>
+                  <strong>☕ Cozy Peek · Best-Of Notebook Samplers Inside</strong>
+                  <span>
+                    Read 4 cherry-picked Best-Of chapters below. All {lockedCatalog.length || 48} complete Class 10–12 PCMB notebooks — full stepwise proofs, solved Board numericals, Harsh Sir Traps &amp; quizzes — unlock exclusively with an enrolled Student or Parent Login ID.
+                  </span>
+                </div>
+              </div>
+              <div className="pt-cozy-veil-actions">
+                {cozyLockCta || (
+                  <Link href="/portal" className="pt-cozy-btn-ink">
+                    🔑 Unlock with Student ID
+                  </Link>
+                )}
+                <Link href="/appointment" className="pt-cozy-btn-gold">
+                  Book Free Demo Class 🌱
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {previewOnly && lockedPick && (
+            <div
+              role="region"
+              aria-label="Locked chapter notice"
+              className="pt-cozy-veil"
+              style={{ marginTop: 0, marginBottom: '1rem' }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
+                <div>
+                  <span style={{ font: '800 0.7rem/1.2 var(--font-ui)', letterSpacing: '0.09em', textTransform: 'uppercase', color: '#B8322E' }}>
+                    🔒 Enrolled Scholars Only · {lockedPick.klass} · {lockedPick.subject}
+                  </span>
+                  <h3 style={{ margin: '0.25rem 0 0.15rem', font: '400 1.45rem/1.25 var(--font-pen)', color: '#1B3B82' }}>
+                    {lockedPick.chapter}
+                  </h3>
+                  <p style={{ margin: 0, font: '500 0.82rem/1.45 var(--font-ui)', color: '#374151' }}>
+                    This full chapter — diagrams, stepwise full-marks derivations, Crimson Traps &amp; practice MCQs ({lockedPick.subtitle}) — is reserved for Vision Success scholars.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setLockedPick(null)}
+                  className="pt-copy-btn"
+                  aria-label="Close locked chapter notice"
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="pt-cozy-veil-actions">
+                {cozyLockCta || (
+                  <Link href="/portal" className="pt-cozy-btn-ink">
+                    🔑 Sign In with Student ID
+                  </Link>
+                )}
+                <Link href="/appointment" className="pt-cozy-btn-gold">
+                  Join Batch of 15 · Free Demo 🌱
+                </Link>
+                <a
+                  href={wa(`Namaste ${SITE.contactName}! I want access to "${lockedPick.chapter}" (${lockedPick.klass} ${lockedPick.subject}) and would love to join Vision Success.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pt-cozy-btn-ghost"
+                >
+                  💬 Ask Harsh Sir
+                </a>
+              </div>
+            </div>
+          )}
+
+          {filtered.length === 0 && lockedFiltered.length === 0 ? (
             <p className="vp-body">
-              {notes.length === 0
+              {notes.length === 0 && !previewOnly
                 ? 'No handwritten notebooks unlocked for your account yet. Ask Harsh Sir to unlock your batch chapters.'
                 : 'No handwritten notebooks match that filter — try clearing the search box.'}
             </p>
@@ -182,24 +291,52 @@ export default function HandwrittenReader({
                   <button
                     key={n.id}
                     type="button"
-                    onClick={() => setOpenId(n.id)}
+                    onClick={() => { setLockedPick(null); setOpenId(n.id) }}
                     className="pt-notebook-card"
                   >
                     <div className="pt-nb-spine" aria-hidden />
                     <div className="pt-nb-top">
                       <span className="pt-chip">{n.klass} · {n.subject}</span>
-                      {n.diagramKey && <span className="pt-chip pt-chip--topic">✏ Diagram</span>}
-                      {isDone && <span className="pt-chip" style={{ background: 'rgba(21,128,61,0.12)', color: '#15803D', borderColor: 'rgba(21,128,61,0.35)' }}>✓ Revised</span>}
+                      {n.isPreview ? (
+                        <span className="pt-chip" style={{ background: 'rgba(217,119,6,0.16)', color: '#92400E', borderColor: 'rgba(217,119,6,0.42)' }}>
+                          ✨ Free Peek
+                        </span>
+                      ) : (
+                        n.diagramKey && <span className="pt-chip pt-chip--topic">✏ Diagram</span>
+                      )}
+                      {isDone && !n.isPreview && <span className="pt-chip" style={{ background: 'rgba(21,128,61,0.12)', color: '#15803D', borderColor: 'rgba(21,128,61,0.35)' }}>✓ Revised</span>}
                     </div>
                     <b>{n.chapter}</b>
                     <small>{n.subtitle}</small>
                     <div className="pt-nb-foot">
                       <span>✍ {n.author || 'Harsh Saini'}</span>
-                      <em>Open notebook →</em>
+                      <em>{n.isPreview ? 'Read free sampler →' : 'Open notebook →'}</em>
                     </div>
                   </button>
                 )
               })}
+
+              {lockedFiltered.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setLockedPick(item)}
+                  className="pt-cozy-locked-card"
+                >
+                  <div className="pt-nb-top">
+                    <span className="pt-chip">{item.klass} · {item.subject}</span>
+                    <span className="pt-chip" style={{ background: 'rgba(184,50,46,0.1)', color: '#B8322E', borderColor: 'rgba(184,50,46,0.28)' }}>
+                      🔒 Scholars Only
+                    </span>
+                  </div>
+                  <b>{item.chapter}</b>
+                  <small>{item.subtitle}</small>
+                  <div className="pt-nb-foot" style={{ marginTop: '0.2rem', color: '#B8322E' }}>
+                    <span>✍ Harsh Saini Full-Marks Key</span>
+                    <em>Join / Unlock →</em>
+                  </div>
+                </button>
+              ))}
             </div>
           )}
         </>
@@ -362,8 +499,48 @@ export default function HandwrittenReader({
             </section>
           ))}
 
+          {(previewOnly || activeNote.isPreview) && (
+            <aside className="pt-cozy-veil" aria-label="Cozy invitation to unlock complete handwritten notes">
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.85rem' }}>
+                <img src="/images/pola/pola-ink.webp" alt="" width="54" height="62" style={{ width: 50, height: 'auto', flexShrink: 0 }} />
+                <div style={{ flex: '1 1 260px' }}>
+                  <span style={{ font: '800 0.72rem/1.2 var(--font-ui)', letterSpacing: '0.09em', textTransform: 'uppercase', color: '#B8322E' }}>
+                    ☕ Enjoyed the opening hook? Keep reading inside…
+                  </span>
+                  <h4 style={{ margin: '0.25rem 0 0.25rem', font: '400 1.48rem/1.25 var(--font-pen)', color: '#1B3B82' }}>
+                    Full stepwise proofs, Board numericals &amp; Harsh Sir Traps await our enrolled batch!
+                  </h4>
+                  <p style={{ margin: 0, font: '500 0.84rem/1.5 var(--font-ui)', color: '#374151' }}>
+                    You just sampled the Best-Of opening page. Enrolled Vision Success scholars (valid Student/Parent Login ID &amp; Password) unlock all 48 handwritten chapters, copy-ready formula sheets, chapter MCQs &amp; printed desk handouts.
+                  </p>
+                </div>
+              </div>
+              <div className="pt-cozy-veil-actions">
+                {cozyLockCta || (
+                  <Link href="/portal" className="pt-cozy-btn-ink">
+                    🔑 Unlock with Student Login ID
+                  </Link>
+                )}
+                <Link href="/appointment" className="pt-cozy-btn-gold">
+                  Book a Free Demo Class 🌱
+                </Link>
+                <Link href="/enroll" className="pt-cozy-btn-ghost">
+                  Join Batch of 15 →
+                </Link>
+                <a
+                  href={wa(`Namaste ${SITE.contactName}! I loved the free sampler for "${activeNote.chapter}" (${activeNote.klass}) and want to join Vision Success.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pt-cozy-btn-ghost"
+                >
+                  💬 Chat with Harsh Sir
+                </a>
+              </div>
+            </aside>
+          )}
+
           {/* Interactive 1-Tap Quick-Check MCQ on this Chapter */}
-          {(() => {
+          {!previewOnly && !activeNote.isPreview && (() => {
             const qz = noteEnhancementOf(activeNote)?.quiz
             if (!qz) return null
             const picked = quizAnswer[activeNote.id]

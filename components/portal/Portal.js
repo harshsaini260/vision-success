@@ -9,7 +9,6 @@ import { SITE, wa } from '@/lib/site'
 import { PASS_PATH, clock, doorDuration, moodMeta, tierOf } from '@/lib/pass'
 import { rupees } from '@/lib/fees'
 import { calcTrialStats, sortTrialsDesc } from '@/lib/trials'
-import { MASTER_NOTES, resolveStudentNotes } from '@/lib/handwrittenNotes'
 import { normalizeLoginIdentifier } from '@/components/pass/studentLifecycle'
 import { PassCard } from '@/components/pass/VisionPass'
 import { watchDoor } from '@/components/pass/door'
@@ -261,6 +260,7 @@ function Home({ me }) {
   const [parentPassDoc, setParentPassDoc] = useState(null)
   const [customNotes, setCustomNotes] = useState([])
   const [noteConfig, setNoteConfig] = useState({})
+  const [myNotes, setMyNotes] = useState([])
   const [notices, setNotices] = useState([])
   const [arcadeLab, setArcadeLab] = useState('chem')
 
@@ -298,10 +298,25 @@ function Home({ me }) {
   }, [resolvedParentCode])
 
   const rhythm = useMemo(() => weekRhythm(days || []), [days])
-  const myNotes = useMemo(
-    () => (s && s !== false ? resolveStudentNotes([...MASTER_NOTES, ...customNotes], s, noteConfig) : []),
-    [customNotes, s, noteConfig],
-  )
+  const matrixKey = useMemo(() => JSON.stringify(s?.noteMatrix || {}), [s?.noteMatrix])
+
+  useEffect(() => {
+    if (!s || s === false) { setMyNotes([]); return }
+    let cancelled = false
+    ;(async () => {
+      try {
+        const token = await auth.currentUser?.getIdToken()
+        if (!token) return
+        const res = await fetch('/api/notes', {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store',
+        })
+        const j = await res.json()
+        if (!cancelled && res.ok && Array.isArray(j.notes)) setMyNotes(j.notes)
+      } catch {}
+    })()
+    return () => { cancelled = true }
+  }, [s?.id, s?.noteClass, s?.noteStream, s?.noteAccessMode, matrixKey, customNotes.length, noteConfig])
 
   if (s === null) return <div className="pt-wrap"><p className="vp-body">Loading your dashboard…</p></div>
   if (s === false) return <div className="pt-wrap"><p className="vp-body">This login is not linked to a student record yet. Please ask the institute.</p></div>

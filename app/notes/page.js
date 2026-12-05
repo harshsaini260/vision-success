@@ -1,12 +1,13 @@
 import Link from 'next/link'
-import { MASTER_NOTES } from '@/lib/handwrittenNotes'
+import { PUBLIC_PEEK_NOTES } from '@/lib/notes/publicPreview'
+import { NOTE_CATALOG_INDEX } from '@/lib/notes/noteIndex'
 import NotesExperience from '@/components/portal/NotesExperience'
 import { SITE, wa } from '@/lib/site'
 
 export const metadata = {
-  title: 'Handwritten Notes & Cartoon Science Labs (Class 10–12 PCM & PCB) — Harsh Saini',
+  title: 'Best-Of Handwritten Notes Peek & Scholar Vault (Class 10–12 PCMB) — Harsh Saini',
   description:
-    'Read Class 10, 11, and 12 Physics, Chemistry, Mathematics, and Biology handwritten revision notes in Harsh Saini’s own handwriting font with fountain-pen diagrams, quick-check MCQs, and interactive science mini-games.',
+    'Sample Harsh Saini’s custom-handwriting Class 10–12 Physics, Chemistry, Mathematics & Biology notebooks. Enrolled Vision Success scholars with Login ID & Password unlock all 48 full-marks chapters.',
   alternates: { canonical: '/notes' },
 }
 
@@ -27,9 +28,9 @@ export default function HandwrittenNotesPage() {
             Handwritten <span className="text-gold-shimmer">Notes Vault</span>
           </h1>
           <p className="text-gray-300 max-w-2xl mx-auto text-sm sm:text-base">
-            Every chapter from Class 10 to 12 (Physics, Chemistry, Maths &amp; Biology) — written
-            in Harsh Saini’s custom handwriting font with diagrams, Piece-of-Cake analogies, quick
-            MCQs, and live interactive simulators right below.
+            Take a cozy peek at 4 cherry-picked Best-Of notebook samplers written in Harsh Saini’s
+            own handwriting font. Enrolled Vision Success scholars with a valid Login ID &amp; Password
+            unlock all {NOTE_CATALOG_INDEX.length} complete Class 10–12 PCMB chapters!
           </p>
         </header>
 
@@ -49,7 +50,7 @@ export default function HandwrittenNotesPage() {
               Authentic Gel-Pen Typeface · Harsh Saini Hand v1.0
             </div>
             <p className="text-lg sm:text-2xl m-0" style={{ fontFamily: 'var(--font-pen)', letterSpacing: '0.015em', color: '#1B3B82' }}>
-              Class 10–12 PCM &amp; PCB · Pick Any Notebook, Crack the Quiz &amp; Play Live Labs!
+              Taste our Best-Of Notes Free · Unlock All {NOTE_CATALOG_INDEX.length} Chapters as an Enrolled Scholar!
             </p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
@@ -70,8 +71,8 @@ export default function HandwrittenNotesPage() {
           </div>
         </div>
 
-        {/* Interactive Notes + Science Arcade */}
-        <NotesExperience notes={MASTER_NOTES} />
+        {/* Interactive Cozy Notes Peek + Science Arcade */}
+        <NotesExperience previewNotes={PUBLIC_PEEK_NOTES} catalogIndex={NOTE_CATALOG_INDEX} />
 
         {/* CTA Strip */}
         <div
