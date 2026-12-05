@@ -176,14 +176,14 @@ export default function SystemShowcase() {
                 ✍ Sample Written in Harsh Saini’s Custom Font
               </span>
               <span className="text-[11px] font-semibold" style={{ color: '#4A5568', fontFamily: 'var(--font-ui)' }}>
-                Class 10–12 PCMB · Free Peek + 48 Scholar Notes
+                Class 10–12 PCMB · Free Peek + 48 Scholar Notes &amp; 10-Yr Board PYQs
               </span>
             </div>
             <p
               className="text-lg sm:text-xl leading-relaxed m-0"
               style={{ fontFamily: 'var(--font-pen)', letterSpacing: '0.015em', color: '#1B3B82' }}
             >
-              Zero Bunks, Clear Concepts &amp; Real Diagrams — Open Any Chapter Free Right Now!
+              Peek Best-Of Samplers Free — Full Notes &amp; 2016–2025 Solved Board Papers Inside Scholar Portal!
             </p>
           </div>
 
@@ -192,7 +192,7 @@ export default function SystemShowcase() {
               href="/notes"
               className="btn-gold inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold"
             >
-              ✨ Peek Handwritten Notes →
+              ✨ Peek Notes &amp; 10-Yr PYQs →
             </Link>
             <Link
               href="/playground"

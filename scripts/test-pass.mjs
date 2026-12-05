@@ -49,6 +49,7 @@ const after = P.earn(s, P.EARN.find((x) => x.k === 'mock'))
 assert.equal(after.points, s.points + 50)
 assert.equal(after.visits, 0)
 assert.equal(P.earn(s, P.EARN[0]).visits, 1)
+assert.equal(P.earn(s, P.EARN.find((x) => x.k === 'pyq')).points, s.points + 25)
 let many = s
 for (let i = 0; i < 20; i++) many = { ...many, ...P.earn(many, P.EARN[0]) }
 assert.equal(many.log.length, 12, 'the log keeps 12 lines')

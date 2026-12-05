@@ -7,7 +7,7 @@ import { normalizeLoginIdentifier } from '@/components/pass/studentLifecycle'
 import HandwrittenReader from '@/components/portal/HandwrittenReader'
 import ScienceArcade from '@/components/arcade/ScienceArcade'
 
-export default function NotesExperience({ previewNotes = [], catalogIndex = [] }) {
+export default function NotesExperience({ previewNotes = [], catalogIndex = [], previewPyq = [], pyqCatalogIndex = [] }) {
   const [labId, setLabId] = useState('chem')
   const [unlocked, setUnlocked] = useState(null)
   const [showSignIn, setShowSignIn] = useState(false)
@@ -15,6 +15,7 @@ export default function NotesExperience({ previewNotes = [], catalogIndex = [] }
   const [pw, setPw] = useState('')
   const [authBusy, setAuthBusy] = useState(false)
   const [authErr, setAuthErr] = useState('')
+  const [initialMode] = useState(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'pyq' ? 'pyq' : 'notes'))
 
   const fetchNotesForUser = async (user) => {
     if (!user) { setUnlocked(null); return }
@@ -188,17 +189,20 @@ export default function NotesExperience({ previewNotes = [], catalogIndex = [] }
       <HandwrittenReader
         notes={isEnrolledUnlocked ? unlocked.notes : previewNotes}
         lockedCatalog={isEnrolledUnlocked ? [] : catalogIndex}
+        pyqPapers={isEnrolledUnlocked ? (unlocked.pyqPapers || []) : previewPyq}
+        lockedPyqCatalog={isEnrolledUnlocked ? [] : pyqCatalogIndex}
+        initialVaultMode={initialMode}
         previewOnly={!isEnrolledUnlocked}
         studentName={isEnrolledUnlocked ? (unlocked.studentName || 'Scholar') : 'Visitor Peek'}
         kickerText={
           isEnrolledUnlocked
-            ? `Enrolled Scholar Copy · ${unlocked.noteClass || 'Full Access'} · Harsh Saini Handwritten Font`
-            : 'Best-Of Peek (4 Samplers) · Full 48-Chapter Vault Exclusive to Enrolled Vision Success Scholars'
+            ? `Enrolled Scholar Copy · ${unlocked.noteClass || 'Full Access'} · Harsh Saini Handwritten Font & 10-Yr Board PYQs`
+            : 'Best-Of Peek · Full 48 Chapters + 10-Year Solved Board Papers (2016–2025) Exclusive to Enrolled Scholars'
         }
         headingNode={
           isEnrolledUnlocked
-            ? <>Your Unlocked <em>Notebooks</em> ({unlocked.notes.length})</>
-            : <>Best-Of <em>Handwritten Peek</em> ({previewNotes.length} Samplers · {catalogIndex.length} Full Vault)</>
+            ? <>Your Unlocked <em>Board Vault</em> ({unlocked.notes.length} Notes · {(unlocked.pyqPapers || []).length} PYQs)</>
+            : <>Best-Of <em>Handwritten &amp; PYQ Peek</em> ({previewNotes.length + previewPyq.length} Free · {catalogIndex.length + pyqCatalogIndex.length} Full Vault)</>
         }
         cozyLockCta={
           !isEnrolledUnlocked ? (

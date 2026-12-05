@@ -1,13 +1,14 @@
 import Link from 'next/link'
-import { PUBLIC_PEEK_NOTES } from '@/lib/notes/publicPreview'
+import { PUBLIC_PEEK_NOTES, PUBLIC_PEEK_PYQ } from '@/lib/notes/publicPreview'
 import { NOTE_CATALOG_INDEX } from '@/lib/notes/noteIndex'
+import { PYQ_CATALOG_INDEX } from '@/lib/notes/pyqIndex'
 import NotesExperience from '@/components/portal/NotesExperience'
 import { SITE, wa } from '@/lib/site'
 
 export const metadata = {
-  title: 'Best-Of Handwritten Notes Peek & Scholar Vault (Class 10–12 PCMB) — Harsh Saini',
+  title: 'Best-Of Handwritten Notes & 10-Year Solved Board Papers (Class 10–12 PCMB) — Harsh Saini',
   description:
-    'Sample Harsh Saini’s custom-handwriting Class 10–12 Physics, Chemistry, Mathematics & Biology notebooks. Enrolled Vision Success scholars with Login ID & Password unlock all 48 full-marks chapters.',
+    'Sample Harsh Saini’s custom-handwriting Class 10–12 PCMB notes and 2016–2025 Solved Board Question Papers with diagrams. Enrolled Vision Success scholars unlock the complete vault.',
   alternates: { canonical: '/notes' },
 }
 
@@ -71,8 +72,13 @@ export default function HandwrittenNotesPage() {
           </div>
         </div>
 
-        {/* Interactive Cozy Notes Peek + Science Arcade */}
-        <NotesExperience previewNotes={PUBLIC_PEEK_NOTES} catalogIndex={NOTE_CATALOG_INDEX} />
+        {/* Interactive Cozy Notes & 10-Year Board PYQ Peek + Science Arcade */}
+        <NotesExperience
+          previewNotes={PUBLIC_PEEK_NOTES}
+          catalogIndex={NOTE_CATALOG_INDEX}
+          previewPyq={PUBLIC_PEEK_PYQ}
+          pyqCatalogIndex={PYQ_CATALOG_INDEX}
+        />
 
         {/* CTA Strip */}
         <div

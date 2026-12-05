@@ -936,7 +936,7 @@ export default function DoorScanner({ names = {}, students = [], passes = [], ex
                     onClick={() => grantBonus(x)}
                     className="text-[11px] px-2.5 py-2 rounded-xl font-semibold bg-white/5 hover:bg-white/10 text-gray-200 border border-white/15 disabled:opacity-50"
                   >
-                    +{x.pts} {x.label.split(' ')[0]}
+                    +{x.pts} {x.k === 'pyq' ? '🏛 PYQ' : x.label.split(' ')[0]}
                   </button>
                 ))}
               </div>

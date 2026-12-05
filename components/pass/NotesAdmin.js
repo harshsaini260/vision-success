@@ -52,6 +52,7 @@ export default function NotesAdminTab() {
   const [filterSubject, setFilterSubject] = useState('All')
   const [previewMode, setPreviewMode] = useState(false)
   const [serverFullNotes, setServerFullNotes] = useState([])
+  const [serverPyqPapers, setServerPyqPapers] = useState([])
   const [showComposer, setShowComposer] = useState(false)
   const [stuSearch, setStuSearch] = useState('')
 
@@ -123,7 +124,10 @@ export default function NotesAdminTab() {
         if (!token) return
         const res = await fetch('/api/notes', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' })
         const j = await res.json()
-        if (res.ok && Array.isArray(j.notes)) setServerFullNotes(j.notes)
+        if (res.ok && Array.isArray(j.notes)) {
+          setServerFullNotes(j.notes)
+          if (Array.isArray(j.pyqPapers)) setServerPyqPapers(j.pyqPapers)
+        }
       } catch {}
     })()
   }, [previewMode, serverFullNotes.length])
@@ -360,7 +364,7 @@ export default function NotesAdminTab() {
       )}
 
       {previewMode ? (
-        <HandwrittenReader notes={previewFiltered} studentName="Admin Preview" />
+        <HandwrittenReader notes={previewFiltered} pyqPapers={serverPyqPapers} studentName="Admin Preview" />
       ) : (
         <>
           <div className="flex flex-wrap gap-2">

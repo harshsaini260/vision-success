@@ -86,6 +86,26 @@
   animation: vp-sheen 6s ease-in-out infinite;
   pointer-events: none;
 }
+.vp-glint {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at calc(var(--vp-x) * 100%) calc(var(--vp-y) * 100%), rgba(255, 250, 230, 0.22) 0%, rgba(229, 193, 88, 0.08) 28%, transparent 56%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.vp-microborder {
+  position: absolute; inset: 3.5%;
+  border-radius: 14px;
+  border: 1px solid rgba(250, 230, 162, 0.22);
+  pointer-events: none;
+}
+.vp-live-badge {
+  position: absolute; left: 20.5%; top: 19.5%;
+  display: inline-flex; align-items: center; gap: 0.32em;
+  padding: 0.22em 0.6em; border-radius: 99px;
+  font: 700 clamp(0.42rem, 2.1cqw, 0.62rem)/1 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase;
+  color: #D1FAE5; background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.55);
+}
+.vp-live-badge i { width: 6px; height: 6px; border-radius: 50%; background: #34D399; box-shadow: 0 0 8px #34D399; }
 @keyframes vp-sheen { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 .vp-crest { position: absolute; left: 5.5%; top: 8%; width: 12.5%; height: auto; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)); }
 .vp-brand {
@@ -383,3 +403,87 @@
 .vpp-stub span { font-size: 8pt; font-weight: 600; }
 .vpp-stub em { font-style: normal; font: 800 8pt/1 var(--font-engrave); letter-spacing: 0.12em; color: #b2321f; border: 1.5px solid #b2321f; border-radius: 4px; padding: 1.5mm 2mm; }
 .vpp-foot { margin: 4mm 0 0; text-align: center; font-size: 7.5pt; color: #4a4f5c; }
+
+/* ── magnetic back band + live telemetry card + vault dock ── */
+.vp-back {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF7EE 100%);
+  color: var(--ink);
+  transform: rotateY(180deg);
+  display: flex; align-items: center; gap: 5%; padding: 18% 6% 6%;
+}
+.vp-back-band {
+  position: absolute; left: 0; right: 0; top: 0; height: 15%;
+  background: linear-gradient(90deg, #060E1B, #102446);
+  border-bottom: 2px solid var(--accent, #E5C158);
+  display: flex; align-items: center; justify-content: space-between; padding: 0 5.5%;
+  font: 700 clamp(0.42rem, 2cqw, 0.62rem)/1 var(--font-ui); letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent-light, #FAE6A2);
+}
+.vp-telemetry-deck {
+  margin-top: 1.2rem;
+  padding: 1rem 1.05rem;
+  border-radius: 18px;
+  background: radial-gradient(circle at 95% 0%, rgba(61, 220, 132, 0.12), transparent 60%), var(--ink-3);
+  border: 1px solid rgba(var(--accent-rgb), 0.34);
+  display: grid;
+  gap: 0.75rem;
+}
+.vp-telemetry-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.vp-score-ring {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 14px;
+  background: rgba(6, 14, 27, 0.58);
+  border: 1px solid rgba(250, 230, 162, 0.28);
+}
+.vp-class-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.vp-class-chip {
+  padding: 0.34rem 0.68rem;
+  border-radius: 99px;
+  font: 600 0.76rem/1.1 var(--font-ui);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--bone);
+  border: 1px solid var(--hairline);
+}
+.vp-vault-dock {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+@media (min-width: 520px) {
+  .vp-vault-dock { grid-template-columns: 1fr 1fr; }
+}
+.vp-dock-tile {
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  text-decoration: none;
+  display: grid;
+  gap: 0.25rem;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.vp-dock-tile:hover { transform: translateY(-2px); filter: brightness(1.03); }
+.vp-dock-tile--notes {
+  background: #FDF9EC;
+  color: #1B3B82;
+  border-left: 4px solid #B8322E;
+}
+.vp-dock-tile--pyq {
+  background: linear-gradient(135deg, rgba(250, 230, 162, 0.18), rgba(10, 22, 41, 0.92));
+  color: var(--bone);
+  border: 1px solid rgba(var(--accent-rgb), 0.48);
+}
+.vp-dock-tile b { font: 700 0.94rem/1.25 var(--font-ui); }
+.vp-dock-tile small { font: 600 0.74rem/1.3 var(--font-ui); opacity: 0.85; }

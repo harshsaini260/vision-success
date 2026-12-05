@@ -120,14 +120,15 @@ export function PassCard({ p, flipped = false, onFlip, compact = false }) {
     ref.current.style.setProperty('--vp-y', ((e.clientY - r.top) / r.height).toFixed(3))
   }
   const today = istDay().ymd
-  const ds = parent && p.doorSummary?.ymd === today ? p.doorSummary : null
+  const ds = (member && p.doorSummary?.ymd === today) ? p.doorSummary : null
+  const isAtDeskNow = !!(ds?.inText && !ds?.outText)
   const subText = parent
     ? (ds?.outText
         ? `Today: In ${ds.inText} · Out ${ds.outText}${ds.rating ? ` · ${ds.rating}/10` : ''}`
         : ds?.inText
           ? `At institute since ${ds.inText}${ds.rating ? ` · ${ds.rating}/10` : ''}`
           : `For ${p.guardianOf || 'Student'} · ${p.batch || SITE.shortName}`)
-    : member ? (p.batch || SITE.shortName) : crash ? p.course : GUEST_PERK
+    : member ? (ds?.inText && !ds?.outText ? `Live at Desk since ${ds.inText} · ${p.batch || SITE.shortName}` : (p.batch || SITE.shortName)) : crash ? p.course : GUEST_PERK
 
   return (
     <div
@@ -140,12 +141,15 @@ export function PassCard({ p, flipped = false, onFlip, compact = false }) {
         <span className="vp-face vp-front">
           <span className="vp-guilloche" aria-hidden />
           <span className="vp-holo" aria-hidden />
+          <span className="vp-glint" aria-hidden />
+          <span className="vp-microborder" aria-hidden />
           <img className="vp-crest" src="/images/shield.png" alt="" width="362" height="350" />
           <span className="vp-brand">{parent ? 'Guardian Pass' : 'Vision Pass'}</span>
+          {isAtDeskNow && <span className="vp-live-badge"><i aria-hidden /> Live at Desk</span>}
           <span className="vp-chip">{parent ? 'Parent' : member ? t.tier.name : crash ? (p.redeemedAt ? 'Joined' : 'Seat reserved') : p.redeemedAt ? 'Redeemed' : 'Admit one'}</span>
           <img className="vp-pola" src="/images/pola/pola-ink-gold.webp" alt="" width="614" height="640" />
           <span className="vp-who">
-            <span className="vp-label">{parent ? `Guardian · ${p.guardianOf || 'Student'}` : member ? 'Member' : crash ? 'Seat for' : 'Guest'}</span>
+            <span className="vp-label">{parent ? `Guardian · ${p.guardianOf || 'Student'}` : member ? 'Scholar Archive' : crash ? 'Seat for' : 'Guest'}</span>
             <span className="vp-name">{p.first}</span>
             <span className="vp-sub">{subText}</span>
           </span>
@@ -158,11 +162,19 @@ export function PassCard({ p, flipped = false, onFlip, compact = false }) {
           {p.redeemedAt && !member && <Stamp at={p.redeemedAt} word={crash ? 'JOINED' : 'REDEEMED'} />}
         </span>
         <span className="vp-face vp-back">
+          <span className="vp-back-band" aria-hidden>
+            <span>✦ VISION SUCCESS · UNA</span>
+            <span>{member ? `${t.tier.name} · ARCHIVE` : 'DESK PASS'}</span>
+          </span>
           <Qr value={passUrl(p.code)} label={`QR code of Vision Pass ${fmtCode(p.code)}`} />
           <span className="vp-back-copy">
             <b>{fmtCode(p.code)}</b>
-            <span>Show this at the desk</span>
-            <small>{p.first} · {member ? `${t.tier.name} · ${p.points || 0} pts` : crash ? `Board Crash Course · ${subs.join(', ')}` : GUEST_PERK}</small>
+            <span>Show at the institute desk</span>
+            <small>
+              {member
+                ? `${t.tier.name} · ${p.points || 0} pts${p.streak ? ` · 🔥 ${p.streak}d` : ''}${p.est ? ` · 🎯 ${p.est}%` : ''}`
+                : crash ? `Board Crash Course · ${subs.join(', ')}` : GUEST_PERK}
+            </small>
           </span>
         </span>
       </button>
@@ -499,6 +511,121 @@ export default function VisionPass({ code, wallet }) {
     } catch {}
   }
 
+  const downloadCollectorCard = async () => {
+    try {
+      const W = 1280, H = 760
+      const cv = document.createElement('canvas')
+      cv.width = W
+      cv.height = H
+      const ctx = cv.getContext('2d')
+
+      // Obsidian gold foil background
+      const bg = ctx.createLinearGradient(0, 0, W, H)
+      bg.addColorStop(0, '#071426')
+      bg.addColorStop(0.55, '#060E1B')
+      bg.addColorStop(1, '#1A2438')
+      ctx.fillStyle = bg
+      ctx.fillRect(0, 0, W, H)
+
+      const glow = ctx.createRadialGradient(W * 0.16, H * 0.18, 20, W * 0.16, H * 0.18, 520)
+      glow.addColorStop(0, 'rgba(229, 193, 88, 0.24)')
+      glow.addColorStop(1, 'transparent')
+      ctx.fillStyle = glow
+      ctx.fillRect(0, 0, W, H)
+
+      // Gold double frame
+      ctx.strokeStyle = 'rgba(250, 230, 162, 0.6)'
+      ctx.lineWidth = 4
+      ctx.strokeRect(24, 24, W - 48, H - 48)
+      ctx.strokeStyle = 'rgba(250, 230, 162, 0.22)'
+      ctx.lineWidth = 1.5
+      ctx.strokeRect(36, 36, W - 72, H - 72)
+
+      // Load crest & pola safely
+      const loadImg = (src) => new Promise((res) => {
+        const im = new Image()
+        im.crossOrigin = 'anonymous'
+        im.onload = () => res(im)
+        im.onerror = () => res(null)
+        im.src = src
+      })
+      const [shieldImg, polaImg] = await Promise.all([
+        loadImg('/images/shield.png'),
+        loadImg('/images/pola/pola-ink-gold.webp'),
+      ])
+      if (shieldImg) ctx.drawImage(shieldImg, 64, 62, 74, 72)
+      if (polaImg) {
+        ctx.save()
+        ctx.globalAlpha = 0.25
+        ctx.drawImage(polaImg, 540, 210, 360, 375)
+        ctx.restore()
+      }
+
+      // Typography
+      ctx.fillStyle = '#E5C158'
+      ctx.font = 'bold 26px Georgia, serif'
+      ctx.fillText('VISION SUCCESS · UNA', 156, 98)
+      ctx.fillStyle = 'rgba(232,240,247,0.72)'
+      ctx.font = '600 17px system-ui, sans-serif'
+      ctx.fillText(parent ? 'OFFICIAL GUARDIAN TELEMETRY PASS' : member ? 'OFFICIAL SCHOLAR COLLECTOR PASS' : 'OFFICIAL VISITORS PASS', 156, 128)
+
+      // Points / Metric
+      ctx.fillStyle = '#FAE6A2'
+      ctx.font = 'bold 92px Georgia, serif'
+      ctx.fillText(member ? Number(p.points || 0).toLocaleString('en-IN') : crash ? 'CRASH' : 'FREE', 68, 315)
+      ctx.fillStyle = 'rgba(226,236,248,0.72)'
+      ctx.font = 'bold 19px system-ui, sans-serif'
+      ctx.fillText(member ? `${tierOf(p.points).tier.name.toUpperCase()} TIER · VISION POINTS` : (p.course || GUEST_PERK).toUpperCase().slice(0, 40), 68, 354)
+
+      // Member name & metadata
+      ctx.fillStyle = '#E5C158'
+      ctx.font = 'bold 17px system-ui, sans-serif'
+      ctx.fillText(parent ? `GUARDIAN OF ${String(p.guardianOf || 'STUDENT').toUpperCase()}` : 'HOLDER NAME', 68, 520)
+      ctx.fillStyle = '#FFFFFF'
+      ctx.font = 'bold 48px system-ui, sans-serif'
+      ctx.fillText(String(p.first || 'Scholar').toUpperCase().slice(0, 22), 68, 578)
+      ctx.fillStyle = 'rgba(226,236,248,0.78)'
+      ctx.font = '500 22px system-ui, sans-serif'
+      ctx.fillText([p.batch || SITE.shortName, p.streak ? `${p.streak}-day streak` : '', p.est ? `${p.est}% Est. Board` : ''].filter(Boolean).join(' · '), 68, 618)
+
+      // Right white QR collector block
+      const qrBox = 300
+      const qx = W - qrBox - 72
+      const qy = 190
+      ctx.fillStyle = '#FFFFFF'
+      ctx.fillRect(qx, qy, qrBox, qrBox)
+      const q = qrcode(0, 'M')
+      q.addData(passUrl(p.code))
+      q.make()
+      const n = q.getModuleCount()
+      const pad = 22
+      const cell = (qrBox - pad * 2) / n
+      ctx.fillStyle = '#060E1B'
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (q.isDark(r, c)) ctx.fillRect(qx + pad + c * cell, qy + pad + r * cell, cell + 0.4, cell + 0.4)
+        }
+      }
+
+      ctx.fillStyle = '#FAE6A2'
+      ctx.font = 'bold 30px ui-monospace, Consolas, monospace'
+      ctx.textAlign = 'center'
+      ctx.fillText(fmtCode(p.code), qx + qrBox / 2, qy + qrBox + 48)
+      ctx.fillStyle = 'rgba(226,236,248,0.7)'
+      ctx.font = '600 16px system-ui, sans-serif'
+      ctx.fillText('SCAN AT DESK · visionsuccessuna.com', qx + qrBox / 2, qy + qrBox + 78)
+
+      const a = document.createElement('a')
+      a.download = `VisionPass-${p.code}.png`
+      a.href = cv.toDataURL('image/png')
+      a.click()
+      toast.success('HD Collector Pass saved!')
+    } catch (e) {
+      console.error(e)
+      toast.error('Could not generate card image right now.')
+    }
+  }
+
   if (p === undefined) {
     return <main className="vp vp--loading"><div className="vp-wrap"><div className="vp-card vp-card--ghost" aria-busy="true" aria-label="Loading your pass" /></div></main>
   }
@@ -562,13 +689,72 @@ export default function VisionPass({ code, wallet }) {
         <div className="vp-actions">
           <button type="button" className="vp-btn vp-btn--gold" onClick={() => setFlipped(true)}><Icon name="qr" size={17} /> Show at the desk</button>
           <WalletButtons code={code} wallet={wallet} />
-          <button type="button" className="vp-btn" onClick={printNow}><Icon name="download" size={17} /> Print the ticket</button>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))', gap: '0.6rem' }}>
+            <button type="button" className="vp-btn" onClick={downloadCollectorCard}><Icon name="download" size={17} /> Save HD Pass Card</button>
+            <button type="button" className="vp-btn" onClick={printNow}><Icon name="download" size={17} /> Print A5 Ticket</button>
+          </div>
           {member && (
             <Link href="/portal" className="vp-btn">
-              Open {parent ? 'Parent' : 'Student'} Portal · Mock Results &amp; Remarks
+              Open {parent ? 'Parent' : 'Student'} Portal · Full Notes, PYQs &amp; Mocks
             </Link>
           )}
         </div>
+
+        {member && (safeDoorToday || (door && door.inTime)) && (() => {
+          const dLive = door && door.inTime ? door : safeDoorToday
+          const rVal = Number(dLive?.rating) || 0
+          const rCirc = 2 * Math.PI * 18
+          return (
+            <section className="vp-telemetry-deck" aria-label="Live Today at Vision Success">
+              <div className="vp-telemetry-top">
+                <div>
+                  <p className="vp-kicker" style={{ marginBottom: '0.2rem' }}>Live Desk Telemetry · Today</p>
+                  <b style={{ font: '700 1rem/1.3 var(--font-ui)', color: 'var(--bone)' }}>
+                    {dLive.outText || dLive.outTime
+                      ? `In ${dLive.inText || clock(dLive.inAt)} · Out ${dLive.outText || clock(dLive.outAt)}`
+                      : `At Vision Success since ${dLive.inText || clock(dLive.inAt)}`}
+                  </b>
+                  {(dLive.topic || dLive.note) && (
+                    <div style={{ fontSize: '0.82rem', color: 'var(--bone-dim)', marginTop: '0.25rem' }}>
+                      {dLive.topic ? `Topic: ${dLive.topic}` : ''}{dLive.topic && dLive.note ? ' · ' : ''}{dLive.note ? `“${dLive.note}”` : ''}
+                    </div>
+                  )}
+                </div>
+                {rVal > 0 && (
+                  <div className="vp-score-ring">
+                    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden>
+                      <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="4" />
+                      <circle
+                        cx="22" cy="22" r="18" fill="none"
+                        stroke={rVal >= 8 ? '#34D399' : '#E5C158'}
+                        strokeWidth="4" strokeLinecap="round"
+                        strokeDasharray={`${(rCirc * rVal) / 10} ${rCirc}`}
+                        transform="rotate(-90 22 22)"
+                      />
+                    </svg>
+                    <div>
+                      <b style={{ display: 'block', font: '700 1.05rem/1 var(--font-display)', color: rVal >= 8 ? '#6EE7B7' : '#FAE6A2' }}>{rVal}/10</b>
+                      <span style={{ font: '600 0.65rem/1 var(--font-ui)', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--bone-dim)' }}>Daily Class</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+              {Array.isArray(dLive.classesTaken) && dLive.classesTaken.length > 0 && (
+                <div className="vp-class-chips">
+                  {dLive.classesTaken.map((c, ci) => (
+                    <span key={ci} className="vp-class-chip">
+                      📚 {c.subject}{c.time ? ` · ${c.time}` : ''}
+                    </span>
+                  ))}
+                  {dLive.mood && (() => {
+                    const mm = moodMeta(dLive.mood)
+                    return <span className="vp-class-chip">{mm ? `${mm.emoji} ${mm.label}` : dLive.mood}</span>
+                  })()}
+                </div>
+              )}
+            </section>
+          )
+        })()}
 
         {member && insider && <Enrollment info={info} door={door} staff={desk} />}
 
@@ -618,10 +804,16 @@ export default function VisionPass({ code, wallet }) {
                       {p.points || 0} pts
                     </strong>
                   </div>
-                  <Link href="/portal" className="vp-tier-note" style={{ display: 'block', textDecoration: 'none' }}>
-                    “Handwritten PCB &amp; PCM notebooks with diagrams are open in your portal — revise smart today!”
-                    <small>✍ From Harsh Saini&apos;s Desk · Open Study Vault &amp; Results →</small>
-                  </Link>
+                  <div className="vp-vault-dock">
+                    <Link href="/portal" className="vp-dock-tile vp-dock-tile--notes">
+                      <b>✍ Harsh Saini Handwritten Notes</b>
+                      <small>Class 10–12 PCMB · Authentic Ink Font + Diagrams →</small>
+                    </Link>
+                    <Link href="/notes?tab=pyq" className="vp-dock-tile vp-dock-tile--pyq">
+                      <b>🏛 10-Year Solved Board PYQs (2016–2025)</b>
+                      <small>Class 10 &amp; 12 Stepwise Marking Keys + Diagrams →</small>
+                    </Link>
+                  </div>
                 </>
               )
             })()}

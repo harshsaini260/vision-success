@@ -474,6 +474,237 @@ const SVGS = {
       <text x="34" y="136" fontSize="9.5" fill={GRN} fontWeight="700">PCR Amplifies DNA 2ⁿ× in n cycles!</text>
     </>
   ),
+  'human-eye': (
+    <>
+      <text x="24" y="20" fontSize="9.5" fill={INK} fontWeight="700">A) MYOPIA (Near-Sighted)</text>
+      <ellipse cx="104" cy="60" rx="40" ry="26" fill="rgba(27,59,130,0.05)" stroke={INK} strokeWidth="2" />
+      <path d="M 48 44 Q 54 60 48 76 Q 42 60 48 44" fill="rgba(184,50,46,0.15)" stroke={RED} strokeWidth="1.6" />
+      <text x="22" y="96" fontSize="8.5" fill={RED} fontWeight="700">Concave (−f)</text>
+      <path d="M 16 48 L 68 50 L 118 60 M 16 72 L 68 70 L 118 60" stroke={GRN} strokeWidth="1.5" fill="none" />
+      <path d="M 68 50 L 142 60 M 68 70 L 142 60" stroke={RED} strokeWidth="1.4" strokeDasharray="3 2" fill="none" />
+      <circle cx="118" cy="60" r="2.5" fill={GRN} />
+      <text x="92" y="96" fontSize="8.5" fill={GRN} fontWeight="700">Corrected → Retina</text>
+
+      <line x1="160" y1="22" x2="160" y2="152" stroke={PENCIL} strokeWidth="1" strokeDasharray="4 3" />
+
+      <text x="176" y="20" fontSize="9.5" fill={INK} fontWeight="700">B) HYPERMETROPIA</text>
+      <ellipse cx="256" cy="60" rx="40" ry="26" fill="rgba(30,111,78,0.05)" stroke={INK} strokeWidth="2" />
+      <path d="M 196 42 Q 204 60 196 78 Q 188 60 196 42" fill="rgba(30,111,78,0.16)" stroke={GRN} strokeWidth="1.6" />
+      <text x="172" y="96" fontSize="8.5" fill={GRN} fontWeight="700">Convex (+f)</text>
+      <path d="M 170 60 L 220 48 L 295 60 M 170 60 L 220 72 L 295 60" stroke={RED} strokeWidth="1.5" fill="none" />
+      <text x="234" y="96" fontSize="8.5" fill={INK} fontWeight="700">25 cm → 2D</text>
+
+      <text x="20" y="130" fontSize="9" fill={INK} fontWeight="700">Far Point Defect → Concave P = −ve (Diverging)</text>
+      <text x="20" y="148" fontSize="9" fill={RED} fontWeight="700">Near Point (&gt;25 cm) → Convex P = +ve · Prism δ = A(n−1)</text>
+    </>
+  ),
+  nephron: (
+    <>
+      <path d="M 52 38 C 28 38 28 84 56 84 C 72 84 74 68 74 60" fill="rgba(229,193,88,0.18)" stroke={INK} strokeWidth="2.4" />
+      <circle cx="52" cy="60" r="11" fill="none" stroke={RED} strokeWidth="1.8" strokeDasharray="3 2" />
+      <line x1="20" y1="54" x2="43" y2="56" stroke={RED} strokeWidth="2.4" />
+      <line x1="60" y1="56" x2="72" y2="42" stroke={RED} strokeWidth="1.5" />
+      <text x="18" y="28" fontSize="8.8" fill={RED} fontWeight="700">Glomerulus</text>
+      <text x="18" y="100" fontSize="8.8" fill={INK} fontWeight="700">Bowman Cup</text>
+
+      {/* PCT -> Loop of Henle -> DCT -> Collecting Duct */}
+      <path d="M 74 60 Q 108 32 126 60 T 134 128 Q 148 152 162 128 L 166 56 Q 198 34 232 58 L 232 146" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+      <line x1="252" y1="30" x2="252" y2="152" stroke={GRN} strokeWidth="4" strokeLinecap="round" />
+      <line x1="232" y1="68" x2="250" y2="68" stroke={INK} strokeWidth="2.2" />
+      <line x1="232" y1="108" x2="250" y2="108" stroke={INK} strokeWidth="2.2" />
+
+      <text x="98" y="34" fontSize="9" fill={INK} fontWeight="700">PCT</text>
+      <text x="116" y="164" fontSize="9" fill={RED} fontWeight="700">Loop of Henle (H₂O)</text>
+      <text x="186" y="34" fontSize="9" fill={INK} fontWeight="700">DCT</text>
+      <text x="260" y="92" fontSize="9" fill={GRN} fontWeight="700">Collecting</text>
+      <text x="260" y="104" fontSize="9" fill={GRN} fontWeight="700">Duct → Urine</text>
+      <text x="22" y="140" fontSize="8.5" fill={PENCIL}>1. Ultrafiltration · 2. Reabsorption · 3. Secretion</text>
+    </>
+  ),
+  transformer: (
+    <>
+      <rect x="64" y="34" width="142" height="106" rx="8" fill="rgba(27,59,130,0.06)" stroke={INK} strokeWidth="2.6" />
+      <rect x="92" y="58" width="86" height="58" rx="4" fill="#FDF9EC" stroke={INK} strokeWidth="2" />
+      <rect x="98" y="42" width="74" height="8" fill="none" stroke={GRN} strokeWidth="1.4" strokeDasharray="5 3" />
+      <text x="108" y="30" fontSize="9" fill={GRN} fontWeight="700">Magnetic Flux φ</text>
+
+      {/* Primary Turns */}
+      <path d="M 52 54 C 78 54 78 66 52 66 C 78 66 78 78 52 78 C 78 78 78 90 52 90 C 78 90 78 102 52 102" fill="none" stroke={RED} strokeWidth="2.2" />
+      <line x1="26" y1="54" x2="52" y2="54" stroke={RED} strokeWidth="2" />
+      <line x1="26" y1="102" x2="52" y2="102" stroke={RED} strokeWidth="2" />
+      <text x="18" y="46" fontSize="9.5" fill={RED} fontWeight="700">AC V_p (N_p)</text>
+
+      {/* Secondary Turns */}
+      <path d="M 218 48 C 192 48 192 58 218 58 C 192 58 192 68 218 68 C 192 68 192 78 218 78 C 192 78 192 88 218 88 C 192 88 192 98 218 98 C 192 98 192 108 218 108 C 192 108 192 118 218 118" fill="none" stroke={INK} strokeWidth="2" />
+      <line x1="218" y1="48" x2="268" y2="48" stroke={INK} strokeWidth="2" />
+      <line x1="218" y1="118" x2="268" y2="118" stroke={INK} strokeWidth="2" />
+      <rect x="260" y="68" width="16" height="32" rx="2" fill="#FDF9EC" stroke={RED} strokeWidth="2" />
+      <line x1="268" y1="48" x2="268" y2="68" stroke={INK} strokeWidth="2" />
+      <line x1="268" y1="100" x2="268" y2="118" stroke={INK} strokeWidth="2" />
+      <text x="280" y="88" fontSize="9.5" fill={RED} fontWeight="700">R_L (V_s)</text>
+
+      <text x="36" y="160" fontSize="9.8" fill={INK} fontWeight="700">V_s / V_p = N_s / N_p = I_p / I_s (Soft Iron Laminated Core)</text>
+    </>
+  ),
+  'ac-generator': (
+    <>
+      <rect x="22" y="46" width="32" height="58" rx="4" fill="rgba(184,50,46,0.12)" stroke={RED} strokeWidth="2" />
+      <text x="33" y="80" fontSize="13" fill={RED} fontWeight="700">N</text>
+      <rect x="150" y="46" width="32" height="58" rx="4" fill="rgba(27,59,130,0.12)" stroke={INK} strokeWidth="2" />
+      <text x="161" y="80" fontSize="13" fill={INK} fontWeight="700">S</text>
+
+      <polygon points="72,42 134,54 134,98 72,88" fill="rgba(229,193,88,0.22)" stroke={INK} strokeWidth="2.2" />
+      <text x="64" y="36" fontSize="9" fill={INK} fontWeight="700">A  Coil  B</text>
+      <line x1="96" y1="92" x2="96" y2="124" stroke={INK} strokeWidth="2" />
+      <line x1="110" y1="94" x2="110" y2="138" stroke={RED} strokeWidth="2" />
+      <ellipse cx="96" cy="124" rx="10" ry="4" fill="none" stroke={INK} strokeWidth="2" />
+      <ellipse cx="110" cy="138" rx="10" ry="4" fill="none" stroke={RED} strokeWidth="2" />
+      <text x="30" y="128" fontSize="8.5" fill={INK} fontWeight="700">Slip Rings R₁,R₂</text>
+      <text x="30" y="142" fontSize="8.5" fill={PENCIL}>Carbon Brushes</text>
+
+      {/* Sine wave Output */}
+      <line x1="196" y1="88" x2="300" y2="88" stroke={PENCIL} strokeWidth="1.2" />
+      <line x1="202" y1="42" x2="202" y2="132" stroke={PENCIL} strokeWidth="1.2" />
+      <path d="M 202 88 Q 224 38 248 88 T 294 88" fill="none" stroke={RED} strokeWidth="2.2" />
+      <text x="206" y="34" fontSize="9.5" fill={RED} fontWeight="700">e = NBAω sin(ωt)</text>
+      <text x="196" y="148" fontSize="9" fill={GRN} fontWeight="700">ε₀ = NBAω · AC Peak</text>
+    </>
+  ),
+  'gauss-shell': (
+    <>
+      <circle cx="90" cy="88" r="34" fill="rgba(229,193,88,0.16)" stroke={INK} strokeWidth="2.6" />
+      <circle cx="90" cy="88" r="18" fill="none" stroke={RED} strokeWidth="1.4" strokeDasharray="3 3" />
+      <circle cx="90" cy="88" r="52" fill="none" stroke={GRN} strokeWidth="1.6" strokeDasharray="4 3" />
+      <text x="80" y="92" fontSize="9.5" fill={RED} fontWeight="700">E=0</text>
+      <text x="116" y="54" fontSize="9" fill={INK} fontWeight="700">+Q, R</text>
+      <text x="26" y="28" fontSize="9" fill={GRN} fontWeight="700">r &gt; R (Gaussian)</text>
+
+      {/* E vs r Graph */}
+      <line x1="184" y1="138" x2="296" y2="138" stroke={INK} strokeWidth="2" />
+      <line x1="184" y1="32" x2="184" y2="138" stroke={INK} strokeWidth="2" />
+      <line x1="226" y1="138" x2="226" y2="48" stroke={RED} strokeWidth="2.2" />
+      <line x1="184" y1="136" x2="226" y2="136" stroke={RED} strokeWidth="3" />
+      <path d="M 226 48 Q 250 112 292 132" fill="none" stroke={INK} strokeWidth="2.4" />
+      <text x="194" y="128" fontSize="9" fill={RED} fontWeight="700">r&lt;R: 0</text>
+      <text x="222" y="152" fontSize="9.5" fill={INK} fontWeight="700">r=R</text>
+      <text x="246" y="66" fontSize="9.5" fill={INK} fontWeight="700">E ∝ 1/r²</text>
+      <text x="188" y="26" fontSize="9.5" fill={INK} fontWeight="700">E vs r Graph (Shell)</text>
+    </>
+  ),
+  'meter-bridge': (
+    <>
+      <polyline points="42,96 42,40 124,40" fill="none" stroke={INK} strokeWidth="2.4" />
+      <polyline points="170,40 278,40 278,96" fill="none" stroke={INK} strokeWidth="2.4" />
+      <line x1="142" y1="40" x2="154" y2="40" stroke={INK} strokeWidth="2.4" />
+      <rect x="66" y="30" width="44" height="18" fill="#FDF9EC" stroke={RED} strokeWidth="1.8" />
+      <text x="82" y="43" fontSize="10" fill={RED} fontWeight="700">X</text>
+      <rect x="192" y="30" width="44" height="18" fill="#FDF9EC" stroke={GRN} strokeWidth="1.8" />
+      <text x="208" y="43" fontSize="10" fill={GRN} fontWeight="700">R</text>
+
+      {/* Wire AC 100cm */}
+      <line x1="42" y1="96" x2="278" y2="96" stroke={INK} strokeWidth="3" />
+      <circle cx="148" cy="68" r="11" fill="#FDF9EC" stroke={INK} strokeWidth="2" />
+      <text x="143" y="72" fontSize="10.5" fill={INK} fontWeight="700">G</text>
+      <line x1="148" y1="40" x2="148" y2="57" stroke={INK} strokeWidth="1.8" />
+      <line x1="148" y1="79" x2="148" y2="96" stroke={RED} strokeWidth="2" />
+      <text x="144" y="112" fontSize="9.5" fill={RED} fontWeight="700">J (Null)</text>
+      <text x="72" y="114" fontSize="9.5" fill={INK} fontWeight="700">← l cm →</text>
+      <text x="188" y="114" fontSize="9.5" fill={GRN} fontWeight="700">← (100−l) →</text>
+      <text x="36" y="148" fontSize="10" fill={INK} fontWeight="700">X / R = l / (100 − l)   ⇒   X = R·l / (100 − l)  (at Ig = 0)</text>
+    </>
+  ),
+  'compound-microscope': (
+    <>
+      <line x1="16" y1="90" x2="304" y2="90" stroke={PENCIL} strokeWidth="1.2" strokeDasharray="4 3" />
+      <ellipse cx="94" cy="90" rx="5" ry="26" fill="rgba(27,59,130,0.12)" stroke={INK} strokeWidth="2" />
+      <text x="80" y="56" fontSize="9" fill={INK} fontWeight="700">Obj (fₒ)</text>
+      <ellipse cx="222" cy="90" rx="6" ry="44" fill="rgba(30,111,78,0.10)" stroke={GRN} strokeWidth="2" />
+      <text x="202" y="38" fontSize="9" fill={GRN} fontWeight="700">Eyepiece (fₑ)</text>
+
+      {/* Tiny object AB -> Real inverted A'B' -> Virtual D */}
+      <line x1="56" y1="90" x2="56" y2="74" stroke={RED} strokeWidth="2.4" />
+      <text x="48" y="69" fontSize="8.5" fill={RED} fontWeight="700">AB</text>
+      <line x1="170" y1="90" x2="170" y2="118" stroke={RED} strokeWidth="2.2" />
+      <text x="156" y="130" fontSize="8.5" fill={RED} fontWeight="700">A′B′</text>
+      <line x1="112" y1="90" x2="112" y2="146" stroke={INK} strokeWidth="2.4" strokeDasharray="3 2" />
+      <text x="102" y="158" fontSize="8.5" fill={INK} fontWeight="700">Final A″B″ (at D)</text>
+
+      <path d="M 56 74 L 94 74 L 170 118 L 222 140 M 56 74 L 170 118" stroke={RED} strokeWidth="1.3" fill="none" />
+      <path d="M 222 140 L 112 146" stroke={INK} strokeWidth="1.2" strokeDasharray="3 2" fill="none" />
+      <text x="18" y="24" fontSize="9.2" fill={INK} fontWeight="700">m = (L / fₒ) × (1 + D / fₑ)  |  Inverted + Magnified</text>
+    </>
+  ),
+  'pn-rectifier': (
+    <>
+      <rect x="24" y="42" width="38" height="90" rx="4" fill="rgba(27,59,130,0.06)" stroke={INK} strokeWidth="2" />
+      <text x="28" y="90" fontSize="8.5" fill={INK} fontWeight="700">T_sec</text>
+      <line x1="62" y1="52" x2="132" y2="52" stroke={INK} strokeWidth="2" />
+      <line x1="62" y1="122" x2="132" y2="122" stroke={INK} strokeWidth="2" />
+      <line x1="62" y1="88" x2="156" y2="88" stroke={PENCIL} strokeWidth="1.6" strokeDasharray="4 2" />
+      {/* Diode D1 */}
+      <polygon points="104,44 104,60 120,52" fill={RED} />
+      <line x1="120" y1="44" x2="120" y2="60" stroke={RED} strokeWidth="2.2" />
+      <text x="106" y="38" fontSize="9" fill={RED} fontWeight="700">D₁</text>
+      {/* Diode D2 */}
+      <polygon points="104,114 104,130 120,122" fill={RED} />
+      <line x1="120" y1="114" x2="120" y2="130" stroke={RED} strokeWidth="2.2" />
+      <text x="106" y="144" fontSize="9" fill={RED} fontWeight="700">D₂</text>
+
+      <path d="M 132 52 L 156 52 L 156 122 L 132 122" fill="none" stroke={INK} strokeWidth="2" />
+      <rect x="148" y="66" width="16" height="36" fill="#FDF9EC" stroke={GRN} strokeWidth="2" />
+      <text x="168" y="88" fontSize="9" fill={GRN} fontWeight="700">R_L</text>
+
+      {/* Output Rectified Pulses */}
+      <line x1="196" y1="110" x2="300" y2="110" stroke={PENCIL} strokeWidth="1.4" />
+      <path d="M 200 110 Q 212 64 224 110 Q 236 64 248 110 Q 260 64 272 110 Q 284 64 296 110" fill="rgba(30,111,78,0.16)" stroke={GRN} strokeWidth="2.2" />
+      <text x="200" y="54" fontSize="9.5" fill={GRN} fontWeight="700">DC Output (f_out = 2f_in)</text>
+      <text x="196" y="142" fontSize="9" fill={INK} fontWeight="700">Full-Wave + Capacitor Filter</text>
+    </>
+  ),
+  'dna-transcription': (
+    <>
+      <rect x="34" y="42" width="54" height="22" rx="4" fill="rgba(229,193,88,0.34)" stroke={RED} strokeWidth="1.8" />
+      <text x="39" y="57" fontSize="8.8" fill={RED} fontWeight="700">Promoter</text>
+      <line x1="20" y1="53" x2="296" y2="53" stroke={INK} strokeWidth="2.4" />
+      <text x="18" y="42" fontSize="8.8" fill={INK} fontWeight="700">3′</text>
+      <text x="292" y="42" fontSize="8.8" fill={INK} fontWeight="700">5′</text>
+      <text x="108" y="42" fontSize="9" fill={INK} fontWeight="700">Template Strand (3′→5′)</text>
+
+      <line x1="20" y1="92" x2="296" y2="92" stroke={INK} strokeWidth="2.4" />
+      <text x="18" y="106" fontSize="8.8" fill={INK} fontWeight="700">5′</text>
+      <text x="292" y="106" fontSize="8.8" fill={INK} fontWeight="700">3′</text>
+      <text x="108" y="108" fontSize="9" fill={PENCIL} fontWeight="700">Coding Strand (Same as RNA, T→U)</text>
+      <rect x="242" y="81" width="52" height="22" rx="4" fill="rgba(184,50,46,0.12)" stroke={RED} strokeWidth="1.6" />
+      <text x="247" y="95" fontSize="8.2" fill={RED} fontWeight="700">Terminator</text>
+
+      {/* Growing mRNA from RNA Pol */}
+      <ellipse cx="164" cy="72" rx="28" ry="15" fill="rgba(30,111,78,0.16)" stroke={GRN} strokeWidth="2" />
+      <text x="142" y="75" fontSize="8.5" fill={GRN} fontWeight="700">RNA Pol</text>
+      <path d="M 152 80 Q 134 114 96 132" fill="none" stroke={RED} strokeWidth="2.4" strokeLinecap="round" />
+      <text x="28" y="138" fontSize="9.5" fill={RED} fontWeight="700">5′ mRNA Growing (Uracil U replaces T!)</text>
+      <text x="28" y="156" fontSize="8.8" fill={INK} fontWeight="700">5′-Capping (mGppp) + Splicing Introns + 3′ Poly-A Tail</text>
+    </>
+  ),
+  'menstrual-hormones': (
+    <>
+      <line x1="34" y1="132" x2="292" y2="132" stroke={INK} strokeWidth="2" />
+      <line x1="34" y1="24" x2="34" y2="132" stroke={INK} strokeWidth="2" />
+      <line x1="162" y1="24" x2="162" y2="132" stroke={RED} strokeWidth="1.3" strokeDasharray="3 3" />
+      <text x="134" y="20" fontSize="9" fill={RED} fontWeight="700">Day 14: LH SURGE (Ovulation)</text>
+
+      {/* LH Surge Sharp Peak */}
+      <path d="M 34 120 Q 124 118 148 112 L 162 28 L 176 114 Q 230 120 290 120" fill="none" stroke={RED} strokeWidth="2.4" />
+      {/* Estrogen Biphasic */}
+      <path d="M 34 126 Q 112 116 146 66 Q 176 106 218 82 Q 262 116 290 126" fill="none" stroke={INK} strokeWidth="2" />
+      {/* Progesterone Luteal Dome */}
+      <path d="M 34 129 L 164 127 Q 222 54 274 124 L 290 129" fill="rgba(30,111,78,0.12)" stroke={GRN} strokeWidth="2.2" />
+
+      <text x="36" y="148" fontSize="9" fill={INK} fontWeight="700">Day 1–5 Menses</text>
+      <text x="148" y="148" fontSize="9" fill={RED} fontWeight="700">Day 14</text>
+      <text x="208" y="148" fontSize="9" fill={GRN} fontWeight="700">Day 15–28 Progesterone</text>
+      <text x="38" y="48" fontSize="8.8" fill={RED} fontWeight="700">Red: LH  |  Blue: Estrogen  |  Green: Progesterone</text>
+    </>
+  ),
 }
 
 export default function NoteDiagram({ diagramKey, caption }) {
@@ -483,13 +714,18 @@ export default function NoteDiagram({ diagramKey, caption }) {
     <figure
       style={{
         margin: '0.85rem 0',
-        padding: '0.6rem 0.75rem',
-        borderRadius: '10px',
-        background: 'rgba(255, 255, 255, 0.55)',
-        border: '1.5px dashed rgba(27, 59, 130, 0.28)',
+        padding: '0.7rem 0.85rem',
+        borderRadius: '12px',
+        background: 'rgba(255, 255, 255, 0.72)',
+        border: '1.5px dashed rgba(27, 59, 130, 0.30)',
       }}
     >
-      <svg viewBox="0 0 320 174" style={{ width: '100%', maxWidth: '380px', height: 'auto', display: 'block', margin: '0 auto' }} role="img" aria-label={caption || 'Handwritten note diagram'}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.15rem' }}>
+        <span style={{ font: '700 0.65rem/1 var(--font-ui)', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#B8322E' }}>
+          ✏ Authentic Board Ink Diagram
+        </span>
+      </div>
+      <svg viewBox="0 0 320 174" style={{ width: '100%', maxWidth: '460px', height: 'auto', display: 'block', margin: '0 auto' }} role="img" aria-label={caption || 'Handwritten note diagram'}>
         <defs>
           <marker id="arrowR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill={RED} />

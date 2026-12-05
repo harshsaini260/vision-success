@@ -31,11 +31,19 @@ function drawVectorQr(doc, text, x, y, sizeMm) {
 
 function drawPassCard(doc, item, x, y, w, h) {
   const { student, pass, roleLabel } = item
-  // Outer card frame
+  // Outer card frame + gold corner ornaments
   doc.setFillColor(255, 255, 255)
   doc.setDrawColor(20, 38, 66)
   doc.setLineWidth(0.35)
   doc.roundedRect(x, y, w, h, 2.5, 2.5, 'FD')
+
+  // Subtle dashed outer cut corner ticks
+  doc.setDrawColor(196, 154, 53)
+  doc.setLineWidth(0.45)
+  doc.line(x + 1.5, y + h - 5.2, x + 1.5, y + h - 1.5)
+  doc.line(x + 1.5, y + h - 1.5, x + 5.2, y + h - 1.5)
+  doc.line(x + w - 5.2, y + h - 1.5, x + w - 1.5, y + h - 1.5)
+  doc.line(x + w - 1.5, y + h - 5.2, x + w - 1.5, y + h - 1.5)
 
   // Top obsidian sapphire header + gold accent line
   doc.setFillColor(6, 14, 27)
@@ -96,8 +104,8 @@ function drawPassCard(doc, item, x, y, w, h) {
   // Footer micro URL
   doc.setTextColor(100, 116, 139)
   doc.setFont('helvetica', 'normal')
-  doc.setFontSize(6.2)
-  doc.text(`Scan IN/OUT or visit /pass/${pass.code}`, x + 3.2, y + h - 3)
+  doc.setFontSize(6.0)
+  doc.text(`Scan IN/OUT · Portal & 10-Yr Board PYQs: /pass/${pass.code}`, x + 3.2, y + h - 3)
 }
 
 /* Generate & trigger immediate browser download of an A4 PDF holding 8 crisp

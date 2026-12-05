@@ -261,6 +261,7 @@ function Home({ me }) {
   const [customNotes, setCustomNotes] = useState([])
   const [noteConfig, setNoteConfig] = useState({})
   const [myNotes, setMyNotes] = useState([])
+  const [myPyq, setMyPyq] = useState([])
   const [notices, setNotices] = useState([])
   const [arcadeLab, setArcadeLab] = useState('chem')
 
@@ -301,7 +302,7 @@ function Home({ me }) {
   const matrixKey = useMemo(() => JSON.stringify(s?.noteMatrix || {}), [s?.noteMatrix])
 
   useEffect(() => {
-    if (!s || s === false) { setMyNotes([]); return }
+    if (!s || s === false) { setMyNotes([]); setMyPyq([]); return }
     let cancelled = false
     ;(async () => {
       try {
@@ -312,7 +313,10 @@ function Home({ me }) {
           cache: 'no-store',
         })
         const j = await res.json()
-        if (!cancelled && res.ok && Array.isArray(j.notes)) setMyNotes(j.notes)
+        if (!cancelled && res.ok && Array.isArray(j.notes)) {
+          setMyNotes(j.notes)
+          setMyPyq(Array.isArray(j.pyqPapers) ? j.pyqPapers : [])
+        }
       } catch {}
     })()
     return () => { cancelled = true }
@@ -381,6 +385,11 @@ function Home({ me }) {
             <a href="#pt-vault" className="pt-chip" style={{ textDecoration: 'none' }}>
               ✍ {myNotes.length} Handwritten {myNotes.length === 1 ? 'Note' : 'Notes'} →
             </a>
+            {myPyq.length > 0 && (
+              <a href="#pt-pyq-vault" className="pt-chip pt-chip--topic" style={{ textDecoration: 'none' }}>
+                🏛 {myPyq.length} Solved 10-Yr PYQs →
+              </a>
+            )}
           </div>
           <small>
             {rank.next
@@ -441,8 +450,8 @@ function Home({ me }) {
             )}
           </section>
 
-          {/* Harsh Saini Handwritten Notes & Diagram Engine */}
-          <HandwrittenReader notes={myNotes} studentName={s.name || 'Student'} onLaunchLab={launchLab} />
+          {/* Harsh Saini Handwritten Notes & 10-Year Solved Board PYQ Engine */}
+          <HandwrittenReader notes={myNotes} pyqPapers={myPyq} studentName={s.name || 'Student'} onLaunchLab={launchLab} />
 
           {/* Interactive Cartoon Science & Concept Arcade */}
           <ScienceArcade studentId={me.role === 'student' ? sid : ''} initialLab={arcadeLab} />

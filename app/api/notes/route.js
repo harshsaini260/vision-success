@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getDocRest, listDocsRest } from '@/lib/firestoreRest'
-import { MASTER_NOTES, resolveStudentNotes } from '@/lib/handwrittenNotes'
+import { MASTER_NOTES, MASTER_PYQ, resolveStudentNotes, resolveStudentPyq } from '@/lib/handwrittenNotes'
 
 /* ─── SERVER-VERIFIED HANDWRITTEN NOTES ENDPOINT ───
    Never ships the 48 complete full-marks notebooks into anonymous browser JS.
@@ -53,7 +53,7 @@ export async function GET(req) {
 
     if (isAdmin) {
       return NextResponse.json(
-        { role: 'admin', totalCount: combined.length, notes: combined },
+        { role: 'admin', totalCount: combined.length, notes: combined, pyqPapers: MASTER_PYQ },
         { status: 200, headers: { 'Cache-Control': 'no-store' } },
       )
     }
@@ -68,6 +68,7 @@ export async function GET(req) {
     }
 
     const unlocked = resolveStudentNotes(combined, studentDoc, noteConfig || {})
+    const unlockedPyq = resolveStudentPyq(MASTER_PYQ, studentDoc)
     return NextResponse.json(
       {
         role: userDoc.role || 'student',
@@ -76,6 +77,7 @@ export async function GET(req) {
         noteStream: studentDoc.noteStream || 'PCMB',
         totalCount: MASTER_NOTES.length + customNotes.length,
         notes: unlocked,
+        pyqPapers: unlockedPyq,
       },
       { status: 200, headers: { 'Cache-Control': 'no-store' } },
     )

@@ -14,8 +14,9 @@ import { SITE, wa } from '@/lib/site'
 import { CATEGORIES, OUR_DOWNLOADS, OUR_TOOLS, CHEAT_SHEETS, OFFICIAL_LINKS } from '@/lib/resources'
 import MaterialVault from '@/components/MaterialVault'
 import HandwrittenReader from '@/components/portal/HandwrittenReader'
-import { PUBLIC_PEEK_NOTES } from '@/lib/notes/publicPreview'
+import { PUBLIC_PEEK_NOTES, PUBLIC_PEEK_PYQ } from '@/lib/notes/publicPreview'
 import { NOTE_CATALOG_INDEX } from '@/lib/notes/noteIndex'
+import { PYQ_CATALOG_INDEX } from '@/lib/notes/pyqIndex'
 
 function FadeIn({ children, delay = 0 }) {
   const ref = useRef()
@@ -145,6 +146,8 @@ export default function MaterialsPage() {
           <HandwrittenReader
             notes={unlockedNotes?.notes || PUBLIC_PEEK_NOTES}
             lockedCatalog={unlockedNotes ? [] : NOTE_CATALOG_INDEX}
+            pyqPapers={unlockedNotes?.pyqPapers || PUBLIC_PEEK_PYQ}
+            lockedPyqCatalog={unlockedNotes ? [] : PYQ_CATALOG_INDEX}
             previewOnly={!unlockedNotes}
             studentName={unlockedNotes?.studentName || 'Library Peek'}
             kickerText={
