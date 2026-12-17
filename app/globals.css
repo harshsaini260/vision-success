@@ -2,12 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Fonts load once via <link> in app/layout.js — plus Harsh Saini's genuine
-   handwritten vector font compiled from his real notebook pen strokes. */
+/* Fonts load once via <link> in app/layout.js — plus Surinder Sir's genuine
+   handwritten vector font compiled directly from his own pen strokes. */
 @font-face {
-  font-family: 'Harsh Saini Hand';
-  src: url('/fonts/HarshSainiHand.woff2') format('woff2'),
-       url('/fonts/HarshSainiHand.ttf') format('truetype');
+  font-family: 'Surinder Sir Hand';
+  src: url('/fonts/SurinderSirHand.woff2') format('woff2'),
+       url('/fonts/SurinderSirHand.ttf') format('truetype');
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
@@ -33,11 +33,11 @@
   --nav-scrolled: rgba(6, 14, 27, 0.90);
 
   /* Three families: Cormorant for display voice, Inter for clean UI,
-     and Harsh Saini Hand for authentic ink notes & marginalia. */
+     and Surinder Sir Hand for authentic ink notes & marginalia. */
   --font-display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
   --font-ui: 'Inter', -apple-system, sans-serif;
-  --font-hand: 'Harsh Saini Hand', 'Kalam', 'Caveat', 'Segoe Script', cursive;
-  --font-pen: 'Harsh Saini Hand', 'Kalam', 'Caveat', cursive;
+  --font-hand: 'Surinder Sir Hand', 'Segoe Script', cursive;
+  --font-pen: 'Surinder Sir Hand', 'Segoe Script', cursive;
 
   /* ── The uniform (lib/defence.js) ──
      Two more voices for the defence pages only: an inscriptional capital
@@ -219,16 +219,20 @@ p {
    cause of scroll lag on budget phones. Tuned surface-glass depth
    plus subtle top highlight gives clean luxury elevation. */
 .glass-card {
-  background: linear-gradient(165deg, rgba(20, 41, 76, 0.62) 0%, var(--surface-glass) 100%);
+  background: linear-gradient(165deg, rgba(22, 46, 86, 0.7) 0%, var(--surface-glass) 100%);
   border: 1px solid var(--hairline);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 28px -12px rgba(3, 8, 18, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 30px -14px rgba(3, 8, 18, 0.65);
+}
+
+.glass-card-hover {
+  transition: transform 0.28s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
 }
 
 .glass-card-hover:hover {
-  background: linear-gradient(165deg, rgba(var(--accent-rgb), 0.08) 0%, var(--surface-glass) 100%);
-  border-color: rgba(var(--accent-rgb), 0.36);
+  background: linear-gradient(165deg, rgba(var(--accent-rgb), 0.10) 0%, var(--surface-glass) 100%);
+  border-color: rgba(var(--accent-rgb), 0.44);
   transform: translateY(-3px);
-  box-shadow: 0 18px 44px rgba(3, 8, 18, 0.6), 0 0 24px -10px rgba(var(--accent-rgb), 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 20px 46px rgba(3, 8, 18, 0.68), 0 0 28px -10px rgba(var(--accent-rgb), 0.28);
 }
 
 /* ===== BUTTONS — luminous burnished bullion ===== */
@@ -476,7 +480,7 @@ p {
   transform: scaleX(1);
 }
 
-/* the flagship marker on SAT — a dot, not an emoji */
+/* the flagship marker — a dot, not an emoji */
 .nav-flagship {
   width: 4px;
   height: 4px;
@@ -828,7 +832,7 @@ img { max-width: 100%; height: auto; }
   line-height: 1.7;
 }
 
-/* ===== SAT — PAPER CINEMATIC WAR ROOM ===== */
+/* ===== PAPER CINEMATIC WAR ROOM ===== */
 /* aged mission paper — matches the polaroid #F5F0E4 family */
 .paper-note {
   background:
@@ -887,107 +891,7 @@ img { max-width: 100%; height: auto; }
   );
 }
 
-/* ===== SAT — KAWAII "CLICK ME" BUTTON ===== */
-.kawaii-btn {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.65rem;
-  text-decoration: none;
-  animation: kawaii-wiggle 3.2s ease-in-out infinite;
-}
-.kawaii-face {
-  display: block; /* spans ignore width/height otherwise */
-  position: relative;
-  width: 92px;
-  height: 92px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, var(--accent-light), var(--accent) 72%);
-  box-shadow:
-    0 10px 30px rgba(var(--accent-rgb), 0.45),
-    inset 0 -8px 14px rgba(0,0,0,0.18),
-    inset 0 6px 10px rgba(255,255,255,0.35);
-  transition: transform 0.2s ease;
-}
-.kawaii-btn:hover .kawaii-face,
-.kawaii-btn:active .kawaii-face {
-  animation: kawaii-bounce 0.5s ease;
-}
-.kawaii-eye {
-  position: absolute;
-  top: 37px;
-  width: 9px;
-  height: 13px;
-  border-radius: 50%;
-  background: var(--ink-2);
-  animation: kawaii-blink 4.2s infinite;
-}
-.kawaii-eye.left { left: 27px; }
-.kawaii-eye.right { right: 27px; }
-.kawaii-blush {
-  position: absolute;
-  top: 54px;
-  width: 13px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(224, 92, 66, 0.55);
-}
-.kawaii-blush.left { left: 15px; }
-.kawaii-blush.right { right: 15px; }
-.kawaii-mouth {
-  position: absolute;
-  top: 52px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 16px;
-  height: 9px;
-  border: 2.5px solid var(--ink-2);
-  border-top: none;
-  border-radius: 0 0 16px 16px;
-}
-.kawaii-label {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.82rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent-light);
-  animation: kawaii-label-float 2s ease-in-out infinite;
-}
-.kawaii-sparkle {
-  position: absolute;
-  font-size: 14px;
-  color: var(--accent-light);
-  animation: kawaii-sparkle 2.6s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes kawaii-wiggle {
-  0%, 100% { transform: rotate(0deg) translateY(0); }
-  25% { transform: rotate(-3deg) translateY(-3px); }
-  50% { transform: rotate(0deg) translateY(0); }
-  75% { transform: rotate(3deg) translateY(-3px); }
-}
-@keyframes kawaii-blink {
-  0%, 44%, 50%, 100% { transform: scaleY(1); }
-  47% { transform: scaleY(0.08); }
-}
-@keyframes kawaii-bounce {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.15, 0.85); }
-  65% { transform: scale(0.92, 1.08); }
-  100% { transform: scale(1); }
-}
-@keyframes kawaii-label-float {
-  0%, 100% { transform: translateY(0); opacity: 1; }
-  50% { transform: translateY(3px); opacity: 0.75; }
-}
-@keyframes kawaii-sparkle {
-  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
-  50% { opacity: 1; transform: scale(1.1) rotate(25deg); }
-}
-
-/* ===== SAT — CINEMATIC LAYER ===== */
+/* ===== CINEMATIC LAYER ===== */
 /* static film grain — one tiled SVG, zero repaints */
 .film-grain::before {
   content: '';
@@ -1176,23 +1080,23 @@ img { max-width: 100%; height: auto; }
 }
 
 .scroll-hand {
-  font-family: 'Caveat', cursive;
-  font-weight: 600;
+  font-family: var(--font-hand);
+  font-weight: 400;
   color: #3B3325;
   font-size: 1.32rem;
   line-height: 1.75;
 }
 .scroll-hand strong { color: #7A2F1E; }
 .scroll-h {
-  font-family: 'Caveat', cursive;
-  font-weight: 700;
+  font-family: var(--font-hand);
+  font-weight: 400;
   color: #7A2F1E;
   font-size: 1.85rem;
   line-height: 1.25;
 }
 .scroll-quote {
-  font-family: 'Caveat', cursive;
-  font-weight: 700;
+  font-family: var(--font-hand);
+  font-weight: 400;
   font-size: 1.7rem;
   line-height: 1.4;
   color: #6B5A22;
@@ -1200,8 +1104,8 @@ img { max-width: 100%; height: auto; }
   padding-left: 1rem;
 }
 .scroll-note {
-  font-family: 'Caveat', cursive;
-  font-weight: 600;
+  font-family: var(--font-hand);
+  font-weight: 400;
   color: #8A7326;
   font-size: 1.15rem;
   transform: rotate(-1.6deg);
@@ -1216,8 +1120,8 @@ img { max-width: 100%; height: auto; }
   border-radius: 10px;
   padding: 11px 14px;
   color: #3B3325;
-  font-family: 'Caveat', cursive;
-  font-weight: 600;
+  font-family: var(--font-hand);
+  font-weight: 400;
   font-size: 1.15rem;
   outline: none;
   transition: border-color 0.2s ease, background 0.2s ease;
@@ -1247,38 +1151,6 @@ img { max-width: 100%; height: auto; }
   .scroll-hand { font-size: 1.22rem; }
   .scroll-h { font-size: 1.6rem; }
   .scroll-quote { font-size: 1.45rem; }
-}
-
-/* ===== SAT PREDICTOR SLIDERS ===== */
-.sat-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent) 0%, rgba(255,255,255,0.12) 0%);
-  background: rgba(255,255,255,0.12);
-  outline: none;
-  cursor: pointer;
-}
-.sat-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent-light), var(--accent));
-  border: 2px solid var(--ink-2);
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb),0.25), 0 2px 8px rgba(0,0,0,0.5);
-  cursor: pointer;
-}
-.sat-slider::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent-light), var(--accent));
-  border: 2px solid var(--ink-2);
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb),0.25);
-  cursor: pointer;
 }
 
 /* ===== WHATSAPP HERO BUTTON — the primary action, green ===== */
@@ -1388,12 +1260,18 @@ img { max-width: 100%; height: auto; }
   animation: buddy-wave 5.2s ease-in-out infinite;
 }
 .polar-buddy:active .buddy-body {
-  animation: kawaii-bounce 0.5s ease;
+  animation: buddy-bounce 0.42s cubic-bezier(0.23, 1, 0.32, 1);
 }
 .polar-buddy .buddy-3d {
   width: 100%; height: 100%; object-fit: contain; display: block;
   transform-origin: 50% 92%; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
   -webkit-user-select: none; user-select: none;
+}
+@keyframes buddy-bounce {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.12, 0.88); }
+  65% { transform: scale(0.94, 1.06); }
+  100% { transform: scale(1); }
 }
 @keyframes buddy-breathe {
   0%, 100% { transform: scale(1); }
@@ -1442,9 +1320,9 @@ img { max-width: 100%; height: auto; }
   white-space: nowrap;
   background: #F5F0E4;
   color: #3B3325;
-  font-family: 'Caveat', cursive;
+  font-family: var(--font-hand);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 400;
   padding: 2px 10px;
   border-radius: 999px;
   box-shadow: 0 4px 14px rgba(0,0,0,0.4);
@@ -1462,68 +1340,9 @@ img { max-width: 100%; height: auto; }
   .polar-buddy .buddy-paw, .buddy-hearts i { animation: none; }
 }
 
-/* ===== PAPER-CHAN — the kawaii brochure mascot ===== */
-.paper-chan {
-  position: relative;
-  width: 84px;
-  height: 104px;
-  background: linear-gradient(160deg, #FBF7EA 0%, #F5F0E4 60%, #E9E2CF 100%);
-  border-radius: 8px;
-  box-shadow: 0 12px 30px rgba(0,0,0,0.5), 0 0 24px rgba(var(--accent-rgb),0.15);
-  animation: paper-chan-bob 3.4s ease-in-out infinite;
-}
-/* folded gold corner */
-.paper-chan::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  border-style: solid;
-  border-width: 0 22px 22px 0;
-  border-color: transparent rgba(var(--accent-rgb),0.85) transparent transparent;
-  filter: drop-shadow(-1px 1px 1px rgba(0,0,0,0.15));
-}
-/* faint text lines at the bottom of the page */
-.paper-chan::after {
-  content: '';
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 12px;
-  height: 22px;
-  background: repeating-linear-gradient(0deg, rgba(59,51,37,0.22) 0 2px, transparent 2px 8px);
-}
-.paper-chan .kawaii-eye { top: 38px; background: #3B3325; }
-.paper-chan .kawaii-eye.left { left: 22px; }
-.paper-chan .kawaii-eye.right { right: 22px; }
-.paper-chan .kawaii-blush { top: 54px; }
-.paper-chan .kawaii-blush.left { left: 12px; }
-.paper-chan .kawaii-blush.right { right: 12px; }
-.paper-chan .kawaii-mouth { top: 52px; border-color: #3B3325; border-top: none; }
-
-@keyframes paper-chan-bob {
-  0%, 100% { transform: rotate(-3deg) translateY(0); }
-  50% { transform: rotate(3deg) translateY(-6px); }
-}
-
-/* poked! — a happy squash-and-jump */
-.paper-chan.paper-poke {
-  animation: paper-poke 0.45s ease;
-}
-@keyframes paper-poke {
-  0% { transform: rotate(-3deg) scale(1); }
-  30% { transform: rotate(0deg) scale(1.14, 0.82) translateY(4px); }
-  60% { transform: rotate(2deg) scale(0.92, 1.12) translateY(-10px); }
-  100% { transform: rotate(-3deg) scale(1) translateY(0); }
-}
-
 /* snappy tap feedback on every primary button (mobile feel) */
 .btn-gold:active { transform: scale(0.96); }
 .btn-ghost:active { transform: scale(0.96); }
-
-@media (prefers-reduced-motion: reduce) {
-  .paper-chan, .paper-chan.paper-poke { animation: none; }
-}
 
 /* "stay comfortable" button shakes its head no */
 .shake-no { animation: shake-no 0.5s ease-in-out; }
@@ -1551,8 +1370,7 @@ img { max-width: 100%; height: auto; }
 
 /* calm mode — respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .kawaii-btn, .kawaii-eye, .kawaii-label, .kawaii-sparkle, .war-clock,
-  .tick, .beacon, .final-call, .tw-caret {
+  .war-clock, .tick, .beacon, .final-call, .tw-caret {
     animation: none;
   }
 }
@@ -1916,24 +1734,27 @@ main label { line-height: 1.5; }
    lives on the course pages; the homepage's job is only to let somebody
    find themselves on the map without scrolling for it. */
 .course-tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 16px 14px;
-  min-height: 136px;
-  border-radius: 16px;
-  background: rgba(242, 236, 224, 0.045);
+  padding: 17px 15px;
+  min-height: 140px;
+  border-radius: 18px;
+  background: linear-gradient(165deg, rgba(242, 236, 224, 0.065) 0%, rgba(11, 21, 38, 0.72) 100%);
   border: 1px solid var(--hairline);
-  transition: background .22s ease, border-color .22s ease, transform .22s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 26px -14px rgba(2, 6, 14, 0.6);
+  transition: background .24s cubic-bezier(0.23, 1, 0.32, 1), border-color .24s ease, transform .24s cubic-bezier(0.23, 1, 0.32, 1), box-shadow .24s ease;
 }
 .course-tile:hover {
-  background: rgba(var(--accent-rgb), 0.10);
-  border-color: rgba(var(--accent-rgb), 0.50);
-  transform: translateY(-2px);
+  background: linear-gradient(165deg, rgba(var(--accent-rgb), 0.14) 0%, rgba(16, 33, 62, 0.85) 100%);
+  border-color: rgba(var(--accent-rgb), 0.58);
+  transform: translateY(-3px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 34px -14px rgba(2, 6, 14, 0.75), 0 0 22px -10px rgba(var(--accent-rgb), 0.25);
 }
 .course-tile--star {
-  background: rgba(var(--accent-rgb), 0.075);
-  border-color: rgba(var(--accent-rgb), 0.42);
+  background: linear-gradient(165deg, rgba(var(--accent-rgb), 0.11) 0%, rgba(16, 33, 62, 0.78) 100%);
+  border-color: rgba(var(--accent-rgb), 0.48);
 }
 .course-tile-emoji { font-size: 24px; line-height: 1; }
 .course-tile-badge {
@@ -2268,6 +2089,8 @@ main a.link-underline:hover { background-size: 100% 1px; }
   top: calc(100% + 14px);
   right: 0;
   width: min(92vw, 780px);
+  max-height: calc(100dvh - 94px);
+  overflow-y: auto;
   padding: 22px 24px 16px;
   border-radius: 20px;
   background: linear-gradient(180deg, var(--ink-3), var(--ink));
@@ -2327,6 +2150,110 @@ main a.link-underline:hover { background-size: 100% 1px; }
   margin-top: 18px; padding-top: 14px;
   border-top: 1px solid var(--hairline);
   font-size: 11px; color: var(--bone-dim);
+}
+
+/* Inline Student & Parent Login Dock inside NavMenu */
+.nav-portal-dock {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.14), rgba(14, 28, 52, 0.9));
+  border: 1px solid rgba(var(--accent-rgb), 0.36);
+  display: grid;
+  gap: 10px;
+}
+.nav-portal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.nav-portal-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-light);
+}
+.nav-portal-sub {
+  font-size: 11.5px;
+  color: var(--bone-dim);
+  line-height: 1.35;
+}
+.nav-portal-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.nav-portal-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--bone);
+  background: rgba(6, 14, 27, 0.72);
+  border: 1px solid rgba(232, 240, 247, 0.22);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.nav-portal-pill:hover {
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.16);
+}
+.nav-portal-pill.is-gold {
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  color: #07101F;
+  border-color: transparent;
+}
+.nav-portal-form {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(var(--accent-rgb), 0.22);
+}
+.nav-portal-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--bone);
+}
+.nav-portal-err {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: rgba(220, 38, 38, 0.18);
+  color: #FCA5A5;
+}
+.nav-portal-inputs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+@media (min-width: 600px) {
+  .nav-portal-inputs { grid-template-columns: 1fr 1fr auto; }
+}
+.nav-portal-inputs input {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 11px;
+  border-radius: 10px;
+  font-size: 13px;
+  background: rgba(6, 14, 27, 0.85);
+  color: var(--bone);
+  border: 1px solid rgba(232, 240, 247, 0.22);
+}
+.nav-portal-inputs input:focus {
+  outline: none;
+  border-color: var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2530,284 +2457,6 @@ main a.link-underline:hover { background-size: 100% 1px; }
   text-transform: uppercase;
   color: var(--accent);
 }
-
-/* ─── THE STUDY-ABROAD FILM ───
-   A 9:16 brand film at feature size, with two doors beside it. The
-   frame is capped at 340px on purpose and the cap is not taste: the
-   rung chooser in StudyAbroadFilm.js multiplies this width by the
-   device pixel ratio and asks for the 5.3 MB file above 700. At 340 a
-   DPR-2 screen computes 680 and takes the 3.3 MB one. Widen this and
-   phones start paying double for a film that sits above the hero. */
-.desk-grid {
-  display: grid;
-  gap: 28px;
-  align-items: center;
-}
-@media (min-width: 768px) {
-  .desk-grid { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 44px; }
-}
-@media (min-width: 1024px) {
-  .desk-grid { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
-}
-
-.desk-frame {
-  position: relative;
-  width: 100%;
-  /* 272 on a small phone rather than 300: a 9:16 frame costs its width
-     times 1.78 in height, so every 28px saved here is 50px off a page
-     the client has asked four times to make shorter. 272 × DPR 2 = 544,
-     still comfortably the cheap rung. */
-  max-width: 272px;
-  margin: 0 auto;
-  aspect-ratio: 9 / 16;
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--ink);
-  border: 1px solid rgba(var(--accent-rgb), 0.30);
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
-}
-@media (min-width: 420px) { .desk-frame { max-width: 300px; } }
-@media (min-width: 1024px) { .desk-frame { max-width: 340px; } }
-
-.desk-video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  cursor: pointer;
-  display: block;
-}
-
-.desk-sound.is-on {
-  background: rgba(var(--accent-rgb), 0.92);
-  color: var(--ink);
-}
-/* The rails hide this label below 480px, which is right for them: those
-   reels are silent by design and the icon is decoration. This film is a
-   person talking, and a phone is exactly where a bare 🔇 gets ignored —
-   so here the words stay at every width. */
-.desk-sound .proof-ctl-text { display: inline; }
-
-/* Where he is in the sentence — nineteen seconds should never feel
-   open-ended. */
-.desk-bar {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 3px;
-  background: rgba(232, 240, 247, 0.12);
-  z-index: 3;
-}
-.desk-bar > i { display: block; height: 100%; background: var(--accent); transition: width .18s linear; }
-
-.desk-endcard {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 0 24px;
-  text-align: center;
-  background: rgba(8, 20, 40, 0.88);
-}
-.desk-endcard p {
-  font-family: var(--font-display);
-  font-size: 22px;
-  line-height: 1.25;
-  color: #fff;
-}
-.desk-again {
-  font-size: 12px;
-  text-decoration: underline;
-  color: var(--bone-dim);
-}
-
-/* Capped: the grid hands the rest of the row to this column, which on a
-   wide desktop is 728px — about 110 characters of 13.5px text on one
-   line, well past the point where an eye loses the start of the next. */
-.desk-side { display: flex; flex-direction: column; gap: 18px; max-width: 560px; }
-
-/* Two doors, always side by side. They are short labels and stacking
-   them turns a choice into a list. */
-.desk-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
-.desk-door {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 16px 15px;
-  border-radius: 14px;
-  border: 1px solid var(--hairline);
-  background: rgba(232, 240, 247, 0.04);
-  transition: transform .16s cubic-bezier(.2,.8,.3,1), border-color .2s ease, background .2s ease;
-}
-.desk-door:hover {
-  transform: translateY(-3px);
-  border-color: rgba(var(--accent-rgb), 0.5);
-  background: rgba(var(--accent-rgb), 0.07);
-}
-.desk-door:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent); }
-.desk-door--starred { border-color: rgba(var(--accent-rgb), 0.42); background: rgba(var(--accent-rgb), 0.08); }
-.desk-door-name {
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
-}
-.desk-door-opens { font-size: 12px; line-height: 1.4; color: var(--bone-dim); }
-.desk-door-badge {
-  margin-top: 2px;
-  font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.desk-note { font-size: 15px; line-height: 1.65; color: var(--bone-dim); }
-:where(.desk-cta) { display: flex; }
-.desk-cta { flex-direction: column; gap: 12px; }
-@media (min-width: 480px) { .desk-cta { flex-direction: row; } }
-.desk-cta > * { flex: 1 1 0; }
-
-@media (prefers-reduced-motion: reduce) {
-  .desk-bar > i { transition: none; }
-  .desk-door { transition: none; }
-  .desk-door:hover { transform: none; }
-}
-
-/* ─── FIVE NUMBERS ───
-   Six cells, 3 × 2, never ragged. Both faces of a card are absolutely
-   positioned inside one fixed-height shell, so the card that holds the
-   longest answer is exactly as tall as the card that holds the
-   shortest. min-height is sized for the longest string in
-   lib/satNumbers.js with room to spare; overflow is the guard, not the
-   plan. */
-.satnum-tally {
-  margin-top: 14px;
-  font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.satnum-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
-  margin-top: 26px;
-}
-@media (min-width: 560px) { .satnum-grid { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 900px) { .satnum-grid { grid-template-columns: 1fr 1fr 1fr; } }
-
-.satnum-card {
-  position: relative;
-  /* `height`, deliberately, not `min-height`: the global tap-target rule
-     around line 1770 — main button:not([class*='w-']):not([style*='width'])
-     — is (0,2,2) and beats any sane selector a component can write, so a
-     min-height here loses to its 44px and three of the six cards collapse
-     while the rest stretch to their grid row. Both faces are absolutely
-     positioned, so a fixed height is what this wants anyway, and 44px of
-     min-height against 238px of height is simply a no-op. */
-  height: 238px;
-  perspective: 900px;
-  text-align: left;
-  width: 100%;
-}
-.satnum-inner {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transition: transform .55s cubic-bezier(.2,.8,.3,1);
-}
-.satnum-card.is-open .satnum-inner { transform: rotateY(180deg); }
-
-:where(.satnum-face) { display: flex; }
-.satnum-face {
-  position: absolute;
-  inset: 0;
-  flex-direction: column;
-  padding: 18px 17px;
-  border-radius: 16px;
-  border: 1px solid var(--hairline);
-  background: rgba(232, 240, 247, 0.04);
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  overflow: auto;
-}
-.satnum-face--a {
-  transform: rotateY(180deg);
-  border-color: rgba(var(--accent-rgb), 0.34);
-  background: rgba(var(--accent-rgb), 0.07);
-}
-.satnum-card:not(.satnum-card--close):hover .satnum-face--q { border-color: rgba(var(--accent-rgb), 0.45); }
-.satnum-card:focus-visible { outline: none; }
-.satnum-card:focus-visible .satnum-face--q { box-shadow: 0 0 0 2px var(--accent); }
-
-.satnum-mark {
-  font-family: var(--font-display);
-  font-size: 34px;
-  line-height: 1;
-  color: rgba(var(--accent-rgb), 0.55);
-}
-.satnum-q {
-  margin-top: auto;
-  font-family: var(--font-display);
-  font-size: 19px;
-  line-height: 1.28;
-  color: #fff;
-}
-.satnum-hint {
-  margin-top: 10px;
-  font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.satnum-figure {
-  font-family: var(--font-display);
-  font-size: 44px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--accent-light);
-  font-variant-numeric: tabular-nums;
-}
-.satnum-a { margin-top: 10px; font-size: 13.5px; line-height: 1.55; color: var(--bone); }
-
-/* The sixth cell: a card until the other five are open, a conclusion
-   afterwards. It is not a button, so it never invites a press it
-   cannot answer. */
-.satnum-card--close .satnum-face--q {
-  border-style: dashed;
-  border-color: rgba(var(--accent-rgb), 0.34);
-  background: rgba(var(--accent-rgb), 0.04);
-}
-.satnum-close-text { font-family: var(--font-display); font-size: 17px; line-height: 1.4; color: #fff; }
-.satnum-close-link {
-  margin-top: auto;
-  font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent);
-  text-decoration: underline;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .satnum-inner { transition: none; }
-}
-
 
 /* ═══════════════ APPLE HIG LAYER — September 2026 audit ═══════════════
    Measured across thirteen pages on an iPhone-sized screen and a

@@ -427,7 +427,7 @@ export default function MoleculeLab({ onEarnXp }) {
         </div>
       </div>
 
-      {/* Harsh Sir Concept Note */}
+      {/* Surinder Sir Concept Note */}
       <div className="rounded-xl p-3 bg-[#FDF9EC] text-[#1B3B82] border border-[#E2D5B5] border-l-4 border-l-[#B8322E]">
         <div className="text-[10px] font-bold uppercase tracking-wider text-[#B8322E]">
           🧪 Why Molecules Jump &amp; Bond ({rxn.eq})

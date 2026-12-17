@@ -23,7 +23,7 @@ import { useTheatre } from './Theatre'
    course, rating, review, approved: false. An admin still approves every
    word before it goes up (Admin → Reviews). */
 
-const COURSES = ['NDA Coaching', 'JEE Coaching', 'NEET Coaching', 'SAT / IELTS', 'Merchant Navy', 'Foundation', 'Other']
+const COURSES = ['NDA Coaching', 'Merchant Navy', 'JEE Coaching', 'NEET Coaching', 'Class 9–12 Boards', 'Foundation', 'Other']
 
 /* How crooked each poster was pinned. Fixed, not random, so the board
    looks the same on every visit and on the server. */

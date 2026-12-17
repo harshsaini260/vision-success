@@ -9,8 +9,8 @@ const WELCOME_MSG = wa(
 
 export default function FloatingButtons() {
   const pathname = usePathname()
-  /* /sat has its own sticky bar; /hello & /start are Pola's pure moments */
-  if (pathname === '/sat' || pathname === '/hello' || pathname === '/start' || pathname?.startsWith('/pass/') || pathname === '/portal') return null
+  /* /hello & /start are Pola's pure moments */
+  if (pathname === '/hello' || pathname === '/start' || pathname?.startsWith('/pass/') || pathname === '/portal') return null
 
   return (
     <>

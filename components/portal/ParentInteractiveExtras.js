@@ -11,7 +11,7 @@ import { sfxBoing, sfxChime } from '@/lib/sfx'
    1. StreakCalendar: tappable 30-day attendance + 1-10 performance heatmap grid
    2. AcademicRadar: 5-axis SVG skill spider chart Parents love at a glance
    3. GuardianBridge: 2-way pre-inform absence & fee payment receipt claim (firestore.rules compliant)
-   4. InstituteNotices: live notices published by Harsh Sir's Admin Console */
+   4. InstituteNotices: live notices published by Surinder Sir's Desk Console */
 
 const toYmd = (v) => {
   const d = v?.toDate?.() || (v ? new Date(v) : null)
@@ -217,7 +217,7 @@ export function GuardianBridge({ studentId, studentName, parent, feeBalance = 0 
       })
       sfxChime()
       setAbsReason('')
-      toast.success('Desk notified! Harsh Sir will see this right away ✓')
+      toast.success('Desk notified! Surinder Sir will see this right away ✓')
     } catch {
       toast.error('Could not send message right now')
     } finally {
@@ -259,7 +259,7 @@ export function GuardianBridge({ studentId, studentName, parent, feeBalance = 0 
         <input
           value={absReason}
           onChange={(e) => setAbsReason(e.target.value)}
-          placeholder="Running 15 min late / leave today? Type note for Harsh Sir…"
+          placeholder="Running 15 min late / leave today? Type note for Surinder Sir…"
           className="pt-search-bar"
         />
         <button type="submit" disabled={busy} className="vp-btn vp-btn--wide">
@@ -304,7 +304,7 @@ export function InstituteNotices({ notices = [] }) {
       aria-label="Institute announcements"
     >
       <div style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#FDE047' }}>
-        📢 Institute Bulletin · From Harsh Saini
+        📢 Institute Bulletin · From Surinder Sir
       </div>
       {notices.slice(0, 3).map((n) => (
         <div key={n.id} style={{ fontSize: '0.88rem', color: 'var(--bone)', lineHeight: 1.4 }}>

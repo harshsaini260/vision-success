@@ -185,7 +185,7 @@ export default function StudentControlModal({ student, customNotes = [], onClose
   const credWaMsg = issuedCred
     ? waHref(
         issuedCred.role === 'parent' ? (student.fatherPhone || student.parentPhone || student.phone) : student.phone,
-        `Namaste! ${issuedCred.role === 'parent' ? `Parent Portal login for ${student.name}` : `${student.name}'s Student Portal & Handwritten Notes login`} at Vision Success, Una:\n\n• Portal Link: ${PORTAL_URL}\n• Login ID: ${issuedCred.id}\n• Password: ${issuedCred.password}\n\nKeep these credentials safe to check gate timings, teacher remarks, mock scores & Harsh Sir's handwritten notes.`,
+        `Namaste! ${issuedCred.role === 'parent' ? `Parent Portal login for ${student.name}` : `${student.name}'s Student Portal & Handwritten Notes login`} at Vision Success, Una:\n\n• Portal Link: ${PORTAL_URL}\n• Login ID: ${issuedCred.id}\n• Password: ${issuedCred.password}\n\nKeep these credentials safe to check gate timings, teacher remarks, mock scores & Surinder Sir's handwritten notes.`,
       )
     : ''
 
@@ -504,7 +504,7 @@ export default function StudentControlModal({ student, customNotes = [], onClose
               </label>
             </div>
             <label className="block space-y-1">
-              <span className="text-[11px] uppercase tracking-wider text-gray-400">Pinned Harsh Sir Portal Note</span>
+              <span className="text-[11px] uppercase tracking-wider text-gray-400">Pinned Surinder Sir Portal Note</span>
               <textarea rows={2} value={teacherNoteVal} onChange={(e) => setTeacherNoteVal(e.target.value)} className="w-full rounded-xl px-3 py-2 text-sm text-white bg-[#091529] border border-white/15 resize-none" />
             </label>
             <button type="submit" disabled={busy} className="w-full sm:w-auto text-xs sm:text-sm px-5 py-2.5 rounded-xl font-bold disabled:opacity-50" style={{ background: 'linear-gradient(155deg, #FEF08A, #FACC15)', color: '#422006' }}>

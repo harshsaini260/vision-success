@@ -206,7 +206,7 @@ export default function WealthBananaConsole() {
       const payload = {
         title: noticeTitle.trim() || 'Important Update',
         body: noticeBody.trim(),
-        author: 'Harsh Saini',
+        author: 'Surinder Sir',
         createdAt: new Date().toISOString(),
       }
       const ref = await addDoc(collection(db, 'notices'), payload)

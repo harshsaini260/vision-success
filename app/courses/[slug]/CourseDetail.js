@@ -10,10 +10,10 @@ import Icon from '@/components/Icon'
 function FadeIn({ children, delay = 0 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.6, delay, ease: [0.4, 0, 0.2, 1] }}
+      viewport={{ once: true, margin: '-50px' }}
+      transition={{ duration: 0.45, delay: Math.min(delay, 0.24), ease: [0.23, 1, 0.32, 1] }}
     >
       {children}
     </motion.div>
@@ -155,13 +155,19 @@ export default function CourseDetail({ course }) {
 
             {/* hero stats */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl">
-              {course.heroStats.map((s) => (
-                <div key={s.l} className="glass-card rounded-2xl p-4 text-center">
+              {course.heroStats.map((s, i) => (
+                <motion.div
+                  key={s.l}
+                  initial={{ opacity: 0, y: 14, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 22, delay: 0.12 + i * 0.05 }}
+                  className="glass-card glass-card-hover rounded-2xl p-4 text-center"
+                >
                   <div className="text-2xl font-semibold" style={{ fontFamily: 'var(--font-ui)', color: course.color }}>
                     {s.n}
                   </div>
                   <div className="text-[11px] text-gray-400 mt-1 uppercase tracking-wider">{s.l}</div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </motion.div>
@@ -295,20 +301,35 @@ export default function CourseDetail({ course }) {
             </h2>
           </div>
           <div className="relative">
-            <div
-              className="absolute left-[19px] top-2 bottom-2 w-0.5 hidden sm:block"
+            <motion.div
+              initial={{ scaleY: 0 }}
+              whileInView={{ scaleY: 1 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.85, ease: [0.23, 1, 0.32, 1] }}
+              className="absolute left-[19px] top-2 bottom-2 w-0.5 hidden sm:block origin-top"
               style={{ background: `linear-gradient(180deg, ${course.color}, transparent)` }}
             />
             <div className="space-y-6">
               {course.roadmap.map((r, i) => (
-                <div key={r.title} className="flex gap-5 items-start">
-                  <div
+                <motion.div
+                  key={r.title}
+                  initial={{ opacity: 0, x: -14 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{ duration: 0.45, delay: Math.min(i * 0.08, 0.24), ease: [0.23, 1, 0.32, 1] }}
+                  className="flex gap-5 items-start"
+                >
+                  <motion.div
+                    initial={{ scale: 0.7 }}
+                    whileInView={{ scale: 1 }}
+                    viewport={{ once: true, margin: '-40px' }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 20, delay: Math.min(i * 0.08, 0.24) }}
                     className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-semibold text-sm relative z-10"
                     style={{ background: course.color, color: 'var(--ink)', fontFamily: 'var(--font-ui)' }}
                   >
                     {i + 1}
-                  </div>
-                  <div className="glass-card rounded-2xl p-5 flex-1">
+                  </motion.div>
+                  <div className="glass-card glass-card-hover rounded-2xl p-5 flex-1">
                     <div className="flex flex-wrap items-center gap-3 mb-1">
                       <h3 className="text-lg font-bold text-white" style={{ fontFamily: 'var(--font-display)' }}>
                         {r.title}
@@ -319,7 +340,7 @@ export default function CourseDetail({ course }) {
                     </div>
                     <p className="text-sm text-gray-400 leading-relaxed">{r.text}</p>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -375,7 +396,7 @@ export default function CourseDetail({ course }) {
               <Link
                 key={c.id}
                 href={`/courses/${c.id}`}
-                className="glass-card glass-card-hover rounded-2xl p-5 block transition-all duration-300"
+                className="glass-card glass-card-hover rounded-2xl p-5 block transition-transform duration-200"
               >
                 <div className="text-3xl mb-2">{c.emoji}</div>
                 <div className="text-lg font-bold text-white mb-1" style={{ fontFamily: 'var(--font-display)' }}>

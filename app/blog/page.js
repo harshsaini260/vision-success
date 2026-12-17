@@ -7,9 +7,9 @@ export const metadata = {
      name, which was producing "… | Vision Success Una | Vision Success Una" */
   title: { absolute: 'Blog — Study Strategy & Exam Method | Vision Success' },
   description:
-    'Honest writing on SAT strategy, NDA and NEET preparation, study method and ambition — from Vision Success Coaching Institute, Una, Himachal Pradesh. Plus a new question to think about every day.',
+    'Honest writing on NDA, Merchant Navy, JEE, NEET and Class 9–12 board strategy and study method — from Vision Success Coaching Institute, Una, Himachal Pradesh. Plus a new question to think about every day.',
   keywords:
-    'SAT strategy blog, NDA preparation tips, NEET biology strategy, how to study without motivation, study abroad from small town India, coaching blog Una Himachal',
+    'NDA preparation tips, NEET biology strategy, JEE Maths strategy, Merchant Navy IMU-CET, how to study without motivation, coaching blog Una Himachal',
   alternates: { canonical: `${SITE.url}/blog` },
   openGraph: {
     images: [OG_IMAGE],

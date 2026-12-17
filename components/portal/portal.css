@@ -69,7 +69,7 @@
 .pt-day-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
 .pt-chip { font: 600 0.72rem/1.1 var(--font-ui); padding: 0.22rem 0.55rem; border-radius: 99px; background: rgba(var(--accent-rgb), 0.14); color: var(--accent-light); border: 1px solid rgba(var(--accent-rgb), 0.3); }
 .pt-chip--topic { background: rgba(226, 236, 248, 0.08); color: var(--bone); border-color: rgba(226, 236, 248, 0.16); }
-.pt-day-comment { margin: 0.2rem 0 0; padding: 0.55rem 0.85rem; border-radius: 12px; background: rgba(253, 249, 236, 0.06); border-left: 3px solid var(--accent); font: 400 1.05rem/1.45 var(--font-pen, 'Harsh Saini Hand', cursive); letter-spacing: 0.015em; color: var(--accent-light); }
+.pt-day-comment { margin: 0.2rem 0 0; padding: 0.55rem 0.85rem; border-radius: 12px; background: rgba(253, 249, 236, 0.06); border-left: 3px solid var(--accent); font: 400 1.05rem/1.45 var(--font-pen, 'Surinder Sir Hand', cursive); letter-spacing: 0.015em; color: var(--accent-light); }
 
 /* ── WAO Executive Parent & Student Cockpit ── */
 .pt-wao-card {
@@ -158,7 +158,7 @@
 }
 .pt-hand-slip p {
   margin: 0;
-  font: 400 clamp(1.08rem, 2.8vw, 1.32rem)/1.4 var(--font-pen, 'Harsh Saini Hand', cursive);
+  font: 400 clamp(1.08rem, 2.8vw, 1.32rem)/1.4 var(--font-pen, 'Surinder Sir Hand', cursive);
   letter-spacing: 0.015em;
   color: #16243E;
 }
@@ -246,7 +246,7 @@
   color: #7CF0AE;
 }
 
-/* ── Harsh Saini Handwritten Study Vault & Cream Ruled Copy Paper ── */
+/* ── Surinder Sir Handwritten Study Vault & Cream Ruled Copy Paper ── */
 .pt-filter-row {
   display: flex;
   gap: 0.45rem;
@@ -289,21 +289,26 @@
 .pt-notebook-card {
   position: relative;
   text-align: left;
-  padding: 1rem 1rem 0.95rem 1.35rem;
+  padding: 1.05rem 1.05rem 1rem 1.45rem;
   border-radius: 16px;
   background: #FDF9EC;
+  background-image: repeating-linear-gradient(180deg, transparent 0, transparent 27px, rgba(27, 59, 130, 0.06) 27px, rgba(27, 59, 130, 0.06) 28px);
   color: #16243E;
-  border: 1px solid rgba(190, 174, 132, 0.65);
-  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(190, 174, 132, 0.72);
+  box-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   display: grid;
   gap: 0.4rem;
   cursor: pointer;
   overflow: hidden;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.2s ease, border-color 0.2s ease;
 }
 .pt-notebook-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.65);
+  transform: translateY(-3px);
+  border-color: #D97706;
+  box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.72), 0 0 18px -6px rgba(217, 119, 6, 0.32);
+}
+.pt-notebook-card:active {
+  transform: scale(0.985);
 }
 .pt-nb-spine {
   position: absolute;
@@ -326,7 +331,7 @@
   border-color: rgba(184, 50, 46, 0.26);
 }
 .pt-notebook-card b {
-  font: 400 1.32rem/1.25 var(--font-pen, 'Harsh Saini Hand', 'Kalam', cursive);
+  font: 400 1.32rem/1.25 var(--font-pen, 'Surinder Sir Hand', cursive);
   letter-spacing: 0.015em;
   color: #1B3B82;
 }
@@ -370,7 +375,7 @@
   color: var(--ink-pen, #1B3B82);
   border: 1px solid #E2D5B5;
   box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.65);
-  font-family: var(--font-pen, 'Harsh Saini Hand', 'Kalam', cursive);
+  font-family: var(--font-pen, 'Surinder Sir Hand', cursive);
   letter-spacing: 0.014em;
   overflow: hidden;
 }
@@ -413,12 +418,12 @@
 }
 .pt-paper-head h3 {
   margin: 0.25rem 0 0;
-  font: 400 clamp(1.45rem, 3.8vw, 2.05rem)/1.22 var(--font-pen, 'Harsh Saini Hand', 'Kalam', cursive);
+  font: 400 clamp(1.45rem, 3.8vw, 2.05rem)/1.22 var(--font-pen, 'Surinder Sir Hand', cursive);
   color: var(--ink-pen, #1B3B82);
 }
 .pt-paper-sub {
   margin: 0.2rem 0 0;
-  font: 400 1.02rem/1.38 var(--font-pen, 'Harsh Saini Hand', 'Kalam', cursive);
+  font: 400 1.02rem/1.38 var(--font-pen, 'Surinder Sir Hand', cursive);
   color: #3D4E6D;
 }
 .pt-paper-seal {
@@ -435,7 +440,7 @@
 .pt-paper-sec { margin-top: 0.95rem; }
 .pt-paper-sec h4 {
   margin: 0 0 0.35rem;
-  font: 400 1.32rem/1.35 var(--font-pen, 'Harsh Saini Hand', 'Kalam', cursive);
+  font: 400 1.32rem/1.35 var(--font-pen, 'Surinder Sir Hand', cursive);
   color: #B8322E;
   text-decoration: underline wavy rgba(184, 50, 46, 0.38);
 }
@@ -444,7 +449,7 @@
   padding-left: 1.15rem;
   display: grid;
   gap: 0.4rem;
-  font: 400 1.18rem/1.55 var(--font-pen, 'Harsh Saini Hand', 'Kalam', cursive);
+  font: 400 1.18rem/1.55 var(--font-pen, 'Surinder Sir Hand', cursive);
   color: var(--ink-pen, #1B3B82);
 }
 .pt-paper-trap {
@@ -462,7 +467,7 @@
   text-transform: uppercase;
   color: #B8322E;
 }
-.pt-paper-trap p { margin: 0.25rem 0 0; font: 400 1.12rem/1.48 var(--font-pen, 'Harsh Saini Hand', 'Kalam', cursive); }
+.pt-paper-trap p { margin: 0.25rem 0 0; font: 400 1.12rem/1.48 var(--font-pen, 'Surinder Sir Hand', cursive); }
 .pt-paper-formula {
   margin-top: 0.65rem;
   padding: 0.65rem 0.9rem;
@@ -470,7 +475,7 @@
   background: linear-gradient(120deg, rgba(250, 230, 162, 0.62), rgba(254, 240, 138, 0.45));
   border-left: 4px solid #D97706;
   color: #16243E;
-  font-family: var(--font-pen, 'Harsh Saini Hand', 'Kalam', cursive);
+  font-family: var(--font-pen, 'Surinder Sir Hand', cursive);
   overflow-x: auto;
   display: flex;
   flex-wrap: wrap;
@@ -484,7 +489,7 @@
   letter-spacing: 0.08em;
   color: #92400E;
 }
-.pt-paper-formula b { font: 400 1.18rem/1.4 var(--font-pen, 'Harsh Saini Hand', 'Kalam', cursive); color: #16243E; }
+.pt-paper-formula b { font: 400 1.18rem/1.4 var(--font-pen, 'Surinder Sir Hand', cursive); color: #16243E; }
 .pt-copy-btn {
   padding: 0.28rem 0.6rem;
   border-radius: 8px;
@@ -505,7 +510,7 @@
   align-items: center;
   gap: 0.65rem;
 }
-.pt-paper-sign b { display: block; font: 400 1.38rem/1.2 var(--font-pen, 'Harsh Saini Hand', 'Kalam', cursive); color: var(--ink-pen, #1B3B82); }
+.pt-paper-sign b { display: block; font: 400 1.38rem/1.2 var(--font-pen, 'Surinder Sir Hand', cursive); color: var(--ink-pen, #1B3B82); }
 .pt-paper-sign span { font: 500 0.74rem/1.2 var(--font-ui); color: #5A6778; }
 .pt-paper-wa {
   padding: 0.45rem 0.8rem;
@@ -635,3 +640,133 @@
   text-decoration: none;
   cursor: pointer;
 }
+
+/* ─── CREATIVE STORY MODE, INTERACTIVE FLASHCARDS, MISTAKE BUSTER & STEP SOLVER ─── */
+.pt-study-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.9rem;
+  padding: 0.35rem;
+  border-radius: 12px;
+  background: rgba(27, 59, 130, 0.06);
+  border: 1px solid rgba(27, 59, 130, 0.16);
+}
+.pt-study-tab {
+  padding: 0.38rem 0.72rem;
+  border-radius: 8px;
+  font: 700 0.73rem/1.2 var(--font-ui);
+  color: #1B3B82;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.pt-study-tab.is-on {
+  background: #1B3B82;
+  color: #FDF9EC;
+}
+
+.pt-story-box {
+  margin-bottom: 0.95rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(224, 242, 254, 0.75), rgba(238, 242, 255, 0.9));
+  border: 1.5px solid rgba(3, 105, 161, 0.36);
+  border-left: 5px solid #0369A1;
+  color: #0F172A;
+  display: grid;
+  gap: 0.55rem;
+}
+.pt-mnemonic-pill {
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  background: #FEF9C3;
+  border: 1.5px dashed #CA8A04;
+  color: #422006;
+  font: 600 0.86rem/1.45 var(--font-ui);
+}
+
+.pt-fc-deck {
+  margin-top: 0.95rem;
+  padding: 0.95rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1.5px solid rgba(27, 59, 130, 0.24);
+  display: grid;
+  gap: 0.65rem;
+}
+.pt-fc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.65rem;
+}
+.pt-fc-card {
+  position: relative;
+  text-align: left;
+  padding: 0.9rem;
+  border-radius: 12px;
+  min-height: 152px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: pointer;
+  border: 1.5px solid rgba(27, 59, 130, 0.24);
+  background: #FFFDF7;
+  color: #16243E;
+  box-shadow: 0 4px 12px rgba(27, 59, 130, 0.08);
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.pt-fc-card:hover { transform: translateY(-2px); border-color: #D97706; }
+.pt-fc-card.is-flipped {
+  background: linear-gradient(145deg, #16243E, #1B3B82);
+  color: #FDF9EC;
+  border-color: #F59E0B;
+}
+.pt-fc-card.is-mastered { border-color: #16A34A; }
+
+.pt-mistake-grid {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.55rem;
+}
+.pt-mistake-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.45rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(184, 50, 46, 0.26);
+}
+@media (min-width: 640px) {
+  .pt-mistake-row { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+}
+.pt-mistake-bad {
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.08);
+  border-left: 3px solid #DC2626;
+  font: 500 0.82rem/1.4 var(--font-ui);
+  color: #7F1D1D;
+}
+.pt-mistake-good {
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  background: rgba(22, 163, 74, 0.09);
+  border-left: 3px solid #16A34A;
+  font: 600 0.82rem/1.4 var(--font-ui);
+  color: #14532D;
+}
+
+.pt-sprint-stage {
+  padding: 1.15rem;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #FDF9EC, #FAF0CA);
+  color: #16243E;
+  border: 1.5px solid #E5CE8E;
+  display: grid;
+  gap: 0.85rem;
+}
+

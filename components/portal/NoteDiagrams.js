@@ -705,6 +705,110 @@ const SVGS = {
       <text x="38" y="48" fontSize="8.8" fill={RED} fontWeight="700">Red: LH  |  Blue: Estrogen  |  Green: Progesterone</text>
     </>
   ),
+  'organic-highway': (
+    <>
+      <rect x="14" y="18" width="54" height="24" rx="5" fill="#FDF9EC" stroke={INK} strokeWidth="2" />
+      <text x="22" y="34" fontSize="9" fill={INK} fontWeight="700">Alkane</text>
+      <path d="M 68 30 L 96 30" stroke={RED} strokeWidth="1.8" markerEnd="url(#arrowR)" />
+      <text x="70" y="23" fontSize="7.5" fill={RED} fontWeight="700">Cl₂/hν</text>
+
+      <rect x="98" y="18" width="56" height="24" rx="5" fill="#FDF9EC" stroke={RED} strokeWidth="2" />
+      <text x="106" y="34" fontSize="9" fill={RED} fontWeight="700">R−X</text>
+      <path d="M 154 30 L 184 30" stroke={GRN} strokeWidth="1.8" markerEnd="url(#arrowR)" />
+      <text x="155" y="23" fontSize="7.2" fill={GRN} fontWeight="700">aq.KOH</text>
+
+      <rect x="186" y="18" width="56" height="24" rx="5" fill="#FDF9EC" stroke={GRN} strokeWidth="2" />
+      <text x="193" y="34" fontSize="9" fill={GRN} fontWeight="700">R−OH</text>
+      <path d="M 242 30 L 266 30" stroke={INK} strokeWidth="1.8" markerEnd="url(#arrowR)" />
+      <text x="244" y="23" fontSize="7.2" fill={INK} fontWeight="700">PCC</text>
+
+      <rect x="268" y="18" width="44" height="24" rx="5" fill="#FDF9EC" stroke={RED} strokeWidth="2" />
+      <text x="272" y="34" fontSize="8.8" fill={RED} fontWeight="700">R−CHO</text>
+
+      {/* Middle +1C / Acid / Amide / Amine bridge */}
+      <path d="M 126 42 L 126 76" stroke={INK} strokeWidth="1.7" />
+      <rect x="92" y="76" width="68" height="24" rx="5" fill="rgba(27,59,130,0.08)" stroke={INK} strokeWidth="1.8" />
+      <text x="98" y="92" fontSize="8.8" fill={INK} fontWeight="700">R−CN (+1C)</text>
+
+      <path d="M 160 88 L 194 88" stroke={GRN} strokeWidth="1.8" markerEnd="url(#arrowR)" />
+      <text x="163" y="81" fontSize="7.2" fill={GRN} fontWeight="700">H₃O⁺</text>
+
+      <rect x="196" y="76" width="60" height="24" rx="5" fill="#FDF9EC" stroke={RED} strokeWidth="2" />
+      <text x="200" y="92" fontSize="8.6" fill={RED} fontWeight="700">R−COOH</text>
+      <path d="M 290 42 L 290 88 L 258 88" fill="none" stroke={RED} strokeWidth="1.7" markerEnd="url(#arrowR)" />
+
+      {/* Aromatic bridge */}
+      <rect x="16" y="128" width="62" height="24" rx="5" fill="#FDF9EC" stroke={INK} strokeWidth="2" />
+      <text x="25" y="144" fontSize="8.8" fill={INK} fontWeight="700">Benzene</text>
+      <path d="M 78 140 L 106 140" stroke={RED} strokeWidth="1.8" markerEnd="url(#arrowR)" />
+      <rect x="108" y="128" width="66" height="24" rx="5" fill="#FDF9EC" stroke={INK} strokeWidth="1.8" />
+      <text x="114" y="144" fontSize="8.5" fill={INK} fontWeight="700">Ph−NH₂</text>
+      <path d="M 174 140 L 204 140" stroke={RED} strokeWidth="1.8" markerEnd="url(#arrowR)" />
+      <rect x="206" y="128" width="98" height="24" rx="5" fill="rgba(184,50,46,0.08)" stroke={RED} strokeWidth="2" />
+      <text x="211" y="144" fontSize="8.2" fill={RED} fontWeight="700">Ar−N₂⁺ → Phenol</text>
+      <text x="16" y="166" fontSize="8.5" fill={PENCIL} fontWeight="700">Aliphatic (−CN / R−MgX +1C · Hofmann −1C) ↔ Aromatic Diazonium Hub</text>
+    </>
+  ),
+  'sn1-sn2-flip': (
+    <>
+      <line x1="160" y1="16" x2="160" y2="162" stroke={PENCIL} strokeWidth="1.4" strokeDasharray="4 4" />
+      <text x="20" y="22" fontSize="9.5" fill={INK} fontWeight="700">SN2 (1 Step · 100% Inversion)</text>
+      <text x="172" y="22" fontSize="9.5" fill={RED} fontWeight="700">SN1 (2 Steps · Racemic ±)</text>
+      {/* Left SN2 */}
+      <circle cx="88" cy="76" r="14" fill="#FDF9EC" stroke={INK} strokeWidth="2.2" />
+      <text x="83" y="80" fontSize="11" fill={INK} fontWeight="700">C</text>
+      <path d="M 20 76 L 68 76" stroke={GRN} strokeWidth="2.4" markerEnd="url(#arrowR)" />
+      <text x="16" y="65" fontSize="9" fill={GRN} fontWeight="700">Nu⁻ Back</text>
+      <line x1="102" y1="76" x2="140" y2="76" stroke={RED} strokeWidth="2" strokeDasharray="3 2" />
+      <text x="128" y="65" fontSize="9" fill={RED} fontWeight="700">X⁻ Out</text>
+      <text x="20" y="114" fontSize="8.6" fill={INK} fontWeight="700">Order: CH₃ &gt; 1° &gt; 2° &gt; 3°</text>
+      <text x="20" y="132" fontSize="8.6" fill={GRN} fontWeight="700">Rate = k [R−X][Nu⁻]</text>
+      <text x="20" y="148" fontSize="8.4" fill={PENCIL}>Umbrella Flip (Walden!)</text>
+      {/* Right SN1 */}
+      <circle cx="242" cy="72" r="15" fill="rgba(184,50,46,0.08)" stroke={RED} strokeWidth="2.2" />
+      <text x="234" y="76" fontSize="10.5" fill={RED} fontWeight="700">C⁺</text>
+      <text x="178" y="74" fontSize="8.6" fill={GRN} fontWeight="700">50% Front→</text>
+      <text x="262" y="74" fontSize="8.6" fill={GRN} fontWeight="700">←50% Back</text>
+      <text x="172" y="114" fontSize="8.6" fill={RED} fontWeight="700">Order: 3° &gt; Benzyl &gt; 2° &gt; 1°</text>
+      <text x="172" y="132" fontSize="8.6" fill={INK} fontWeight="700">Rate = k [R−X] (Step-1 Slow)</text>
+      <text x="172" y="148" fontSize="8.4" fill={PENCIL}>Planar sp² Carbocation</text>
+    </>
+  ),
+  'benzene-eas': (
+    <>
+      {/* Benzene hexagon */}
+      <polygon points="74,40 106,58 106,96 74,114 42,96 42,58" fill="rgba(27,59,130,0.06)" stroke={INK} strokeWidth="2.4" />
+      <circle cx="74" cy="77" r="18" fill="none" stroke={RED} strokeWidth="1.8" strokeDasharray="4 2" />
+      <line x1="74" y1="22" x2="74" y2="40" stroke={RED} strokeWidth="2.2" />
+      <text x="58" y="17" fontSize="9.5" fill={RED} fontWeight="700">G (+M / −M)</text>
+      {/* Ortho Para Meta labels */}
+      <text x="111" y="61" fontSize="9" fill={GRN} fontWeight="700">o (ortho)</text>
+      <text x="111" y="100" fontSize="9" fill={INK} fontWeight="700">m (meta)</text>
+      <text x="64" y="128" fontSize="9" fill={GRN} fontWeight="700">p (para)</text>
+
+      <line x1="168" y1="24" x2="168" y2="156" stroke={PENCIL} strokeWidth="1.2" strokeDasharray="3 3" />
+      <text x="178" y="34" fontSize="9.4" fill={GRN} fontWeight="700">+M Ortho/Para Directors:</text>
+      <text x="178" y="50" fontSize="8.8" fill={INK}>−OH, −NH₂, −OCH₃, −CH₃, −X</text>
+      <text x="178" y="64" fontSize="8.4" fill={PENCIL}>Donate e⁻ into ring (Wait: −X deactivates slightly!)</text>
+
+      <text x="178" y="96" fontSize="9.4" fill={RED} fontWeight="700">−M Meta Directors:</text>
+      <text x="178" y="112" fontSize="8.8" fill={INK}>−NO₂, −CHO, −COOH, −CN, −SO₃H</text>
+      <text x="178" y="126" fontSize="8.4" fill={PENCIL}>Pull e⁻ from o/p → electrophile hits meta!</text>
+      <text x="18" y="160" fontSize="8.8" fill={RED} fontWeight="700">Trap: Aniline + conc.HNO₃/H₂SO₄ gives 47% META due to Anilinium −NH₃⁺!</text>
+    </>
+  ),
+  'acid-saponify': (
+    <>
+      <rect x="18" y="24" width="284" height="58" rx="8" fill="rgba(30,111,78,0.06)" stroke={GRN} strokeWidth="1.8" />
+      <text x="28" y="42" fontSize="9.2" fill={GRN} fontWeight="700">1. Esterification (Fruity Perfume · Reversible ⇌)</text>
+      <text x="28" y="62" fontSize="9.6" fill={INK} fontWeight="700">CH₃COOH + C₂H₅OH —(conc.H₂SO₄, Δ)⇌ CH₃COOC₂H₅ + H₂O</text>
+
+      <rect x="18" y="92" width="284" height="66" rx="8" fill="rgba(184,50,46,0.06)" stroke={RED} strokeWidth="1.8" />
+      <text x="28" y="110" fontSize="9.2" fill={RED} fontWeight="700">2. Saponification &amp; Soap Micelle (Hard Water Trap!)</text>
+      <text x="28" y="127" fontSize="9.2" fill={INK} fontWeight="700">Ester + NaOH —Δ→ R−COO⁻Na⁺ (Soap) + Alcohol</text>
+      <text x="28" y="144" fontSize="8.6" fill={PENCIL}>Ionic Head (−COO⁻) loves Water  |  Tail (R−) traps Greasy Dirt!</text>
+    </>
+  ),
 }
 
 export default function NoteDiagram({ diagramKey, caption }) {

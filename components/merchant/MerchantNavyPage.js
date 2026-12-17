@@ -294,11 +294,22 @@ export default function MerchantNavyPage() {
     try { setRequested(localStorage.getItem(REQ_KEY) === '1') } catch { /* private mode */ }
   }, [])
 
-  /* The course line fills as the route is read; the ship rides its tip. */
+  /* The course line fills as the route is read; the ship rides its tip on GPU transform. */
   const routeRef = useRef(null)
+  const courseRef = useRef(null)
+  const [courseH, setCourseH] = useState(0)
+  useEffect(() => {
+    const el = courseRef.current
+    if (!el) return
+    const update = () => setCourseH(el.clientHeight)
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   const { scrollYProgress } = useScroll({ target: routeRef, offset: ['start 75%', 'end 55%'] })
   const fill = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 })
-  const shipTop = useTransform(fill, (v) => `${Math.max(0, Math.min(1, v)) * 100}%`)
+  const shipY = useTransform(fill, (v) => Math.max(0, Math.min(1, v)) * courseH)
 
   const watch = (t) => {
     document.getElementById('mn-film')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
@@ -405,9 +416,9 @@ export default function MerchantNavyPage() {
           </header>
 
           <div className="mn-voyage" ref={routeRef}>
-            <div className="mn-course" aria-hidden>
+            <div className="mn-course" ref={courseRef} aria-hidden>
               <motion.i className="mn-course-fill" style={{ scaleY: reduce ? 1 : fill }} />
-              <motion.span className="mn-ship" style={{ top: reduce ? '0%' : shipTop }}>
+              <motion.span className="mn-ship" style={{ y: reduce ? 0 : shipY }}>
                 <svg viewBox="0 0 40 24">
                   <path d="M2 14 L38 14 L33 21 L7 21 Z" />
                   <path d="M12 14 L12 8 L24 8 L24 14" />

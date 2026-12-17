@@ -1087,7 +1087,7 @@ export default function DoorScanner({ names = {}, students = [], passes = [], ex
                   rows={2}
                   value={note}
                   onChange={(e) => { setNote(e.target.value); setRemarkSaved(false) }}
-                  placeholder={`Write Harsh Sir's daily note for ${String(s.name || '').split(' ')[0]} & parent…`}
+                  placeholder={`Write Surinder Sir's daily note for ${String(s.name || '').split(' ')[0]} & parent…`}
                   className="w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-gray-400 resize-none"
                   style={{ background: 'rgba(6,14,27,0.8)', border: '1px solid rgba(226,236,248,0.2)', fontSize: 15 }}
                 />

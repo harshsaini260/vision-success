@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /* ─── useFilm — one film, fetched only once somebody looks at it ───
-   The rules every film on this site already follows (BriefingRoom,
-   ProofRail, ConceptRail, StudyAbroadFilm), in one place so the wanted
+   The rules every film on this site follows (BriefingRoom,
+   ProofRail, ConceptRail), in one place so the wanted
    posters, the quiz and the memory reel cannot drift from them:
 
      · nothing downloads until the frame is actually on screen

@@ -53,6 +53,14 @@ function weekRhythm(days = []) {
 }
 
 function SignIn() {
+  const [role, setRole] = useState('student')
+  useEffect(() => {
+    try {
+      if (new URLSearchParams(window.location.search).get('role') === 'parent') {
+        setRole('parent')
+      }
+    } catch {}
+  }, [])
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
   const [busy, setBusy] = useState(false)
@@ -72,21 +80,51 @@ function SignIn() {
   const reset = async () => {
     const clean = email.trim()
     if (!clean) return setMsg('Type your Login ID or email above, then tap “Forgot password”.')
-    if (!clean.includes('@')) return setMsg('Short Login IDs reset at the institute desk — ask Harsh Sir on WhatsApp for a new password.')
+    if (!clean.includes('@')) return setMsg('Short Login IDs reset at the institute desk — ask Surinder Sir on WhatsApp for a new password.')
     try { await sendPasswordResetEmail(auth, clean); setMsg('A reset link is on its way to your email.') } catch { setMsg('Could not send the reset email. Check the address.') }
   }
+  const isParent = role === 'parent'
   return (
     <form className="pt-signin" onSubmit={go}>
       <img src="/images/pola/pola-ink-gold.webp" alt="" width="614" height="640" className="pt-pola" />
-      <p className="vp-kicker">Parents &amp; students</p>
-      <h1 className="vp-h1">Every arrival, comment &amp; note, <em>live.</em></h1>
-      <p className="vp-body">Sign in with your unique Login ID (or email) issued by Harsh Saini to open handwritten Class 10–12 notes with diagrams, check-in/out timings, teacher comments, mock scores, and Wallet passes.</p>
-      <label className="pt-field"><span>Login ID or Email</span><input type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" placeholder="e.g. aditi.10 or name@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+      <p className="vp-kicker">Vision Success · Student &amp; Parent Login Portal</p>
+      <div className="flex flex-wrap gap-2 mb-3" role="tablist" aria-label="Portal login role">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={!isParent}
+          onClick={() => setRole('student')}
+          className={`pt-pill ${!isParent ? 'is-on' : ''}`}
+        >
+          🎓 Student Login
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={isParent}
+          onClick={() => setRole('parent')}
+          className={`pt-pill ${isParent ? 'is-on' : ''}`}
+        >
+          👨‍👩‍👦 Parent Login
+        </button>
+      </div>
+      <h1 className="vp-h1">
+        {isParent ? <>Every arrival, score &amp; fee, <em>live for parents.</em></> : <>50 deep notes, flashcards &amp; <em>12 labs unlocked.</em></>}
+      </h1>
+      <p className="vp-body">
+        {isParent
+          ? 'Sign in with your Parent Login ID or email to watch real-time check-in/out timings, daily 1–10 teacher remarks, test trends, fees & your Guardian Wallet Pass.'
+          : 'Sign in with your unique Student Login ID (e.g. aditi.10) issued by Surinder Sir to open all 50 multi-page notes, Easy Story Mode, Flashcard Sprint, Organic Road-Map & 12 Vision XP labs.'}
+      </p>
+      <label className="pt-field">
+        <span>{isParent ? 'Parent Login ID or Email' : 'Student Login ID or Email'}</span>
+        <input type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" placeholder={isParent ? 'e.g. parent.aditi or name@gmail.com' : 'e.g. aditi.10 or name@gmail.com'} value={email} onChange={(e) => setEmail(e.target.value)} required />
+      </label>
       <label className="pt-field"><span>Password</span><input type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} required /></label>
       {msg && <p className="pt-msg" role="alert">{msg}</p>}
-      <button className="vp-btn vp-btn--gold vp-btn--wide" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      <button className="vp-btn vp-btn--gold vp-btn--wide" disabled={busy}>{busy ? 'Signing in…' : isParent ? 'Sign in as Parent →' : 'Sign in to Student Vault →'}</button>
       <button type="button" className="vp-link-btn" onClick={reset}>Forgot password</button>
-      <p className="vp-fine">Need your unique Login ID? <a href={wa(`Namaste ${SITE.contactName}! Please share my unique parent/student portal Login ID & password for Vision Success. Student name: ___`)} target="_blank" rel="noopener noreferrer">Ask Harsh Sir on WhatsApp</a>.</p>
+      <p className="vp-fine">Need your unique Login ID? <a href={wa(`Namaste ${SITE.contactName}! Please share my unique ${role} portal Login ID & password for Vision Success. Student name: ___`)} target="_blank" rel="noopener noreferrer">Ask Surinder Sir on WhatsApp</a>.</p>
     </form>
   )
 }
@@ -180,7 +218,7 @@ function DailyBriefing({ door, s, days = [], stats, first, parent }) {
         {(latestNote || door?.mood) && (
           <div className="pt-hand-slip">
             <div className="pt-hand-slip-head">
-              <span>✍ Harsh Saini’s Personal Desk Slip</span>
+              <span>✍ Surinder Sir’s Personal Desk Slip</span>
               {door?.mood && <span>{mood ? `${mood.emoji} ${mood.label}` : door.mood}</span>}
             </div>
             <p>“{latestNote || `Logged as ${door.mood} in class today.`}”</p>
@@ -450,7 +488,7 @@ function Home({ me }) {
             )}
           </section>
 
-          {/* Harsh Saini Handwritten Notes & 10-Year Solved Board PYQ Engine */}
+          {/* Surinder Sir Handwritten Notes & 10-Year Solved Board PYQ Engine */}
           <HandwrittenReader notes={myNotes} pyqPapers={myPyq} studentName={s.name || 'Student'} onLaunchLab={launchLab} />
 
           {/* Interactive Cartoon Science & Concept Arcade */}
@@ -581,7 +619,7 @@ function Home({ me }) {
           </button>
 
           <a className="vp-btn vp-btn--wide" href={wa(`Namaste ${SITE.contactName}! I am ${parent ? `${first}'s parent` : first}. `)} target="_blank" rel="noopener noreferrer">
-            <Icon name="whatsapp" size={17} /> Message Harsh Sir Directly
+            <Icon name="whatsapp" size={17} /> Message Surinder Sir Directly
           </a>
         </div>
       </div>

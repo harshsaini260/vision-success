@@ -6,9 +6,9 @@ import NotesExperience from '@/components/portal/NotesExperience'
 import { SITE, wa } from '@/lib/site'
 
 export const metadata = {
-  title: 'Best-Of Handwritten Notes & 10-Year Solved Board Papers (Class 10–12 PCMB) — Harsh Saini',
+  title: 'Best-Of Handwritten Notes & 10-Year Solved Board Papers (Class 10–12 PCMB) — Surinder Sir',
   description:
-    'Sample Harsh Saini’s custom-handwriting Class 10–12 PCMB notes and 2016–2025 Solved Board Question Papers with diagrams. Enrolled Vision Success scholars unlock the complete vault.',
+    'Sample Surinder Sir’s custom-handwriting Class 10–12 PCMB notes and 2016–2025 Solved Board Question Papers with diagrams. Enrolled Vision Success scholars unlock the complete vault.',
   alternates: { canonical: '/notes' },
 }
 
@@ -21,7 +21,7 @@ export default function HandwrittenNotesPage() {
       <div className="max-w-5xl mx-auto space-y-8">
         {/* Header Hero */}
         <header className="text-center space-y-3">
-          <span className="section-tag inline-block">✍ Harsh Saini Desk Archive · Cartoon Concept Lab</span>
+          <span className="section-tag inline-block">✍ Surinder Sir Desk Archive · Concept &amp; Memory Lab</span>
           <h1
             className="text-4xl sm:text-5xl md:text-6xl font-semibold text-white"
             style={{ fontFamily: 'var(--font-display)' }}
@@ -29,9 +29,10 @@ export default function HandwrittenNotesPage() {
             Handwritten <span className="text-gold-shimmer">Notes Vault</span>
           </h1>
           <p className="text-gray-300 max-w-2xl mx-auto text-sm sm:text-base">
-            Take a cozy peek at 4 cherry-picked Best-Of notebook samplers written in Harsh Saini’s
-            own handwriting font. Enrolled Vision Success scholars with a valid Login ID &amp; Password
-            unlock all {NOTE_CATALOG_INDEX.length} complete Class 10–12 PCMB chapters!
+            Explore our connected <strong className="text-amber-300">Organic Chemistry Superhighway</strong>,
+            switch any notebook into <strong className="text-sky-300">Zero-Jargon Story Mode</strong>,
+            sample {PUBLIC_PEEK_NOTES.length} Best-Of chapters, flip active-recall flashcards &amp; play 12 interactive labs.
+            Enrolled scholars with a Student or Parent Login ID unlock all {NOTE_CATALOG_INDEX.length} full-marks Class 10–12 PCMB chapters!
           </p>
         </header>
 
@@ -48,10 +49,10 @@ export default function HandwrittenNotesPage() {
         >
           <div className="space-y-1 min-w-0">
             <div className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: '#B8322E' }}>
-              Authentic Gel-Pen Typeface · Harsh Saini Hand v1.0
+              Authentic Gel-Pen Typeface · Surinder Sir Hand v2.0 · Story &amp; Flashcard Mode
             </div>
             <p className="text-lg sm:text-2xl m-0" style={{ fontFamily: 'var(--font-pen)', letterSpacing: '0.015em', color: '#1B3B82' }}>
-              Taste our Best-Of Notes Free · Unlock All {NOTE_CATALOG_INDEX.length} Chapters as an Enrolled Scholar!
+              Read Story Mode, Flip Flashcards &amp; Solve Step-by-Step · Unlock All {NOTE_CATALOG_INDEX.length} Exam Chapters Inside!
             </p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
@@ -60,14 +61,28 @@ export default function HandwrittenNotesPage() {
               className="px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap"
               style={{ background: '#FACC15', color: '#422006' }}
             >
-              🧪 Concept Arcade
+              🧪 12 Study Games
             </Link>
             <Link
-              href="/portal"
+              href="/notes?tab=cards"
+              className="px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap"
+              style={{ background: '#0369A1', color: '#FDF9EC' }}
+            >
+              ⚡ Flashcard Sprint
+            </Link>
+            <Link
+              href="/portal?role=student"
               className="px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap"
               style={{ background: '#1B3B82', color: '#FDF9EC' }}
             >
-              Student Portal →
+              🎓 Student Login
+            </Link>
+            <Link
+              href="/portal?role=parent"
+              className="px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap"
+              style={{ background: '#B8322E', color: '#FDF9EC' }}
+            >
+              👨‍👩‍👦 Parent Login
             </Link>
           </div>
         </div>

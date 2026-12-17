@@ -16,13 +16,13 @@ import { sfxChime } from '@/lib/sfx'
 
 function FadeIn({ children, delay = 0 }) {
   const ref = useRef()
-  const inView = useInView(ref, { once: true, margin: '-60px' })
+  const inView = useInView(ref, { once: true, margin: '-50px' })
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 26 }}
+      initial={{ opacity: 0, y: 18 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay, ease: [0.4, 0, 0.2, 1] }}
+      transition={{ duration: 0.45, delay: Math.min(delay, 0.24), ease: [0.23, 1, 0.32, 1] }}
     >
       {children}
     </motion.div>
@@ -173,7 +173,7 @@ export default function ExamLanding({ cfg }) {
         <div className="max-w-5xl mx-auto relative z-10 grid lg:grid-cols-[1.05fr_0.95fr] gap-8 items-center">
           <div className="text-center lg:text-left">
             {/* scarcity chip — whiteboard: urgency up top */}
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-5">
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }} className="mb-5">
               <span
                 className="final-call inline-block text-[10px] font-semibold px-3 py-1.5 rounded-full uppercase tracking-[0.18em]"
                 style={{ color: '#E05C42', border: '1px solid rgba(224,92,66,0.5)', fontFamily: 'var(--font-ui)' }}
@@ -183,9 +183,9 @@ export default function ExamLanding({ cfg }) {
             </motion.div>
 
             <motion.h1
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1, duration: 0.7 }}
+              transition={{ delay: 0.08, duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
               className="text-4xl sm:text-5xl md:text-6xl font-semibold leading-[1.02] mb-4"
               style={{ fontFamily: 'var(--font-display)' }}
             >
@@ -195,9 +195,9 @@ export default function ExamLanding({ cfg }) {
             </motion.h1>
 
             <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.28 }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.16, duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
               className="text-gray-400 text-sm sm:text-base max-w-md mx-auto lg:mx-0 mb-5"
             >
               {cfg.sub}
@@ -206,22 +206,25 @@ export default function ExamLanding({ cfg }) {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 0.4 }}
+              transition={{ delay: 0.24, duration: 0.4 }}
               className="flex flex-wrap justify-center lg:justify-start gap-2"
             >
-              {cfg.trustRow.map((t) => (
-                <span
+              {cfg.trustRow.map((t, i) => (
+                <motion.span
                   key={t}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.24 + i * 0.05, duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
                   className="text-[11px] font-semibold text-gray-300 px-3 py-1.5 rounded-full"
                   style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(var(--accent-rgb),0.25)' }}
                 >
                   {t}
-                </span>
+                </motion.span>
               ))}
             </motion.div>
           </div>
 
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.7 }}>
+          <motion.div initial={{ opacity: 0, y: 20, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.14, duration: 0.5, ease: [0.23, 1, 0.32, 1] }}>
             <LeadForm cfg={cfg} />
           </motion.div>
         </div>
@@ -230,10 +233,10 @@ export default function ExamLanding({ cfg }) {
       {/* ═══ THE FUNNEL — book → diagnostic → plan ═══ */}
       <section className="px-4 pb-14">
         <div className="max-w-4xl mx-auto">
-          <FadeIn>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {cfg.funnel.map((s, i) => (
-                <div key={s.title} className="glass-card rounded-2xl p-5 relative">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {cfg.funnel.map((s, i) => (
+              <FadeIn key={s.title} delay={i * 0.06}>
+                <div className="glass-card glass-card-hover rounded-2xl p-5 relative h-full">
                   <div
                     className="absolute top-3 right-4 text-2xl font-semibold opacity-15"
                     style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent)' }}
@@ -246,9 +249,9 @@ export default function ExamLanding({ cfg }) {
                   </h3>
                   <p className="text-xs text-gray-400 leading-relaxed">{s.text}</p>
                 </div>
-              ))}
-            </div>
-          </FadeIn>
+              </FadeIn>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -328,13 +331,20 @@ export default function ExamLanding({ cfg }) {
           <div className="grid md:grid-cols-2 gap-6 items-center">
             <FadeIn delay={0.05}>
               <div className="grid grid-cols-2 gap-3">
-                {cfg.proof.stats.map((s) => (
-                  <div key={s.l} className="glass-card rounded-2xl p-5 text-center">
+                {cfg.proof.stats.map((s, i) => (
+                  <motion.div
+                    key={s.l}
+                    initial={{ opacity: 0, scale: 0.92, y: 12 }}
+                    whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-40px' }}
+                    transition={{ type: 'spring', stiffness: 260, damping: 22, delay: i * 0.05 }}
+                    className="glass-card glass-card-hover rounded-2xl p-5 text-center"
+                  >
                     <div className="text-2xl sm:text-3xl font-semibold stat-number mb-1" style={{ fontFamily: 'var(--font-ui)' }}>
                       {s.n}
                     </div>
                     <div className="text-[10px] text-gray-400 uppercase tracking-wider">{s.l}</div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </FadeIn>

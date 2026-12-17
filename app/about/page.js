@@ -11,7 +11,7 @@ import { SUMMARY, KEY_FACTS, KEY_PAGES, ABOUT_FAQ } from '@/lib/facts'
 
 const URL_ = `${SITE.url}/about`
 const DESC =
-  'Vision Success, Una (HP): NDA, Merchant Navy, JEE, NEET, CUET, SAT & IELTS and Class 9–12 coaching. ' +
+  'Vision Success, Una (HP): NDA, Merchant Navy, JEE, NEET, CUET and Class 9–12 Boards coaching. ' +
   'Address, phone, hours, fees and courses.'
 
 export const metadata = {

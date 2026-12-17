@@ -35,7 +35,6 @@ function FadeIn({ children, delay = 0 }) {
 
 const CATEGORY_ICONS = {
   All: '📚',
-  'SAT & Abroad': '🌍',
   NDA: '🎖️',
   JEE: '⚙️',
   NEET: '🩺',
@@ -120,7 +119,7 @@ export default function MaterialsPage() {
             <span className="text-gold-shimmer">Library</span>
           </h1>
           <p className="text-gray-400 max-w-xl mx-auto">
-            Our own handwritten Class 10–12 PCM &amp; PCB notebooks in Harsh Saini’s pen font, plus
+            Our own handwritten Class 10–12 PCM &amp; PCB notebooks in Surinder Sir’s pen font, plus
             sealed PDFs, free tools, cheat sheets, and verified exam sources.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
@@ -141,7 +140,7 @@ export default function MaterialsPage() {
       </div>
 
       <div className="max-w-5xl mx-auto px-4 py-12">
-        {/* ── HARSH SAINI HANDWRITTEN NOTES ENGINE (PEEK + SCHOLAR GATE) ── */}
+        {/* ── SURINDER SIR HANDWRITTEN NOTES ENGINE (PEEK + SCHOLAR GATE) ── */}
         <section id="handwritten-notes" className="mb-14 scroll-mt-24">
           <HandwrittenReader
             notes={unlockedNotes?.notes || PUBLIC_PEEK_NOTES}
@@ -152,7 +151,7 @@ export default function MaterialsPage() {
             studentName={unlockedNotes?.studentName || 'Library Peek'}
             kickerText={
               unlockedNotes
-                ? `Unlocked Scholar Library · ${unlockedNotes.noteClass || 'Full Access'} · Harsh Saini Handwriting Font`
+                ? `Unlocked Scholar Library · ${unlockedNotes.noteClass || 'Full Access'} · Surinder Sir Handwriting Font`
                 : 'Best-Of Peek (4 Samplers Free) · Complete 48-Chapter Syllabus Unlocks Exclusively for Enrolled Scholars'
             }
             headingNode={

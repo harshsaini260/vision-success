@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import { motion, useReducedMotion } from 'framer-motion'
 import PhoneFilm from '@/components/film/PhoneFilm'
 import { PassCard } from '@/components/pass/VisionPass'
 import { crashPass, newCode, passUrl, PASS_PATH } from '@/lib/pass'
@@ -143,13 +144,29 @@ function Picker() {
 export default function CrashCourse() {
   const days = useDaysLeft()
   const started = days !== null && days <= 0
+  const reduce = useReducedMotion()
   const P = PHOTO.close
+  const ease = [0.23, 1, 0.32, 1]
+  const reveal = (delay = 0) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 18 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport: { once: true, margin: '-40px' },
+          transition: { duration: 0.45, delay: Math.min(delay, 0.24), ease },
+        }
   return (
     <div className="cc">
       {/* ── the first screen: what, when, how much, how to say yes ── */}
       <section className="cc-hero" aria-labelledby="cc-title">
         <div className="cc-wrap cc-hero-grid">
-          <div className="cc-hero-copy">
+          <motion.div
+            className="cc-hero-copy"
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease }}
+          >
             <p className="cc-kicker">Class 10 &amp; 12 · {CRASH.boards} · Una</p>
             <h1 id="cc-title" className="cc-title">
               Board Crash Course
@@ -170,24 +187,32 @@ export default function CrashCourse() {
                 <Icon name="whatsapp" size={17} /> Free syllabus roadmap
               </a>
             </div>
-          </div>
-          <PhoneFilm stem={CRASH.film} label="Surinder Sir on the Board Crash Course: 1 month, full syllabus revision, 3 mock tests checked on the board pattern" />
+          </motion.div>
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 20, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.55, delay: 0.1, ease }}
+          >
+            <PhoneFilm stem={CRASH.film} label="Surinder Sir on the Board Crash Course: 1 month, full syllabus revision, 3 mock tests checked on the board pattern" />
+          </motion.div>
         </div>
       </section>
 
       {/* ── why: the two problems, in his words ── */}
       <section className="cc-sec" aria-labelledby="cc-why">
         <div className="cc-wrap">
-          <p className="cc-kicker">Why a crash course</p>
-          <h2 id="cc-why" className="cc-h2">The syllabus is not the only thing between you and the marks.</h2>
+          <motion.div {...reveal()}>
+            <p className="cc-kicker">Why a crash course</p>
+            <h2 id="cc-why" className="cc-h2">The syllabus is not the only thing between you and the marks.</h2>
+          </motion.div>
           <div className="cc-pains">
-            {PAINS.map((p) => (
-              <figure key={p.big} className="cc-pain">
+            {PAINS.map((p, i) => (
+              <motion.figure key={p.big} className="cc-pain" {...reveal(i * 0.08)}>
                 <b>{p.big}</b>
                 <blockquote>“{p.quote}”</blockquote>
                 <figcaption>— Surinder Sir</figcaption>
                 <p>{p.line}</p>
-              </figure>
+              </motion.figure>
             ))}
           </div>
         </div>
@@ -196,19 +221,31 @@ export default function CrashCourse() {
       {/* ── what you get ── */}
       <section className="cc-sec cc-sec--alt" aria-labelledby="cc-get">
         <div className="cc-wrap">
-          <p className="cc-kicker">What one month gets you</p>
-          <h2 id="cc-get" className="cc-h2">Revise everything. Write it three times. Get every mistake caught.</h2>
+          <motion.div {...reveal()}>
+            <p className="cc-kicker">What one month gets you</p>
+            <h2 id="cc-get" className="cc-h2">Revise everything. Write it three times. Get every mistake caught.</h2>
+          </motion.div>
           <ol className="cc-gets">
-            {GETS.map((g) => (
-              <li key={g.k}>
+            {GETS.map((g, i) => (
+              <motion.li key={g.k} {...reveal(i * 0.06)}>
                 <span className="cc-gets-k">{g.k}</span>
                 <h3>{g.t}</h3>
                 <p>{g.d}</p>
-              </li>
+              </motion.li>
             ))}
           </ol>
           <p className="cc-mocks" aria-hidden>
-            {Array.from({ length: CRASH.mocks }, (_, i) => <span key={i}>MOCK<b>{i + 1}</b></span>)}
+            {Array.from({ length: CRASH.mocks }, (_, i) => (
+              <motion.span
+                key={i}
+                initial={reduce ? false : { opacity: 0, y: 18, rotate: 0 }}
+                whileInView={{ opacity: 1, y: 0, rotate: i === 0 ? -6 : i === 2 ? 6 : 0 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ type: 'spring', stiffness: 260, damping: 20, delay: i * 0.07 }}
+              >
+                MOCK<b>{i + 1}</b>
+              </motion.span>
+            ))}
           </p>
         </div>
       </section>
@@ -216,7 +253,7 @@ export default function CrashCourse() {
       {/* ── what it costs, for your subjects ── */}
       <section id="price" className="cc-sec" aria-labelledby="cc-cost">
         <div className="cc-wrap cc-cost-grid">
-          <div>
+          <motion.div {...reveal()}>
             <p className="cc-kicker">What it costs</p>
             <h2 id="cc-cost" className="cc-h2">{rupees(CRASH.price)} per subject. Only the subjects you need.</h2>
             <p className="cc-body">
@@ -224,15 +261,18 @@ export default function CrashCourse() {
               {' '}{CRASH.mocks} mock tests, every one checked on the board pattern.
             </p>
             <p className="cc-hand"><Scribble color="gold" rotate={-2} size="lg">Syllabus adhoora hai? Abhi bhi time hai.</Scribble></p>
-          </div>
-          <Picker />
+          </motion.div>
+          <motion.div {...reveal(0.08)}>
+            <Picker />
+          </motion.div>
         </div>
       </section>
 
       {/* ── who checks the work ── */}
       <section className="cc-sec cc-sec--alt" aria-labelledby="cc-who">
         <div className="cc-wrap cc-who">
-          <img
+          <motion.img
+            {...reveal()}
             src={img(P.name, 640)}
             srcSet={srcSet(P.name, P.widths)}
             sizes="(min-width: 900px) 380px, 70vw"
@@ -242,7 +282,7 @@ export default function CrashCourse() {
             loading="lazy"
             decoding="async"
           />
-          <div>
+          <motion.div {...reveal(0.08)}>
             <p className="cc-kicker">Who checks your mock tests</p>
             <h2 id="cc-who" className="cc-h2">Surinder Sir. Personally.</h2>
             <p className="cc-body">
@@ -250,7 +290,7 @@ export default function CrashCourse() {
               Your mock tests are evaluated under his personal guidance.
             </p>
             <Link href={SURINDER_PATH} className="cc-link">Watch The Surinder <Icon name="arrowRight" size={15} /></Link>
-          </div>
+          </motion.div>
         </div>
       </section>
 

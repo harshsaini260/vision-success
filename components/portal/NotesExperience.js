@@ -8,14 +8,21 @@ import HandwrittenReader from '@/components/portal/HandwrittenReader'
 import ScienceArcade from '@/components/arcade/ScienceArcade'
 
 export default function NotesExperience({ previewNotes = [], catalogIndex = [], previewPyq = [], pyqCatalogIndex = [] }) {
-  const [labId, setLabId] = useState('chem')
+  const [labId, setLabId] = useState('organic')
   const [unlocked, setUnlocked] = useState(null)
   const [showSignIn, setShowSignIn] = useState(false)
   const [loginId, setLoginId] = useState('')
   const [pw, setPw] = useState('')
   const [authBusy, setAuthBusy] = useState(false)
   const [authErr, setAuthErr] = useState('')
-  const [initialMode] = useState(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'pyq' ? 'pyq' : 'notes'))
+  const [initialMode, setInitialMode] = useState('notes')
+
+  useEffect(() => {
+    try {
+      const t = new URLSearchParams(window.location.search).get('tab')
+      if (t === 'pyq' || t === 'organic' || t === 'cards') setInitialMode(t)
+    } catch {}
+  }, [])
 
   const fetchNotesForUser = async (user) => {
     if (!user) { setUnlocked(null); return }
@@ -62,7 +69,7 @@ export default function NotesExperience({ previewNotes = [], catalogIndex = [], 
       const cred = await signInWithEmailAndPassword(auth, email, pw)
       const status = await fetchNotesForUser(cred.user)
       if (status === 403) {
-        setAuthErr('Signed in, but no student syllabus pass is linked yet. Ask Harsh Sir to link your batch!')
+        setAuthErr('Signed in, but no student syllabus pass is linked yet. Ask Surinder Sir to link your batch!')
       } else if (status !== 200) {
         setAuthErr('Could not verify your scholar pass right now. Please try again.')
       }
@@ -135,7 +142,7 @@ export default function NotesExperience({ previewNotes = [], catalogIndex = [], 
                   Sign in with your Vision Success Student / Parent Login ID
                 </h2>
                 <p className="text-xs text-gray-600 mt-1 m-0">
-                  Use the Login ID &amp; password issued on your batch pass (e.g. <code>aditi.10</code>) to unlock all chapters assigned by Harsh Sir.
+                  Use the Login ID &amp; password issued on your batch pass (e.g. <code>aditi.10</code>) to unlock all chapters assigned by Surinder Sir.
                 </p>
               </div>
               <button
@@ -196,13 +203,13 @@ export default function NotesExperience({ previewNotes = [], catalogIndex = [], 
         studentName={isEnrolledUnlocked ? (unlocked.studentName || 'Scholar') : 'Visitor Peek'}
         kickerText={
           isEnrolledUnlocked
-            ? `Enrolled Scholar Copy · ${unlocked.noteClass || 'Full Access'} · Harsh Saini Handwritten Font & 10-Yr Board PYQs`
-            : 'Best-Of Peek · Full 48 Chapters + 10-Year Solved Board Papers (2016–2025) Exclusive to Enrolled Scholars'
+            ? `Enrolled Scholar Copy · ${unlocked.noteClass || 'Full Access'} · Surinder Sir Handwritten Font & 10-Yr Board PYQs`
+            : 'Best-Of Peek · Full 50 Chapters + Connected Organic Road-Map + 10-Year Solved Board Papers'
         }
         headingNode={
           isEnrolledUnlocked
             ? <>Your Unlocked <em>Board Vault</em> ({unlocked.notes.length} Notes · {(unlocked.pyqPapers || []).length} PYQs)</>
-            : <>Best-Of <em>Handwritten &amp; PYQ Peek</em> ({previewNotes.length + previewPyq.length} Free · {catalogIndex.length + pyqCatalogIndex.length} Full Vault)</>
+            : <>Best-Of <em>Handwritten &amp; Organic Peek</em> ({previewNotes.length + previewPyq.length} Free · {catalogIndex.length + pyqCatalogIndex.length} Full Vault)</>
         }
         cozyLockCta={
           !isEnrolledUnlocked ? (
@@ -211,6 +218,7 @@ export default function NotesExperience({ previewNotes = [], catalogIndex = [], 
             </button>
           ) : null
         }
+        onOpenSignIn={openSignInPanel}
         onLaunchLab={launchLab}
       />
 

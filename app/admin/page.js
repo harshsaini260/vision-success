@@ -21,7 +21,7 @@ import { PASS_PATH, fmtCode } from '@/lib/pass'
 const ADMIN_PASSWORD = process.env.NEXT_PUBLIC_ADMIN_PASSWORD || 'VisionSuccess@2025'
 
 const CATEGORIES = ['NDA', 'JEE', 'NEET', 'Foundation', 'General']
-const TABS = ['Appointments', 'Passes', 'Wealth & Power', 'Notes', 'Enrollments', 'Schools', 'Surveys', 'Predictions', 'Vlogs', 'Blog', 'Materials', 'Reviews']
+const TABS = ['Appointments', 'Passes', 'Wealth & Power', 'Notes', 'Enrollments', 'Schools', 'Surveys', 'Vlogs', 'Blog', 'Materials', 'Reviews']
 
 const AUTH_ERRORS = {
   'auth/invalid-credential': 'Wrong email or password.',
@@ -762,13 +762,13 @@ function SeminarsTab() {
   return (
     <div className="space-y-4">
       <h2 className="text-xl font-semibold text-white" style={{ fontFamily: 'var(--font-display)' }}>
-        School Requests — seminars &amp; SAT ({rows.length})
+        School Requests — career seminars ({rows.length})
       </h2>
       {loading ? (
         <div className="py-12 text-center text-gray-500">Loading…</div>
       ) : rows.length === 0 ? (
         <div className="py-12 text-center text-gray-500">
-          No requests yet. Hand the brochure to a principal — the link on it points here.
+          No requests yet. Share the /schools page with a principal — submissions land here.
         </div>
       ) : (
         rows.map((s) => (
@@ -783,45 +783,6 @@ function SeminarsTab() {
               <div className="text-xs text-gray-500 mb-3 space-y-0.5">
                 <div>🗓️ Preferred timing: {s.when || 'flexible'}</div>
                 <div>🎓 Classes wanted: {s.classes || 'not specified'}</div>
-                {s.interest === 'SAT' && (
-                  <div style={{ color: '#E6D29A' }}>
-                    SAT for schools · wants: {(s.offers || []).join(', ') || 'to talk'} · via {s.source || 'site'}
-                  </div>
-                )}
-              </div>
-            }
-          />
-        ))
-      )}
-    </div>
-  )
-}
-
-/* ─── PREDICTIONS TAB (from the SAT predictor tool) ─── */
-function PredictionsTab() {
-  const { rows, loading, setStatus, remove } = useLeadCollection('predictions')
-  return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-white" style={{ fontFamily: 'var(--font-display)' }}>
-        SAT Predictor Leads ({rows.length})
-      </h2>
-      {loading ? (
-        <div className="py-12 text-center text-gray-500">Loading…</div>
-      ) : rows.length === 0 ? (
-        <div className="py-12 text-center text-gray-500">No predictor leads yet.</div>
-      ) : (
-        rows.map((p) => (
-          <LeadCard
-            key={p.id}
-            lead={{ ...p, fullName: p.name, course: `Predicted ${p.predictedRange?.low}–${p.predictedRange?.high}` }}
-            statuses={['new', 'contacted', 'admitted', 'closed']}
-            statusColors={LEAD_STATUS_COLORS}
-            onStatus={setStatus}
-            onDelete={() => remove(p.id)}
-            extraLines={
-              <div className="text-xs text-gray-500 mb-3 space-y-0.5">
-                <div>🧮 Algebra {p.algebraComfort}/10 · Last math {p.lastMathScore}% · {p.hoursPerWeek} hrs/wk</div>
-                <div>🎯 Est. {p.weeksToTarget} weeks to 1450+</div>
               </div>
             }
           />
@@ -935,12 +896,12 @@ function VlogsTab() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="form-label">Title *</label>
-            <input className="admin-input" value={form.title} placeholder="e.g. Arjun's 1520"
+            <input className="admin-input" value={form.title} placeholder="e.g. Aniket's NDA Rank"
               onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} />
           </div>
           <div>
             <label className="form-label">Subtitle</label>
-            <input className="admin-input" value={form.subtitle} placeholder="SAT 1520 · Mehatpur → Boston"
+            <input className="admin-input" value={form.subtitle} placeholder="NDA AIR 184 · Una → Academy"
               onChange={(e) => setForm((p) => ({ ...p, subtitle: e.target.value }))} />
           </div>
         </div>
@@ -1429,7 +1390,6 @@ export default function AdminPage() {
             {activeTab === 'Enrollments' && <EnrollmentsTab />}
             {activeTab === 'Schools' && <SeminarsTab />}
             {activeTab === 'Surveys' && <SurveysTab />}
-            {activeTab === 'Predictions' && <PredictionsTab />}
             {activeTab === 'Vlogs' && <VlogsTab />}
             {activeTab === 'Blog' && <ScrollsTab />}
             {activeTab === 'Materials' && <MaterialsTab />}

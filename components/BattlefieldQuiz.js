@@ -2,7 +2,7 @@
 
 /* ─── FIND YOUR BATTLEFIELD ───
    A 4-question personality quiz that sorts a student into their
-   exam (SAT / NDA / NEET / JEE) with sounds, a stamp-slam verdict,
+   exam (NDA / Merchant Navy / NEET / JEE) with sounds, a stamp-slam verdict,
    confetti and a fanfare. Pure state — no network, no tracking. */
 
 import { useRef, useState } from 'react'
@@ -18,7 +18,7 @@ const QUESTIONS = [
       { emoji: '🫡', text: 'Up. Boots on. No excuses.', id: 'nda' },
       { emoji: '🧬', text: 'One more Biology chapter first', id: 'neet' },
       { emoji: '🧩', text: 'Already awake, mid-puzzle', id: 'jee' },
-      { emoji: '✈️', text: 'Dreaming of new cities', id: 'sat' },
+      { emoji: '⚓', text: 'Checking tides, maps & open horizon', id: 'navy' },
     ],
   },
   {
@@ -27,7 +27,7 @@ const QUESTIONS = [
       { emoji: '🎖️', text: 'Olive green uniform', id: 'nda' },
       { emoji: '🥼', text: 'The white coat', id: 'neet' },
       { emoji: '🛠️', text: 'An IIT hoodie', id: 'jee' },
-      { emoji: '🧣', text: 'A foreign university sweatshirt', id: 'sat' },
+      { emoji: '🛳️', text: 'Crisp Merchant Navy whites & stripes', id: 'navy' },
     ],
   },
   {
@@ -36,7 +36,7 @@ const QUESTIONS = [
       { emoji: '🧊', text: 'Nerves of absolute steel', id: 'nda' },
       { emoji: '❤️‍🩹', text: 'Hands that heal', id: 'neet' },
       { emoji: '🧠', text: 'X-ray logic', id: 'jee' },
-      { emoji: '🗺️', text: 'Belonging anywhere on Earth', id: 'sat' },
+      { emoji: '🧭', text: 'Commanding ships across oceans', id: 'navy' },
     ],
   },
   {
@@ -45,19 +45,19 @@ const QUESTIONS = [
       { emoji: '🇮🇳', text: 'Passing-out parade, sword salute', id: 'nda' },
       { emoji: '🏥', text: 'First surgery — done', id: 'neet' },
       { emoji: '🚀', text: 'Launch day at my company', id: 'jee' },
-      { emoji: '🌆', text: 'Sunset from another continent', id: 'sat' },
+      { emoji: '🌊', text: 'Sunset from the captain’s bridge', id: 'navy' },
     ],
   },
 ]
 
 const VERDICTS = {
-  sat: {
-    emoji: '🌍',
-    title: 'THE WORLD',
-    sub: 'Your battlefield has no borders. SAT + IELTS — Operation 1600 is calling.',
-    href: '/sat',
-    hrefLabel: '🎬 Watch Your Mission Brief',
-    enroll: '/enroll/sat',
+  navy: {
+    emoji: '⚓',
+    title: 'THE SEA',
+    sub: 'Adventure, high starting packages & global voyages. Merchant Navy via IMU-CET is calling.',
+    href: '/merchant-navy',
+    hrefLabel: '⚓ See The Merchant Navy Roadmap',
+    enroll: '/enroll?course=merchant-navy',
   },
   nda: {
     emoji: '🎖️',
@@ -85,12 +85,12 @@ const VERDICTS = {
   },
 }
 
-/* ties go to the bolder journey — SAT first, then defence */
-const TIE_ORDER = ['sat', 'nda', 'neet', 'jee']
+/* ties go to the flagship academy track first */
+const TIE_ORDER = ['nda', 'navy', 'neet', 'jee']
 
 export default function BattlefieldQuiz() {
   const [step, setStep] = useState(0)
-  const [score, setScore] = useState({ sat: 0, nda: 0, neet: 0, jee: 0 })
+  const [score, setScore] = useState({ navy: 0, nda: 0, neet: 0, jee: 0 })
   const [verdict, setVerdict] = useState(null)
   const finishing = useRef(false)
 
@@ -121,7 +121,7 @@ export default function BattlefieldQuiz() {
     sfxPop()
     finishing.current = false
     setStep(0)
-    setScore({ sat: 0, nda: 0, neet: 0, jee: 0 })
+    setScore({ navy: 0, nda: 0, neet: 0, jee: 0 })
     setVerdict(null)
   }
 

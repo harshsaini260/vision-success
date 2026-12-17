@@ -7,13 +7,11 @@ import { Reveal } from './Reveal'
 
 /* ─── CHAPTER V — THE CAST ───
    Where else he turns up on this site, each in its own colour: the
-   uniform (the army's olive), the abroad desk (altitude blue) and the sea
-   (deep water) — the same three tones the defence pages use, so a visitor
-   who goes on to /defence, /sat or /merchant-navy arrives somewhere that
-   already looks like where they were.
+   uniform (the army's olive) and the sea (deep water) — matching the
+   defence and maritime pages across the institute.
 
    The figure on each card is the one that page already publishes: seven
-   officers, a 1540, a roadmap. Nothing new is claimed here; this chapter
+   officers and a roadmap. Nothing new is claimed here; this chapter
    is a way of getting from the man to the thing he teaches. */
 
 export default function Cast() {

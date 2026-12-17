@@ -45,7 +45,7 @@ const CONTENT = [
   {
     n: '01',
     h: 'Every route that exists after Class 12',
-    p: 'Engineering and medicine, yes — but also the defence academies, merchant navy, the teaching services, law, design, liberal arts and studying abroad on scholarship. Named, with the entry exam and the timeline for each.',
+    p: 'Engineering and medicine, yes — but also the defence academies (NDA), merchant navy (IMU-CET), central universities via CUET, and the teaching services. Named, with the entry exam and timeline for each.',
   },
   {
     n: '02',
@@ -54,8 +54,8 @@ const CONTENT = [
   },
   {
     n: '03',
-    h: 'That studying abroad is not only for the wealthy',
-    p: 'The SAT is accepted by 4,000+ universities and carries substantial merit scholarships. A student in Una and a student in Delhi sit the identical paper — the only difference has been who was told it existed.',
+    h: 'Why Merchant Navy & Defence open early',
+    p: 'IMU-CET sponsorship and NDA written attempts start right inside Class 12 — students who learn the eligibility windows at 16 never miss an officer route by six months.',
   },
   {
     n: '04',
@@ -204,8 +204,8 @@ export default function SchoolsPage() {
             heard of the other twenty-seven cannot be said to have chosen.
           </p>
           <p className="text-gray-300 leading-relaxed mb-8">
-            Every exam pattern and scholarship deadline we talk about is published openly and freely by
-            the College Board, the UPSC and the NTA. None of it is privileged. It is simply not evenly
+            Every exam pattern and eligibility deadline we talk about is published openly and freely by
+            the UPSC, IMU and the NTA. None of it is privileged. It is simply not evenly
             distributed — and that is a solvable problem.
           </p>
           <blockquote
@@ -310,7 +310,7 @@ export default function SchoolsPage() {
           >
             {[
               ['Founded & led by', 'An NIT Hamirpur alumnus'],
-              ['SAT mentor', 'Scored 1540/1600 — top 1% worldwide; studied in Canada'],
+              ['Core specialisation', 'NDA · Merchant Navy · NEET · JEE · Class 9–12 Boards'],
               ['Defence record', '7+ students now serving as officers'],
               ['Medical record', '50+ MBBS admissions'],
               ['Teaching since', '13+ years in Una'],

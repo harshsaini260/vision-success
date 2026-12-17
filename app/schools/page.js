@@ -6,7 +6,7 @@ export const metadata = {
   description:
     'A free 40-minute career-awareness seminar for Class 9–12 students in Una, Himachal Pradesh. No fees, no sales pitch, nothing sold to students. Read the proposal and request a date.',
   keywords:
-    'free career seminar school Una, career counselling Himachal Pradesh, school career guidance Una, career awareness session Class 10, stream selection guidance Himachal, NDA NEET JEE SAT awareness seminar',
+    'free career seminar school Una, career counselling Himachal Pradesh, school career guidance Una, career awareness session Class 10, stream selection guidance Himachal, NDA NEET JEE Merchant Navy awareness seminar',
   alternates: { canonical: `${SITE.url}/schools` },
   openGraph: {
     images: [OG_IMAGE],
@@ -43,7 +43,7 @@ const SCHEMA = {
       name: 'What do students actually learn?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Every route open after Class 12 — engineering, medicine, the defence academies, merchant navy, teaching services, law, design and studying abroad — with the entry exam, the official mark structure and the timeline for each. Every student leaves with a printed exam-pattern card.',
+        text: 'Every route open after Class 12 — engineering, medicine, the defence academies, merchant navy (IMU-CET), teaching services, law, and board excellence — with the entry exam, the official mark structure and the timeline for each. Every student leaves with a printed exam-pattern card.',
       },
     },
     {

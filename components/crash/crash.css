@@ -12,12 +12,13 @@
 /* buttons */
 .cc-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 .cc-ctas--center { justify-content: center; }
-.cc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 0 24px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; text-decoration: none; border: 1px solid transparent; transition: transform 0.25s ease; -webkit-tap-highlight-color: transparent; }
+.cc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 0 24px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; text-decoration: none; border: 1px solid transparent; transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.2s ease; -webkit-tap-highlight-color: transparent; }
+.cc-btn:active { transform: scale(0.97); }
 .cc-btn:focus-visible, .cc-seg button:focus-visible, .cc-subjects label:focus-within, .cc-sound:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 3px; }
 .cc-btn--gold { color: #1A1408; background: linear-gradient(135deg, var(--accent-light), var(--accent) 50%, var(--accent-dark)); box-shadow: 0 14px 34px -14px rgba(var(--accent-rgb), 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
 .cc-btn--ghost { color: var(--bone); border-color: rgba(232, 240, 247, 0.32); background: rgba(8, 20, 40, 0.45); }
 .cc-btn--wide { width: 100%; margin-top: 18px; }
-@media (hover: hover) { .cc-btn:hover { transform: translateY(-2px); } }
+@media (hover: hover) and (pointer: fine) { .cc-btn:hover { transform: translateY(-2px); } }
 @media (max-width: 480px) { .cc-ctas .cc-btn { flex: 1 1 100%; } }
 
 /* the first screen */
@@ -50,7 +51,8 @@
 
 /* why */
 .cc-pains { display: grid; gap: 16px; margin-top: 32px; }
-.cc-pain { margin: 0; padding: 26px 24px; border-radius: 20px; border: 1px solid rgba(var(--accent-rgb), 0.28); background: rgba(var(--accent-rgb), 0.05); }
+.cc-pain { margin: 0; padding: 26px 24px; border-radius: 20px; border: 1px solid rgba(var(--accent-rgb), 0.28); background: rgba(var(--accent-rgb), 0.05); transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.25s ease; }
+@media (hover: hover) and (pointer: fine) { .cc-pain:hover { transform: translateY(-3px); border-color: rgba(var(--accent-rgb), 0.52); } }
 .cc-pain b { display: block; font-family: var(--font-engrave); font-weight: 800; font-size: clamp(3rem, 12vw, 4.2rem); line-height: 1; color: var(--accent-light); }
 .cc-pain blockquote { margin-top: 14px; font-family: var(--font-display); font-style: italic; font-size: 1.3rem; line-height: 1.35; color: var(--bone); }
 .cc-pain figcaption { margin-top: 6px; font-size: 0.85rem; color: var(--accent-light); }
@@ -58,14 +60,16 @@
 
 /* what you get */
 .cc-gets { display: grid; gap: 14px; margin-top: 32px; list-style: none; padding: 0; }
-.cc-gets li { position: relative; padding: 22px 22px 22px 76px; border-radius: 18px; background: rgba(232, 240, 247, 0.04); border: 1px solid var(--hairline, rgba(232, 240, 247, 0.12)); }
+.cc-gets li { position: relative; padding: 22px 22px 22px 76px; border-radius: 18px; background: rgba(232, 240, 247, 0.04); border: 1px solid var(--hairline, rgba(232, 240, 247, 0.12)); transition: transform 0.22s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.22s ease; }
+@media (hover: hover) and (pointer: fine) { .cc-gets li:hover { transform: translateY(-2px); border-color: rgba(var(--accent-rgb), 0.38); } }
 .cc-gets-k { position: absolute; left: 22px; top: 22px; font-family: var(--font-engrave); font-weight: 800; font-size: 1.3rem; color: var(--accent); }
 .cc-gets h3 { font-size: 1.15rem; font-weight: 700; color: var(--bone); }
 .cc-gets p { margin-top: 6px; font-size: 0.96rem; line-height: 1.6; color: var(--bone-dim); }
 .cc-mocks { display: flex; justify-content: center; gap: 14px; margin-top: 34px; }
 .cc-mocks span { display: grid; place-items: center; width: 96px; height: 116px; border-radius: 10px; background: #F4F0E6; color: #0B1119; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em;
-  box-shadow: 0 18px 30px -16px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(var(--accent-rgb), 0.6); }
+  box-shadow: 0 18px 30px -16px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(var(--accent-rgb), 0.6); transition: transform 0.28s cubic-bezier(0.23, 1, 0.32, 1); }
 .cc-mocks span:nth-child(1) { transform: rotate(-6deg); } .cc-mocks span:nth-child(3) { transform: rotate(6deg); }
+@media (hover: hover) and (pointer: fine) { .cc-mocks span:hover { transform: translateY(-6px) rotate(0deg) scale(1.04); } }
 .cc-mocks b { display: block; font-family: var(--font-engrave); font-size: 2.6rem; line-height: 1; color: var(--accent-dark, #8C6D1F); }
 
 /* what it costs */
@@ -117,9 +121,11 @@
 /* the homepage band (components/crash/CrashBand.js) */
 .ccb { padding: 40px 20px; background: linear-gradient(180deg, #020407 0%, #06101C 100%); }
 .ccb-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: center; max-width: 980px; margin: 0 auto; padding: 18px; border-radius: 24px; text-decoration: none; color: var(--bone);
-  background: radial-gradient(500px 240px at 90% 0%, rgba(var(--accent-rgb), 0.18), transparent 70%), #0B1424; border: 1px solid rgba(var(--accent-rgb), 0.45); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9); transition: transform 0.25s ease, border-color 0.25s; }
+  background: radial-gradient(500px 240px at 90% 0%, rgba(var(--accent-rgb), 0.18), transparent 70%), #0B1424; border: 1px solid rgba(var(--accent-rgb), 0.45); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9); transition: transform 0.24s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.24s ease; }
+.ccb-card:active { transform: scale(0.985); }
 .ccb-card:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 4px; }
-.ccb-img { width: 112px; height: 199px; object-fit: cover; border-radius: 14px; box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.5); }
+.ccb-img { width: 112px; height: 199px; object-fit: cover; border-radius: 14px; box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.5); transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) and (pointer: fine) { .ccb-card:hover .ccb-img { transform: scale(1.03); } }
 .ccb-title { margin-top: 6px; font-family: var(--font-engrave); font-weight: 800; font-size: clamp(1.45rem, 6vw, 2.3rem); line-height: 1.05; color: var(--accent-light); }
 .ccb-line { margin-top: 8px; font-size: 0.92rem; line-height: 1.5; color: var(--bone-dim); }
 .ccb-price { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; }

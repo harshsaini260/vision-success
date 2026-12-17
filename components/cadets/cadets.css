@@ -11,7 +11,7 @@
     radial-gradient(900px 420px at 82% 8%, rgba(var(--accent-rgb), 0.12), transparent 70%),
     linear-gradient(180deg, #04070C 0%, #070C14 100%);
   color: var(--bone);
-  --cd-ease: cubic-bezier(0.2, 0.75, 0.1, 1);
+  --cd-ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
 .cd--chapter { background: linear-gradient(180deg, #020407 0%, #050A11 100%); }
 .cd::before { /* a hairline of gold across the top, like a film's leader */
@@ -44,7 +44,8 @@
    gap), and each figure simply fills its cell */
 .cd-photos { display: grid; grid-template-columns: minmax(0, 0.673fr) minmax(0, 0.476fr); gap: 10px; width: 100%; max-width: 560px; aspect-ratio: 1.17 / 1; }
 .cd-fig { position: relative; min-width: 0; height: 100%; margin: 0; overflow: hidden; border-radius: 14px; background: #0A0F18; box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.38), 0 24px 50px -24px rgba(0, 0, 0, 0.9); }
-.cd-fig img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.cd-fig img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.55s var(--cd-ease); }
+@media (hover: hover) and (pointer: fine) { .cd-fig:hover img { transform: scale(1.035); } }
 .cd-fig--solo img { object-position: 50% 30%; }
 .cd-fig::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2, 4, 7, 0) 62%, rgba(2, 4, 7, 0.88) 100%); pointer-events: none; }
 .cd-fig figcaption { position: absolute; left: 10px; right: 10px; bottom: 9px; z-index: 1; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bone); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); line-height: 1.4; }
@@ -64,23 +65,25 @@
 .cd-hand { margin-top: 10px; }
 .cd-hand span { font-size: 1.6rem !important; }
 .cd-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 26px; }
-.cd-facts li { padding: 14px 12px 13px; border-radius: 12px; border: 1px solid rgba(var(--accent-rgb), 0.28); background: rgba(var(--accent-rgb), 0.05); }
+.cd-facts li { padding: 14px 12px 13px; border-radius: 12px; border: 1px solid rgba(var(--accent-rgb), 0.28); background: rgba(var(--accent-rgb), 0.05); transition: transform 0.22s var(--cd-ease), border-color 0.22s ease; }
+@media (hover: hover) and (pointer: fine) { .cd-facts li:hover { transform: translateY(-2px); border-color: rgba(var(--accent-rgb), 0.55); } }
 .cd-facts b { display: block; font-family: var(--font-engrave); font-weight: 700; font-size: clamp(1.35rem, 5vw, 1.9rem); line-height: 1; color: var(--accent-light); }
 .cd-facts span { display: block; margin-top: 7px; font-size: 0.72rem; line-height: 1.35; color: var(--bone-dim); }
 
 .cd-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-.cd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 0 24px; border-radius: 999px; font-size: 0.92rem; font-weight: 700; text-decoration: none; border: 1px solid transparent; transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s; -webkit-tap-highlight-color: transparent; }
+.cd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 0 24px; border-radius: 999px; font-size: 0.92rem; font-weight: 700; text-decoration: none; border: 1px solid transparent; transition: transform 0.2s var(--cd-ease), border-color 0.2s; -webkit-tap-highlight-color: transparent; }
+.cd-btn:active { transform: scale(0.97); }
 .cd-btn:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 3px; }
 .cd-btn--gold { color: #1A1408; background: linear-gradient(135deg, var(--accent-light), var(--accent) 50%, var(--accent-dark)); box-shadow: 0 14px 34px -14px rgba(var(--accent-rgb), 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
 .cd-btn--ghost { color: var(--bone); border-color: rgba(232, 240, 247, 0.32); background: rgba(8, 20, 40, 0.4); }
-@media (hover: hover) { .cd-btn:hover { transform: translateY(-2px); } .cd-btn--ghost:hover { border-color: var(--accent); } }
+@media (hover: hover) and (pointer: fine) { .cd-btn:hover { transform: translateY(-2px); } .cd-btn--ghost:hover { border-color: var(--accent); } }
 @media (max-width: 480px) { .cd-btn { flex: 1 1 100%; } }
 
 /* arrive in sequence — only once JS has armed it */
-.cd.is-armed .cd-fx { opacity: 0; transform: translateY(20px); transition: opacity 0.95s var(--cd-ease), transform 0.95s var(--cd-ease); transition-delay: calc(var(--i, 0) * 85ms); }
+.cd.is-armed .cd-fx { opacity: 0; transform: translateY(16px); transition: opacity 0.65s var(--cd-ease), transform 0.65s var(--cd-ease); transition-delay: calc(min(var(--i, 0), 4) * 55ms); }
 .cd.is-armed.is-in .cd-fx { opacity: 1; transform: none; }
-.cd.is-armed .cd-fig { transform: translateY(26px) scale(0.97); }
-.cd.is-armed.is-in .cd-fig { transform: none; }
+.cd.is-armed .cd-fig { clip-path: inset(8% 0 0 0); transform: translateY(20px) scale(0.97); transition: clip-path 0.7s var(--cd-ease), opacity 0.7s var(--cd-ease), transform 0.7s var(--cd-ease); }
+.cd.is-armed.is-in .cd-fig { clip-path: inset(0 0 0 0); transform: none; }
 
 @media (min-width: 900px) {
   .cd { padding: 104px 0 112px; }

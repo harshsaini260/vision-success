@@ -64,7 +64,7 @@ export default function FreedomOffer() {
             <span style={{ color: 'var(--bone-dim)' }}>they were told it was not possible.</span>
           </h2>
 
-          <p className="mt-6 text-lg md:text-2xl" style={{ fontFamily: 'var(--font-hand, Caveat, cursive)', color: 'var(--accent-light)' }}>
+          <p className="mt-6 text-lg md:text-2xl" style={{ fontFamily: 'var(--font-hand)', color: 'var(--accent-light)' }}>
             They said: no — it&apos;s necessary.
           </p>
 

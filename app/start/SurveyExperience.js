@@ -32,16 +32,14 @@ const QUESTIONS = [
   {
     id: 'exams', section: 'The Dream', q: 'Which dream are you chasing? (pick all that fit)', type: 'multi', required: true,
     options: [
-      { v: 'Study Abroad — SAT', tag: 'up to 100% scholarship 🎓' },
-      { v: 'IELTS' },
-      { v: 'NDA — Defence' },
+      { v: 'NDA — Defence', tag: 'uniform & officer track 🎖️' },
+      { v: 'Merchant Navy — IMU CET', tag: 'high package sea route ⚓' },
       { v: 'JEE — Engineering' },
       { v: 'NEET — Medical' },
       { v: 'CUET — Top universities' },
-      { v: 'Merchant Navy — IMU CET' },
+      { v: 'Class 9–12 Board Mastery' },
       { v: 'CTET / HP TET / JBT — Teaching' },
       { v: 'Bank PO / Clerk / SSC' },
-      { v: 'Class 9–12 school marks' },
       { v: 'Still figuring it out', tag: 'completely fine 🙂' },
     ],
   },
@@ -106,10 +104,11 @@ const QUESTIONS = [
 /* route to the funnel that best matches their chosen exams */
 function routeFor(exams = []) {
   const has = (kw) => exams.some((e) => e.includes(kw))
-  if (has('SAT') || has('IELTS')) return { href: '/sat', label: 'Operation 1600 — your SAT launch desk', fomo: 'Top universities. Scholarships up to 100%. Your ticket starts on the next page.' }
   if (has('NDA')) return { href: '/enroll/nda', label: 'the NDA battle plan', fomo: '7+ officers were forged right here. You could be next.' }
+  if (has('Merchant')) return { href: '/merchant-navy', label: 'the Merchant Navy roadmap — IMU CET', fomo: 'One of the very few places in Himachal that prepares you for it.' }
   if (has('JEE')) return { href: '/enroll/jee', label: 'the JEE mission — taught by an NIT grad', fomo: 'Learn from someone who sat in the seat you want.' }
   if (has('NEET')) return { href: '/enroll/neet', label: 'the NEET 600+ plan', fomo: '50+ students from this room now wear the white coat.' }
+  if (has('Board')) return { href: '/crash-course', label: 'the Class 9–12 Board Mastery track', fomo: 'Full syllabus clarity and solved mock exams right on the board pattern.' }
   if (has('CUET')) return { href: '/cuet-coaching-una', label: 'the CUET route to DU, BHU & JNU', fomo: 'One exam, 250+ universities. Most students in Una never hear about it in time.' }
   if (has('Merchant')) return { href: '/merchant-navy-coaching-una', label: 'the Merchant Navy path — IMU CET', fomo: 'One of the very few places in Himachal that prepares you for it.' }
   if (has('CTET') || has('Bank') || has('SSC')) return { href: '/courses/govt-jobs', label: 'the Sarkari track — HP TET & Govt Jobs', fomo: 'A secure future, prepared right here in Una.' }
@@ -282,7 +281,7 @@ export default function SurveyExperience() {
             {/* ── INTRO ── */}
             {step === -1 && (
               <motion.div key="intro" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ ease }}>
-                <p className="text-2xl mb-2" style={{ fontFamily: "'Caveat', cursive", color: '#F5D76E', transform: 'rotate(-2deg)' }}>oh, hi there 🐾</p>
+                <p className="text-2xl mb-2" style={{ fontFamily: 'var(--font-hand)', letterSpacing: '0.015em', color: '#F5D76E', transform: 'rotate(-2deg)' }}>oh, hi there 🐾</p>
                 <h1 className="text-3xl sm:text-4xl font-semibold text-white leading-tight mb-3" style={{ fontFamily: 'var(--font-display)' }}>
                   Answer <span className="text-gold-shimmer">13 tiny things.</span><br />I&apos;ll show you your door.
                 </h1>
@@ -299,11 +298,11 @@ export default function SurveyExperience() {
             {current && (
               <motion.div key={current.id} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.28, ease }}>
                 {current.sensitive && (
-                  <p className="text-sm mb-2" style={{ fontFamily: "'Caveat', cursive", color: '#6FAA7A' }}>
+                  <p className="text-sm mb-2" style={{ fontFamily: 'var(--font-hand)', letterSpacing: '0.015em', color: '#6FAA7A' }}>
                     (eyes closed — this stays between us 🙈)
                   </p>
                 )}
-                <h2 className="text-2xl sm:text-3xl font-bold text-white leading-snug mb-6" style={{ fontFamily: "'Caveat', cursive" }}>
+                <h2 className="text-2xl sm:text-3xl font-normal text-white leading-snug mb-6" style={{ fontFamily: 'var(--font-hand)', letterSpacing: '0.015em' }}>
                   {current.q}
                 </h2>
 
@@ -390,14 +389,14 @@ export default function SurveyExperience() {
             {/* ── DONE ── */}
             {done && route && (
               <motion.div key="done" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ ease }}>{/* enter-only */}
-                <p className="text-2xl mb-1" style={{ fontFamily: "'Caveat', cursive", color: '#F5D76E' }}>
+                <p className="text-2xl mb-1" style={{ fontFamily: 'var(--font-hand)', letterSpacing: '0.015em', color: '#F5D76E' }}>
                   got it, {(answers.name || 'friend').split(' ')[0]}! 🎉
                 </p>
                 <h2 className="text-3xl sm:text-4xl font-semibold text-white leading-tight mb-3" style={{ fontFamily: 'var(--font-display)' }}>
                   I know exactly<br />where you belong.
                 </h2>
                 <p className="text-gray-300 text-sm max-w-xs mx-auto mb-2">{route.fomo}</p>
-                <p className="text-xs mb-7" style={{ fontFamily: "'Caveat', cursive", color: '#6FAA7A' }}>
+                <p className="text-xs mb-7" style={{ fontFamily: 'var(--font-hand)', letterSpacing: '0.015em', color: '#6FAA7A' }}>
                   taking you to {route.label}…
                 </p>
                 <div className="flex flex-col items-center gap-3">

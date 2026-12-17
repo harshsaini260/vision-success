@@ -27,7 +27,7 @@ const SECTIONS = [
     title: '1. Who we are',
     body: [
       `This Privacy Policy explains how ${SITE.name} ("Vision Success", "we", "our") handles basic personal information collected on ${SITE.url} and at our coaching centre at ${SITE.address}.`,
-      'We are an offline and digital-assisted coaching institute preparing students for NDA, JEE, NEET, CUET, SAT, IELTS, Merchant Navy, and Class 9–12 board examinations.',
+      'We are an offline and digital-assisted coaching institute preparing students for NDA, JEE, NEET, CUET, Merchant Navy (IMU-CET), and Class 9–12 board examinations.',
     ],
   },
   {

@@ -41,7 +41,7 @@ export default function HelloExperience() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.0, duration: 0.8, ease }}
           className="mt-2 text-2xl"
-          style={{ fontFamily: "'Caveat', cursive", color: '#F5D76E', transform: 'rotate(-2deg)' }}
+          style={{ fontFamily: 'var(--font-hand)', letterSpacing: '0.015em', color: '#F5D76E', transform: 'rotate(-2deg)' }}
         >
           oh! you found me…
         </motion.p>
@@ -101,7 +101,7 @@ export default function HelloExperience() {
           animate={{ opacity: 1 }}
           transition={{ delay: 4.4, duration: 0.8 }}
           className="mt-2 text-xl"
-          style={{ fontFamily: "'Caveat', cursive", color: '#E05C42', transform: 'rotate(-1.5deg)' }}
+          style={{ fontFamily: 'var(--font-hand)', letterSpacing: '0.015em', color: '#E05C42', transform: 'rotate(-1.5deg)' }}
         >
           being early never comes twice.
         </motion.p>
@@ -121,12 +121,12 @@ export default function HelloExperience() {
             🐾 Begin the journey
           </Link>
           <Link
-            href="/#blueprint"
+            href="/courses"
             onClick={() => sfxChime()}
             className="text-sm font-semibold text-gold-400 hover:text-gold-300 transition-colors"
             style={{ fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }}
           >
-            🎁 or steal my free SAT Blueprint first →
+            🎖️ Explore NDA, Merchant Navy, JEE, NEET &amp; Boards →
           </Link>
         </motion.div>
 

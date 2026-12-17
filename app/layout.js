@@ -19,15 +19,15 @@ export const metadata = {
     template: '%s | Vision Success',
   },
   description:
-    'Himachal’s best NDA coaching, in Una: taught by Surinder Singh (NIT Hamirpur), 7+ officers trained, an NDA rank of All India 184. Also Merchant Navy, JEE, NEET, SAT & IELTS. Free demo class.',
+    'Himachal’s best NDA coaching, in Una: taught by Surinder Singh (NIT Hamirpur), 7+ officers trained, an NDA rank of All India 184. Also Merchant Navy (IMU-CET), JEE, NEET and Class 9–12 Boards. Free demo class.',
   keywords:
-    'NDA coaching Una, NEET coaching Una HP, JEE coaching Una, SAT coaching Una, SAT coaching Himachal Pradesh, IELTS coaching Una, IELTS Una HP, study abroad Una, study abroad consultant Himachal, coaching institute Una, best coaching institute Una, coaching centre near me Una, physics coaching Una, chemistry coaching Una, biology coaching Una, maths coaching Una, CUET coaching Una, merchant navy coaching Una, tuition Una, coaching Amb, coaching Mehatpur, coaching Gagret, entrance exam coaching Himachal, SAT classes near Chandigarh, digital SAT prep India',
+    'NDA coaching Una, NEET coaching Una HP, JEE coaching Una, coaching institute Una, best coaching institute Una, coaching centre near me Una, physics coaching Una, chemistry coaching Una, biology coaching Una, maths coaching Una, CUET coaching Una, merchant navy coaching Una, tuition Una, coaching Amb, coaching Mehatpur, coaching Gagret, entrance exam coaching Himachal, Class 10 Class 12 Board coaching Una',
   alternates: { canonical: '/' },
   openGraph: {
     images: [OG_IMAGE],
     title: 'Himachal’s Best NDA Coaching — Vision Success, Una',
     description:
-      'Taught by Surinder Singh · 7+ officers trained · an NDA rank of All India 184 · plus Merchant Navy, NEET, JEE, SAT & IELTS. Published fees. Free demo class.',
+      'Taught by Surinder Singh · 7+ officers trained · an NDA rank of All India 184 · plus Merchant Navy (IMU-CET), NEET, JEE & Class 9–12 Boards. Published fees. Free demo class.',
     url: SITE.url,
     siteName: SITE.name,
     type: 'website',
@@ -37,7 +37,7 @@ export const metadata = {
     card: 'summary_large_image',
     title: 'Himachal’s Best NDA Coaching — Vision Success, Una',
     description:
-      'Taught by Surinder Singh · 7+ officers trained · NDA rank AIR 184 · Merchant Navy · NEET · JEE · SAT & IELTS. Free demo class.',
+      'Taught by Surinder Singh · 7+ officers trained · NDA rank AIR 184 · Merchant Navy · NEET · JEE & Class 9–12 Boards. Free demo class.',
   },
   robots: { index: true, follow: true },
   /* who built it */
@@ -100,7 +100,7 @@ const jsonLd = {
       currenciesAccepted: 'INR',
       description:
         'Coaching institute in Una, Himachal Pradesh, India: NDA (Army, Navy, Air Force) with SSB interview training, ' +
-        'the Merchant Navy (IMU-CET), JEE, NEET, CUET, SAT and IELTS for study abroad, Class 9–12 Maths, Physics, ' +
+        'the Merchant Navy (IMU-CET), JEE, NEET, CUET, Class 9–12 Maths, Physics, ' +
         'Chemistry and Biology (CBSE and HP Board), and HP government jobs. NIT Hamirpur faculty; every fee is published.',
       address: {
         '@type': 'PostalAddress',
@@ -133,7 +133,7 @@ const jsonLd = {
       knowsAbout: [
         'NDA exam preparation', 'SSB interview', 'Indian Air Force', 'Indian Navy', 'Indian Army',
         'Merchant Navy', 'IMU-CET', 'Nautical Science', 'Marine Engineering',
-        'JEE Main', 'JEE Advanced', 'NEET UG', 'CUET', 'SAT', 'IELTS', 'Study abroad',
+        'JEE Main', 'JEE Advanced', 'NEET UG', 'CUET',
         'CBSE Class 10', 'CBSE Class 12', 'HP Board', 'HP TET',
         'Mathematics', 'Physics', 'Chemistry', 'Biology',
       ],
@@ -153,9 +153,8 @@ const jsonLd = {
           'Merchant Navy (IMU-CET) Coaching Una',
           'JEE Coaching Una',
           'NEET Coaching Una',
-          'SAT Coaching Una',
-          'IELTS Coaching Una',
           'CUET Coaching Una',
+          'Class 9–12 Board Crash Course Una',
           'Mathematics Coaching Una',
           'Physics Coaching Una',
           'Chemistry Coaching Una',
@@ -205,10 +204,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en-IN" suppressHydrationWarning>
       <head>
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/SurinderSirHand.woff2" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700;800&family=Caveat:wght@600;700&family=Kalam:wght@400;700&family=Cinzel:wght@500;600;700;800;900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700;800&family=Cinzel:wght@500;600;700;800;900&display=swap"
           rel="stylesheet"
         />
         {/* The services' mottos in Devanagari: only the glyphs those few

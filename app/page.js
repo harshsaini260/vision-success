@@ -7,18 +7,17 @@ import Link from 'next/link'
    first paint never waits for it — elegance is also speed. */
 import { COURSES } from '@/lib/courses'
 import { SITE, wa } from '@/lib/site'
-import { nextSat, satMoment, daysTo } from '@/lib/sat'
 import { POSTS, questionOfTheDay } from '@/lib/blog'
 import QuickLeadForm from '@/components/QuickLeadForm'
 import BattlefieldPopup from '@/components/BattlefieldPopup'
-import DepartureBoard from '@/components/DepartureBoard'
 import PolarBuddy from '@/components/PolarBuddy'
 import Scribble from '@/components/Scribble'
 import StudentStories from '@/components/StudentStories'
 import ProofRail from '@/components/ProofRail'
 import ConceptRail from '@/components/ConceptRail'
-import StudyAbroadFilm from '@/components/StudyAbroadFilm'
 import Opening from '@/components/Opening'
+
+const daysTo = (ms, from = Date.now()) => Math.max(1, Math.ceil((ms - from) / 86400000))
 import FreedomOffer from '@/components/FreedomOffer'
 import Creed from '@/components/Creed'
 import DefenceHero from '@/components/defence/DefenceHero'
@@ -38,7 +37,7 @@ import Icon from '@/components/Icon'
 /* ─── CONSTANTS ─── */
 /* Trust bar (brief C8) — static values, not counters */
 const TRUST_STATS = [
-  { big: '1540', label: "Mentor's Own SAT Score", icon: '🌍' },
+  { big: '7+', label: 'NDA Officers Trained', icon: '🎖️' },
   { big: 'NIT', label: 'Hamirpur Faculty', icon: '🎓' },
   { big: '90%+', label: 'Board Results', icon: '🏆' },
   { big: '4.9★', label: 'Google Rating', icon: '⭐' },
@@ -49,23 +48,7 @@ const HOME_FAQS = [
   BEST_NDA_FAQ,
   {
     q: 'Which courses does Vision Success Una offer?',
-    a: 'NDA coaching is our flagship (written + SSB). We also run JEE Mains & Advanced, NEET, CUET, Merchant Navy (IMU CET), and Class 9–12 coaching for HPBOSE and CBSE — plus subject tuition for Maths, Physics, Chemistry, and Biology. And we are Una\'s first study-abroad desk: Digital SAT and IELTS preparation under one roof.',
-  },
-  {
-    q: 'Is there SAT or IELTS coaching in Una for studying abroad?',
-    a: 'Yes — Vision Success runs Una\'s first study-abroad desk. We prepare students for the Digital SAT (Math + Reading & Writing, with full-length adaptive mocks) and IELTS (Listening, Reading, Writing, Speaking with band-score strategy). Your first class is a free demo.',
-  },
-  {
-    q: 'Who teaches the SAT at Vision Success?',
-    a: 'Your SAT mentor scored 1540 out of 1600 himself — a top 1% score worldwide. You learn the exam from someone who has actually beaten it, alongside our NIT Hamirpur faculty for Math.',
-  },
-  {
-    q: 'Can college students also prepare for the SAT?',
-    a: 'Yes — the SAT has no age limit and no eligibility bar. Many bachelor\'s students use it to transfer abroad or restart in a global university. Whether you are in Class 10 or mid-degree, the door is open.',
-  },
-  {
-    q: 'What is the free SAT Blueprint?',
-    a: 'A 7-page guide we wrote covering the Digital SAT format, the Desmos calculator strategy, the scholarship math, a 10-week roadmap to 1400+, and every 2026–27 test date. Download it free from the homepage with just your name and phone number.',
+    a: 'NDA coaching is our flagship (written + SSB). We also run Merchant Navy (IMU CET), JEE Mains & Advanced, NEET, CUET, and Class 9–12 Board coaching for HPBOSE and CBSE — plus focused subject tuition for Maths, Physics, Chemistry, and Biology.',
   },
   {
     q: 'Is there Physics, Chemistry and Biology coaching in Una?',
@@ -117,7 +100,7 @@ const GALLERY = [
 ]
 
 const TICKER_ITEMS = [
-  '🌍 SAT Mentor Scored 1540 Himself — Top 1% Worldwide',
+  '⚓ Merchant Navy (IMU-CET) Coaching in Una',
   '🎖️ 7+ NDA Officers Trained',
   '🎓 NIT Hamirpur Faculty',
   '🩺 50+ MBBS Admissions',
@@ -185,8 +168,8 @@ function FadeIn({ children, delay = 0, direction = 'up' }) {
   const variants = {
     hidden: {
       opacity: 0,
-      y: direction === 'up' ? 30 : direction === 'down' ? -30 : 0,
-      x: direction === 'left' ? 30 : direction === 'right' ? -30 : 0,
+      y: direction === 'up' ? 18 : direction === 'down' ? -18 : 0,
+      x: direction === 'left' ? 18 : direction === 'right' ? -18 : 0,
     },
     visible: { opacity: 1, y: 0, x: 0 },
   }
@@ -197,7 +180,7 @@ function FadeIn({ children, delay = 0, direction = 'up' }) {
       variants={variants}
       initial="hidden"
       animate={inView ? 'visible' : 'hidden'}
-      transition={{ duration: 0.6, delay, ease: [0.4, 0, 0.2, 1] }}
+      transition={{ duration: 0.45, delay: Math.min(delay, 0.24), ease: [0.23, 1, 0.32, 1] }}
     >
       {children}
     </motion.div>
@@ -205,7 +188,7 @@ function FadeIn({ children, delay = 0, direction = 'up' }) {
 }
 
 /* ─── ROTATING OUTCOME — the destination keeps changing ─── */
-const FORGE_WORDS = ['THE SAT (1540)', 'IIT', 'AIIMS', 'THE NDA', 'A SARKARI JOB', 'CANADA']
+const FORGE_WORDS = ['THE NDA', 'MERCHANT NAVY', 'IIT-JEE', 'AIIMS NEET', 'BOARD 95%+', 'A SARKARI JOB']
 
 function RotatingWord() {
   const [i, setI] = useState(0)
@@ -237,10 +220,10 @@ function RotatingWord() {
 /* ─── LIVE PULSE — a green-dot status that rotates TRUE facts ───
    Honest "alive" feel without a fake occupancy counter. */
 const PULSE_FACTS = [
-  'Mentor on the desk scored 1540 — top 1% worldwide',
+  'NIT Hamirpur faculty leading Maths, Physics & strategy in Una',
   '7+ students now serve as NDA officers',
   '50+ MBBS admissions from this classroom',
-  'Una’s first & only SAT + IELTS desk',
+  'Dedicated Merchant Navy (IMU-CET) & NDA SSB desk in Una',
   'Small batches — never more than 15 students',
 ]
 function LivePulse() {
@@ -305,254 +288,13 @@ function TwoEndings() {
         {nopeIdx < 0 ? '😴 Stay comfortable' : NOPE[nopeIdx % NOPE.length]}
       </button>
       <Link
-        href="/enroll/sat"
+        href="/enroll"
         onClick={() => sfxWhoosh()}
         className="btn-gold inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl text-base animate-pulse-gold"
       >
-        🛫 Get On The Plane
+        🚀 Claim Your Free Demo Class
       </Link>
     </div>
-  )
-}
-
-/* ─── BROCHURE MAGNET — Paper-chan guards the Blueprint ───
-   The 7-page SAT Blueprint PDF, unlocked by name + phone.
-   Lead lands in the enrollments collection (visible in /admin);
-   a Firestore hiccup never blocks the student's download. */
-const BROCHURE_PATH = '/brochure/Vision-Success-SAT-Blueprint.pdf'
-
-function BrochureMagnet() {
-  const [name, setName] = useState('')
-  const [phone, setPhone] = useState('')
-  const [error, setError] = useState('')
-  const [status, setStatus] = useState('idle') // idle | saving | done
-  const [days, setDays] = useState(null)
-  const [poked, setPoked] = useState(false)
-  const [pokeCount, setPokeCount] = useState(0)
-
-  useEffect(() => {
-    /* computed after mount so SSR HTML never goes stale */
-    const t = nextSat()
-    setDays(daysTo(satMoment(t)))
-  }, [])
-
-  const poke = () => {
-    sfxChime()
-    setPoked(true)
-    setPokeCount((c) => c + 1)
-  }
-
-  const unlock = async (e) => {
-    e.preventDefault()
-    const digits = phone.replace(/\D/g, '')
-    if (!name.trim()) return setError('Please tell us your name')
-    if (digits.length < 10) return setError('Please enter a valid 10-digit phone number')
-    setError('')
-    setStatus('saving')
-    try {
-      const [{ addDoc, collection, serverTimestamp }, { db }] = await Promise.all([
-        import('firebase/firestore'),
-        import('@/lib/firebase'),
-      ])
-      await addDoc(collection(db, 'enrollments'), {
-        fullName: name.trim(),
-        phone: digits.slice(-10),
-        city: '',
-        course: 'SAT Blueprint (Brochure Download)',
-        source: 'brochure-magnet',
-        status: 'new',
-        timestamp: serverTimestamp(),
-        createdAtISO: new Date().toISOString(),
-      })
-    } catch (err) {
-      console.error('Brochure lead save failed:', err)
-    }
-    try {
-      if (typeof window.gtag === 'function') {
-        window.gtag('event', 'generate_lead', { event_category: 'conversion', event_label: 'sat-blueprint' })
-      }
-    } catch {}
-    playFanfare()
-    import('canvas-confetti')
-      .then((m) =>
-        m.default({
-          particleCount: 90,
-          spread: 75,
-          origin: { y: 0.75 },
-          colors: ['#D4AF37', '#F5D76E', '#ffffff'],
-        })
-      )
-      .catch(() => {})
-    const a = document.createElement('a')
-    a.href = BROCHURE_PATH
-    a.download = 'Vision-Success-SAT-Blueprint.pdf'
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    try { localStorage.setItem('vs-blueprint-grabbed', '1') } catch {}
-    setStatus('done')
-  }
-
-  return (
-    <section
-      id="blueprint"
-      className="relative overflow-hidden py-11 md:py-16 px-4 scroll-mt-20"
-      style={{ background: 'linear-gradient(180deg, var(--ink-2) 0%, var(--ink) 100%)' }}
-    >
-      <div
-        aria-hidden
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 65% 55% at 50% 0%, rgba(var(--accent-rgb),0.09) 0%, transparent 65%)',
-        }}
-      />
-      <div className="max-w-3xl mx-auto relative z-10">
-        <FadeIn>
-          <div className="text-center mb-8">
-            <span className="section-tag mb-4 inline-block">The SAT Blueprint — Yours Free</span>
-            <h2
-              className="text-4xl md:text-5xl font-semibold text-white mb-3 leading-tight"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              Dreams Bigger Than{' '}
-              <span className="text-gold-shimmer">Borders?</span>
-            </h2>
-            <p className="text-gray-400 text-sm max-w-md mx-auto">
-              <em className="text-gray-300">“Some exams give you marks. This one gives you the world.”</em>
-              <br />
-              Our free 7-page Blueprint has the whole heist — the Desmos hack, the scholarship
-              math, the 10-week road to 1400+ — written by the mentor who{' '}
-              <strong className="text-gold-400">scored 1540 himself</strong>.
-            </p>
-            {days !== null && (
-              <p
-                className="mt-3 text-xs font-bold uppercase tracking-[0.2em]"
-                style={{ color: '#E05C42', fontFamily: 'var(--font-ui)' }}
-              >
-                ⏳ Next SAT drops in {days} days…
-              </p>
-            )}
-          </div>
-        </FadeIn>
-
-        <FadeIn delay={0.1}>
-          <div className="glass-card rounded-3xl p-6 sm:p-8 max-w-xl mx-auto" style={{ border: '1.5px solid rgba(var(--accent-rgb),0.3)' }}>
-            <div className="flex flex-col sm:flex-row items-center gap-6">
-              {/* Paper-chan, the little guardian — poke for a chime */}
-              <div className="flex-shrink-0 relative" aria-hidden>
-                <span className="kawaii-sparkle" style={{ top: -12, left: -16 }}>✦</span>
-                <span className="kawaii-sparkle" style={{ top: -4, right: -18, animationDelay: '1.1s' }}>✧</span>
-                <span className="kawaii-sparkle" style={{ bottom: 6, left: -20, animationDelay: '2s' }}>✦</span>
-                <div
-                  className={`paper-chan cursor-pointer ${poked ? 'paper-poke' : ''}`}
-                  onClick={poke}
-                  onAnimationEnd={() => setPoked(false)}
-                >
-                  <span className="kawaii-eye left" />
-                  <span className="kawaii-eye right" />
-                  <span className="kawaii-blush left" />
-                  <span className="kawaii-blush right" />
-                  <span className="kawaii-mouth" />
-                </div>
-                <p
-                  className="text-center text-[10px] mt-2 text-gray-500 uppercase tracking-[0.2em]"
-                  style={{ fontFamily: 'var(--font-ui)' }}
-                >
-                  {status === 'done'
-                    ? 'yayy!! 🎉'
-                    : pokeCount === 0
-                    ? 'unlock me~'
-                    : pokeCount < 3
-                    ? 'hehe~ 💛'
-                    : pokeCount < 6
-                    ? 'that tickles!!'
-                    : 'ok ok, fill the form!! 😤'}
-                </p>
-              </div>
-
-              {/* the gate */}
-              {status === 'done' ? (
-                <div className="flex-1 text-center sm:text-left">
-                  <h3 className="text-xl font-semibold text-white mb-2" style={{ fontFamily: 'var(--font-display)' }}>
-                    📖 Blueprint unlocked!
-                  </h3>
-                  <p className="text-sm text-gray-400 mb-4">
-                    Your download has started. Read page 3 twice — that's where the money is. 😉
-                  </p>
-                  <a
-                    href={BROCHURE_PATH}
-                    download
-                    className="btn-ghost inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs"
-                  >
-                    ⬇ Tap here if it didn't start
-                  </a>
-                </div>
-              ) : (
-                <form onSubmit={unlock} className="flex-1 w-full space-y-3">
-                  <input
-                    className="form-input"
-                    placeholder="Your name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    onFocus={() => {
-                      try {
-                        if (typeof window.gtag === 'function') {
-                          window.gtag('event', 'form_start', { event_category: 'conversion', event_label: 'sat-blueprint' })
-                        }
-                      } catch {}
-                    }}
-                    autoComplete="name"
-                    aria-label="Your name"
-                  />
-                  <input
-                    className="form-input"
-                    type="tel"
-                    inputMode="numeric"
-                    placeholder="10-digit phone number"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    autoComplete="tel"
-                    aria-label="Phone number"
-                  />
-                  {error && <p className="text-sm" style={{ color: '#F87171' }}>{error}</p>}
-                  <button
-                    type="submit"
-                    disabled={status === 'saving'}
-                    className="btn-gold w-full py-3.5 rounded-xl text-sm disabled:opacity-60"
-                  >
-                    {status === 'saving' ? 'Unlocking…' : '🔓 Unlock My Blueprint'}
-                  </button>
-                  <p className="text-[10px] text-gray-500 text-center">
-                    No spam, ever. One call from us about your SAT plan — that's it. 🤝
-                  </p>
-                  <p className="text-center pt-1">
-                    <Scribble color="gold" rotate={2} size="sm">
-                      I wrote every page of it myself — H. ✎
-                    </Scribble>
-                  </p>
-                </form>
-              )}
-            </div>
-          </div>
-        </FadeIn>
-
-        <FadeIn delay={0.18}>
-          <p className="text-center mt-6">
-            {/* This said "WATCH THE FULL MISSION BRIEF" and landed on a
-                page with no film on it. There is one now, and the anchor
-                goes straight to it. */}
-            <Link
-              href="/sat#film"
-              className="inline-flex items-center gap-2 text-sm font-bold text-gold-400 hover:text-gold-300 transition-colors"
-              style={{ fontFamily: 'var(--font-display)', letterSpacing: '0.06em' }}
-            >
-              🎬 CURIOUS? WATCH THE FULL MISSION BRIEF — THE WAR CLOCK IS TICKING →
-            </Link>
-          </p>
-        </FadeIn>
-      </div>
-    </section>
   )
 }
 
@@ -581,13 +323,12 @@ function DeadlineStrip() {
         expected: (exam.note || '').includes('expected'),
       }
     }
-    const sat = nextSat(now)
     setItems(
       [
-        { id: 'sat', emoji: '🌍', label: 'SAT', href: '/sat', days: daysTo(satMoment(sat), now), date: sat.label, expected: false },
         fromCourse('nda', '🎖️', 'NDA WRITTEN', '/courses/nda'),
         fromCourse('jee', '⚙️', 'JEE MAINS', '/courses/jee'),
         fromCourse('neet', '🩺', 'NEET UG', '/courses/neet'),
+        fromCourse('merchant-navy', '⚓', 'IMU-CET NAVY', '/merchant-navy'),
       ]
         .filter(Boolean)
         .sort((a, b) => a.days - b.days)
@@ -664,7 +405,7 @@ function DeadlineStrip() {
         </div>
         <p className="text-[10px] text-gray-600 mt-3 text-center max-w-md mx-auto leading-relaxed">
           <span className="text-gray-500">*</span> Estimated from last year&apos;s exam cycle — the exact
-          date is locked the moment the board announces it. SAT dates are the official College Board calendar.
+          date is locked the moment the board announces it.
         </p>
         <p className="text-center mt-2">
           <Scribble color="gold" rotate={-2}>tick tock, dost… ⏳</Scribble>
@@ -722,7 +463,7 @@ function Manifesto() {
         </FadeIn>
         <FadeIn delay={0.85}>
           <div className="mt-8">
-            <Link href="/enroll/sat" className="btn-gold inline-flex items-center gap-2 px-8 py-4 rounded-xl text-base animate-pulse-gold">
+            <Link href="/enroll" className="btn-gold inline-flex items-center gap-2 px-8 py-4 rounded-xl text-base animate-pulse-gold">
               🚀 Start Dreaming Louder
             </Link>
           </div>
@@ -790,100 +531,6 @@ function ScrollTeaser() {
   )
 }
 
-/* ─── DEPARTURES — Una to the World ───
-   Split-flap airport board (components/DepartureBoard) framed as a
-   showpiece: where our SAT/IELTS dreamers actually land. */
-function DeparturesSection() {
-  return (
-    <section className="section-padding" style={{ background: 'linear-gradient(180deg, var(--ink-2) 0%, var(--ink) 100%)' }}>
-      <div className="max-w-3xl mx-auto">
-        <FadeIn>
-          <div className="text-center mb-8">
-            <span className="section-tag mb-4 inline-block">Now Boarding</span>
-            <h2 className="text-4xl md:text-5xl font-semibold text-white mb-2" style={{ fontFamily: 'var(--font-display)' }}>
-              Departures: <span className="text-gold-shimmer">Una → The World</span>
-            </h2>
-            <p className="text-gray-400 text-sm max-w-md mx-auto">
-              One SAT score is a boarding pass. Watch the board — every city on it is reachable from a
-              classroom in Una.
-            </p>
-          </div>
-        </FadeIn>
-        <FadeIn delay={0.1}>
-          <DepartureBoard />
-        </FadeIn>
-        <p className="text-center mt-3">
-          <Scribble color="gold" rotate={2} size="sm">your city goes on this board next ✈</Scribble>
-        </p>
-      </div>
-    </section>
-  )
-}
-
-/* ─── A NOTE FROM THE MENTOR'S DESK ───
-   Retired from the homepage August 2026 — good writing, but a 950px
-   letter is not what a visitor with no patience needs before they have
-   decided we are worth reading. Kept for a page of its own. */
-/* ─── A NOTE FROM THE MENTOR'S DESK ───
-   Warm, handwritten letter. Humanises the whole site and reassures
-   the parent reading over a student's shoulder. */
-function MentorLetter() {
-  return (
-    <section className="py-10 md:py-14 px-4" style={{ background: 'linear-gradient(180deg, var(--ink-3) 0%, #0C1A2E 100%)' }}>
-      <div className="max-w-2xl mx-auto">
-        <FadeIn>
-          <div
-            className="paper-note rounded-sm px-6 py-8 sm:px-12 sm:py-12 relative"
-            style={{ transform: 'rotate(-0.6deg)' }}
-          >
-            <span
-              aria-hidden
-              className="absolute -top-2.5 left-1/2 w-24 h-5 opacity-70"
-              style={{ background: 'rgba(var(--accent-rgb),0.5)', transform: 'translateX(-50%) rotate(-2deg)' }}
-            />
-            <p
-              className="text-[11px] uppercase tracking-[0.28em] mb-5 opacity-60"
-              style={{ fontFamily: 'var(--font-ui)', color: '#7A6A48' }}
-            >
-              A note from the mentor&apos;s desk
-            </p>
-            <div
-              className="space-y-4 text-lg sm:text-xl leading-relaxed"
-              style={{ fontFamily: "'Caveat', cursive", color: '#3B3325' }}
-            >
-              <p>Dear parent, dear student,</p>
-              <p>
-                When I told people in Una I&apos;d sit an American exam, most of them smiled — the
-                kind of smile you give a child&apos;s daydream. <em>&ldquo;That&apos;s not for
-                people like us.&rdquo;</em>
-              </p>
-              <p>
-                I sat it anyway. 1540, top 1% on Earth. I&apos;m not a genius; I was just too
-                stubborn to let someone else decide the size of my dream — and that stubbornness is
-                the only thing I really teach.
-              </p>
-              <p>
-                Come watch a class and ask your hardest question. Fees will never be the reason a
-                capable student is turned away.
-              </p>
-              <p className="font-bold">Dream louder than your town. I did. So can you.</p>
-            </div>
-            <p
-              className="mt-6 text-2xl sm:text-3xl leading-tight"
-              style={{ fontFamily: "'Caveat', cursive", color: '#7A2F1E' }}
-            >
-              — Harsh Saini
-            </p>
-            <p className="text-xs text-gray-600 mt-1" style={{ fontFamily: 'Inter, sans-serif' }}>
-              SAT Mentor · scored 1540 (top 1%) · the small-town kid who chased the dream to Canada
-            </p>
-          </div>
-        </FadeIn>
-      </div>
-    </section>
-  )
-}
-
 /* ─── WHY FAMILIES TRUST US — credibility pillars ───
    Honest, verifiable track record (no invented names, no fake
    reviews). Doubles as social proof while real Google reviews
@@ -891,8 +538,8 @@ function MentorLetter() {
 const TRUST_PILLARS = [
   {
     icon: '🎓',
-    title: 'Founder from NIT · SAT mentor scored 1540',
-    text: 'Led by an NIT Hamirpur alumnus for the core exams, with a SAT mentor who studied in Canada and scored 1540. You learn from people who cleared these exams themselves — not tutors reading from a guidebook.',
+    title: 'NIT Hamirpur Alumni · 13+ Years in Una',
+    text: 'Led directly by an NIT Hamirpur alumnus for core Maths, Physics, Chemistry & Strategy. You learn from faculty who cracked tough entrances themselves — not tutors reading from a guidebook.',
   },
   {
     icon: '🎖️',
@@ -961,53 +608,6 @@ function TrustPillars() {
   )
 }
 
-/* ─── GIFT TAB — nobody leaves empty-handed ───
-   A gentle side-tab offering the free Blueprint. Appears after a
-   little scrolling, remembers if the visitor already grabbed it. */
-function GiftTab() {
-  const [show, setShow] = useState(false)
-  const [gone, setGone] = useState(false)
-
-  useEffect(() => {
-    try {
-      if (localStorage.getItem('vs-blueprint-grabbed') === '1') { setGone(true); return }
-    } catch {}
-    const onScroll = () => setShow(window.scrollY > 700)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  if (gone) return null
-
-  return (
-    <AnimatePresence>
-      {show && (
-        <motion.a
-          href="#blueprint"
-          initial={{ x: 90, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          exit={{ x: 90, opacity: 0 }}
-          transition={{ type: 'spring', stiffness: 240, damping: 26 }}
-          onClick={() => sfxChime()}
-          className="blueprint-tab fixed right-0 z-30 flex items-center gap-2 pl-3 pr-2 py-3 rounded-l-2xl"
-          style={{
-            background: 'linear-gradient(135deg, var(--accent), var(--accent-light))',
-            color: 'var(--ink-2)',
-            boxShadow: '-4px 4px 20px rgba(0,0,0,0.4)',
-            writingMode: 'vertical-rl',
-          }}
-          aria-label="Get the free SAT Blueprint"
-        >
-          <span className="text-lg" style={{ writingMode: 'horizontal-tb' }}>🎁</span>
-          <span className="text-xs font-semibold uppercase tracking-widest" style={{ fontFamily: 'var(--font-display)' }}>
-            Free Blueprint
-          </span>
-        </motion.a>
-      )}
-    </AnimatePresence>
-  )
-}
-
 /* ─── MAIN PAGE ─── */
 export default function HomePage() {
   /* Reviews are fetched by <StudentStories/> itself now, so the
@@ -1021,7 +621,6 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_FAQ_SCHEMA) }}
       />
-      <GiftTab />
       <BattlefieldPopup />
       <Stars />
 
@@ -1066,20 +665,6 @@ export default function HomePage() {
            claim. Grouped by subject so a visitor revising chemistry never
            has to swipe past physics. */}
       <ConceptRail />
-
-      {/* ─── THE STUDY-ABROAD DESK ───
-           The one door in Una that nobody else has, and the only one a
-           visitor cannot already picture. It lands after the concept
-           films on purpose: they have just watched us teach, so "we also
-           teach the exam that gets you out of here" is the next sentence
-           rather than a boast. The film states the choice and both doors
-           sit beside it — /sat and /ielts-coaching-una, which until now
-           had no link pointing at it from any rendered surface. ─── */}
-      <StudyAbroadFilm curiosity />
-
-      {/* ─── THE LETTER — shorter now, but it stays: it is the only place
-           on the homepage a parent hears one person speak. ─── */}
-      <MentorLetter />
 
       {/* ─── HERO ─── */}
       <section
@@ -1141,9 +726,9 @@ export default function HomePage() {
                 transition={{ duration: 0.8, delay: 0.25 }}
                 className="text-base md:text-lg text-gray-300 mb-5 max-w-xl mx-auto lg:mx-0 leading-relaxed"
               >
-                <span className="text-gold-400 font-semibold">SAT · IELTS · NDA · JEE · NEET · HP TET · Govt Jobs</span> —
-                all under one roof, with a mentor who scored{' '}
-                <span className="text-gold-400 font-semibold">1540 himself</span>. No fluff. Just results.
+                <span className="text-gold-400 font-semibold">NDA · Merchant Navy · JEE · NEET · Class 9–12 Boards</span> —
+                taught under one roof by{' '}
+                <span className="text-gold-400 font-semibold">NIT Hamirpur faculty</span> and mentors who build real rankers. No fluff. Just results.
               </motion.p>
 
               {/* live pulse — honest, rotating, alive */}
@@ -1237,7 +822,7 @@ export default function HomePage() {
                     pick one… I dare you ✎
                   </Scribble>
                   {[
-                    { emoji: '🌍', big: 'STUDY ABROAD', small: 'SAT · IELTS', href: '/sat', hot: true },
+                    { emoji: '⚓', big: 'MERCHANT NAVY', small: 'IMU-CET · Sponsorship', href: '/merchant-navy', hot: true },
                     { emoji: '🎖️', big: 'DEFENCE', small: 'NDA · SSB', href: '/enroll/nda' },
                     { emoji: '🩺', big: 'MED · ENGG', small: 'NEET · JEE', href: '/courses' },
                     { emoji: '🏛️', big: 'SARKARI', small: 'HP TET · Govt Jobs', href: '/courses/govt-jobs' },
@@ -1329,7 +914,7 @@ export default function HomePage() {
                 initial={{ opacity: 0, scale: 0.6, y: 14 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={{ type: 'spring', stiffness: 240, damping: 16, delay: 0.7 + i * 0.12 }}
-                className="glass-card rounded-2xl p-4 text-center"
+                className="glass-card glass-card-hover rounded-2xl p-4 text-center"
               >
                 <div className="text-2xl mb-1">{stat.icon}</div>
                 <div
@@ -1358,7 +943,11 @@ export default function HomePage() {
       {/* ─── ACHIEVEMENT TICKER ─── */}
       <div
         className="py-4 relative overflow-hidden"
-        style={{ background: 'linear-gradient(90deg, var(--accent), var(--accent-dark), var(--accent))' }}
+        style={{
+          background: 'linear-gradient(90deg, var(--accent-light), var(--accent) 45%, var(--accent-dark) 75%, var(--accent))',
+          borderTop: '1px solid rgba(255,255,255,0.32)',
+          borderBottom: '1px solid rgba(0,0,0,0.35)',
+        }}
       >
         <div className="ticker-wrap">
           <div className="ticker-content">
@@ -1378,23 +967,12 @@ export default function HomePage() {
       {/* ─── DEADLINES — URGENCY FIRST ─── */}
       <DeadlineStrip />
 
-      {/* ─── THE BLUEPRINT — grab it before you even reach the courses ─── */}
-      <BrochureMagnet />
-
-      {/* ─── 2026 SYSTEM REEL · JARVIS QR SCAN, PARENT COCKPIT & HARSH HANDWRITING ─── */}
+      {/* ─── 2026 SYSTEM REEL · JARVIS QR SCAN, PARENT COCKPIT & SURINDER SIR HANDWRITING ─── */}
       <SystemShowcase />
 
       {/* ─── COURSES — the whole map on one screen ───
-           This block was 2,113px: a large featured SAT panel, then seven
-           long cards, then a three-step process strip. Somebody deciding
-           where they fit does not need any of that here — they need to
-           see every door at once and tap the one that is theirs. The long
-           copy already lives on each course page, which is where a person
-           who has chosen actually goes.
-
-           The SAT desk is now featured by treatment rather than by taking
-           up half the section. (The old opening tag also carried two
-           `style` props, so the background was being silently dropped.) */}
+           Every door at once so students and parents can immediately tap
+           the exam or board batch that fits them. */}
       <section
         id="courses"
         style={{
@@ -1420,11 +998,11 @@ export default function HomePage() {
           </FadeIn>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-            <Link href="/sat" className="course-tile course-tile--star">
-              <span className="course-tile-emoji" aria-hidden>🌍</span>
-              <span className="course-tile-badge">1540 MENTOR</span>
-              <span className="course-tile-name">SAT &amp; IELTS</span>
-              <span className="course-tile-line">Study abroad — taught by a 1540 scorer.</span>
+            <Link href="/crash-course" className="course-tile course-tile--star">
+              <span className="course-tile-emoji" aria-hidden>📚</span>
+              <span className="course-tile-badge">BOARDS 9–12</span>
+              <span className="course-tile-name">Board Crash Course</span>
+              <span className="course-tile-line">Class 10 &amp; 12 — full revision + 3 board-pattern mocks.</span>
             </Link>
 
             {COURSES.map((c) => (
@@ -1464,13 +1042,6 @@ export default function HomePage() {
       <div id="stories" style={{ scrollMarginTop: 70 }}>
         <StudentStories />
       </div>
-
-      {/* ─── THE MIRROR — the visitor's own worry, answered straight ─── */}
-
-      {/* ─── EMOTIONAL ARC: dream → the person who did it → the tool ─── */}
-
-      {/* ─── DEPARTURES — the split-flap showpiece ─── */}
-      <DeparturesSection />
 
       {/* ─── WALL OF MOMENTS — real photos, polaroid wall ─── */}
       <section className="py-10 md:py-14 px-5 overflow-hidden" style={{ background: 'var(--ink-2)' }}>
@@ -1699,12 +1270,12 @@ export default function HomePage() {
                 className="text-xs sm:text-sm font-bold uppercase tracking-[0.18em] mb-5"
                 style={{ color: '#B3402E', fontFamily: 'var(--font-ui)' }}
               >
-                15 students crazy enough to leave Una
+                15 students ready to earn the rank
               </p>
               <p className="text-sm sm:text-base opacity-80 max-w-md mx-auto leading-relaxed mb-2">
-                Reward: <strong>the world.</strong> SAT training by a mentor who scored{' '}
-                <strong>1540 himself</strong>, IELTS under the same roof, fees negotiated,
-                excuses not accepted.
+                Reward: <strong>the uniform, white coat, or IIT seat.</strong> NDA, Merchant Navy, JEE, NEET &amp;
+                Class 9–12 Boards taught by{' '}
+                <strong>NIT Hamirpur alumni</strong>, fees negotiated, excuses not accepted.
               </p>
               <p className="text-sm opacity-70 max-w-md mx-auto leading-relaxed mb-7">
                 In five years you'll be telling one of two stories. Pick it now — it takes one tap:
@@ -1720,7 +1291,7 @@ export default function HomePage() {
                 📞 <a href={`tel:${SITE.phoneTel}`} className="phone-cta font-semibold">{SITE.phoneDisplay}</a>
                 &nbsp;·&nbsp;
                 <a
-                  href={wa('Hi! SAT / coaching ke baare mein baat karni hai 🌍')}
+                  href={wa('Hi! NDA / Merchant Navy / JEE / NEET / Boards coaching ke baare mein baat karni hai 🚀')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="whatsapp-cta font-semibold underline"

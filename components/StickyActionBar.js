@@ -2,15 +2,15 @@
 
 /* ─── STICKY BOTTOM ACTION BAR ───
    Always one thumb-tap from WhatsApp or a call. Mobile only (phones
-   are the audience). Hidden where a page has its own sticky bar
-   (/sat, /hello) or its own dedicated form (/appointment, /enroll,
-   /admin) so nothing double-stacks. */
+   are the audience). Hidden where a page has its own sticky bar or
+   its own dedicated form (/appointment, /enroll, /admin) so nothing
+   double-stacks. */
 
 import { usePathname } from 'next/navigation'
 import { SITE, wa } from '@/lib/site'
 import Icon from '@/components/Icon'
 
-const HIDE_ON = ['/sat', '/hello', '/start', '/appointment', '/enroll', '/admin', '/pass', '/portal']
+const HIDE_ON = ['/hello', '/start', '/appointment', '/enroll', '/admin', '/pass', '/portal']
 
 export default function StickyActionBar() {
   const pathname = usePathname() || '/'

@@ -24,7 +24,7 @@ export const CLASS_SUBJECTS = [
   'Biology',
   'NDA Maths',
   'GAT & English',
-  'SAT Prep',
+  'Board Revision',
   'Doubt Clinic',
   'Mock Test',
 ]
@@ -80,7 +80,7 @@ export async function saveDoorRemark(sid, {
   note = '',
   rating = null,
   classesTaken = [],
-  remarkBy = 'Harsh Saini',
+  remarkBy = 'Surinder Sir',
   pinTeacherNote = true,
 }) {
   const cleanNote = String(note || '').trim()

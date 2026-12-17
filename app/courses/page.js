@@ -8,10 +8,10 @@ import CourseFinder from '@/components/CourseFinder'
 function FadeIn({ children, delay = 0 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.6, delay, ease: [0.4, 0, 0.2, 1] }}
+      viewport={{ once: true, margin: '-50px' }}
+      transition={{ duration: 0.45, delay: Math.min(delay, 0.24), ease: [0.23, 1, 0.32, 1] }}
     >
       {children}
     </motion.div>
@@ -86,9 +86,9 @@ export default function CoursesPage() {
       {/* COURSES */}
       <div className="max-w-5xl mx-auto px-4 pb-20 space-y-12">
         {COURSES.map((course, i) => (
-          <FadeIn key={course.id} delay={i * 0.1}>
+          <FadeIn key={course.id} delay={i * 0.06}>
             <div
-              className="rounded-3xl overflow-hidden transition-all duration-300 hover:shadow-navy"
+              className="rounded-3xl overflow-hidden transition-transform duration-200 hover:-translate-y-1"
               style={{
                 background: course.bgColor,
                 border: `1.5px solid ${course.borderColor}`,

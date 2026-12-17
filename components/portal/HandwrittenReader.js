@@ -5,18 +5,27 @@ import Link from 'next/link'
 import { NOTE_CLASSES, NOTE_SUBJECTS, noteEnhancementOf } from '@/lib/notes/noteIndex'
 import { PYQ_CLASSES, PYQ_YEARS } from '@/lib/notes/pyqIndex'
 import NoteDiagram from '@/components/portal/NoteDiagrams'
+import OrganicRoadmap from '@/components/portal/OrganicRoadmap'
+import {
+  ChapterFlashcardDeck,
+  FlashcardSprint,
+  GuidedSolvedExample,
+  StoryAndMistakesPanel,
+} from '@/components/portal/StudyCompanions'
 import { sfxBanana, sfxBoing, sfxSplatter } from '@/lib/sfx'
 import { ComicBurst, LabBuddy } from '@/components/CartoonCrew'
 import { SITE, wa } from '@/lib/site'
 import './portal.css'
 
-/* ─── HARSH SAINI HANDWRITTEN STUDY VAULT ───
-   Physical ruled notebook rendered in Harsh Saini's actual vectorized
-   handwriting font (HarshSainiHand), fountain-pen vector diagrams,
-   crimson Board/JEE/NEET trap boxes, 1-tap formula copy, pen ink toggle,
-   revision completion stamps, and Polar bear ink watermark. */
+/* ─── SURINDER SIR HANDWRITTEN STUDY VAULT ───
+   Physical ruled notebook rendered in Surinder Sir's actual vectorized
+   handwriting font (SurinderSirHand), fountain-pen vector diagrams,
+   Zero-Jargon Everyday Story Mode, Interactive Flip Flashcards,
+   Guided Step-by-Step Numerical Solver, crimson Board/JEE/NEET trap boxes,
+   1-tap formula copy, pen ink toggle, revision completion stamps, and Polar watermark. */
 
 const REV_KEY = 'vs-revised-notes-v1'
+const CARDS_KEY = 'vs-mastered-cards-v1'
 const INKS = [
   { id: 'royal', label: 'Fountain Blue', dot: '#1B3B82' },
   { id: 'graphite', label: 'Graphite Jet', dot: '#1F2937' },
@@ -35,23 +44,40 @@ export default function HandwrittenReader({
   headingNode = null,
   onLaunchLab = null,
   cozyLockCta = null,
+  onOpenSignIn = null,
 }) {
-  const [vaultMode, setVaultMode] = useState(initialVaultMode === 'pyq' ? 'pyq' : 'notes')
+  const [vaultMode, setVaultMode] = useState(
+    initialVaultMode === 'pyq' ? 'pyq' : initialVaultMode === 'organic' ? 'organic' : initialVaultMode === 'cards' ? 'cards' : 'notes',
+  )
+
+  useEffect(() => {
+    if (initialVaultMode === 'pyq' || initialVaultMode === 'organic' || initialVaultMode === 'cards') {
+      setVaultMode(initialVaultMode)
+    }
+  }, [initialVaultMode])
   const [klass, setKlass] = useState('All')
   const [subject, setSubject] = useState('All')
   const [pyqYear, setPyqYear] = useState('All')
   const [search, setSearch] = useState('')
   const [openId, setOpenId] = useState(null)
+  const [studySection, setStudySection] = useState('all') // 'all' | 'story' | 'pages' | 'cards' | 'traps'
   const [ink, setInk] = useState('royal')
   const [revisedIds, setRevisedIds] = useState([])
+  const [masteredCardIds, setMasteredCardIds] = useState([])
   const [copiedIdx, setCopiedIdx] = useState(-1)
   const [quizAnswer, setQuizAnswer] = useState({})
   const [lockedPick, setLockedPick] = useState(null)
 
   const hasPyqMode = pyqPapers.length > 0 || lockedPyqCatalog.length > 0
+  const isOrganicMode = vaultMode === 'organic'
+  const isCardsMode = vaultMode === 'cards'
   const isPyqMode = hasPyqMode && vaultMode === 'pyq'
   const sourceItems = isPyqMode ? pyqPapers : notes
   const sourceLockedCatalog = isPyqMode ? lockedPyqCatalog : lockedCatalog
+  const totalFlashcardsCount = useMemo(
+    () => (notes || []).reduce((sum, n) => sum + (Array.isArray(n.flashcards) ? n.flashcards.length : 0), 0),
+    [notes],
+  )
 
   const switchMode = (nextMode) => {
     setVaultMode(nextMode)
@@ -67,8 +93,22 @@ export default function HandwrittenReader({
     try {
       const saved = JSON.parse(localStorage.getItem(REV_KEY) || '[]')
       if (Array.isArray(saved)) setRevisedIds(saved)
+      const savedCards = JSON.parse(localStorage.getItem(CARDS_KEY) || '[]')
+      if (Array.isArray(savedCards)) setMasteredCardIds(savedCards)
     } catch {}
   }, [])
+
+  useEffect(() => {
+    setStudySection('all')
+  }, [openId])
+
+  const toggleMasteredCard = (cardKey) => {
+    setMasteredCardIds((prev) => {
+      const next = prev.includes(cardKey) ? prev.filter((x) => x !== cardKey) : [...prev, cardKey]
+      try { localStorage.setItem(CARDS_KEY, JSON.stringify(next)) } catch {}
+      return next
+    })
+  }
 
   const toggleRevised = (id) => {
     setRevisedIds((prev) => {
@@ -135,7 +175,7 @@ export default function HandwrittenReader({
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', marginBottom: '0.9rem' }}>
         <div>
           <p className="vp-kicker" style={{ marginBottom: '0.25rem' }}>
-            {kickerText || `Written in ${activeNote?.author || 'Harsh Saini'}’s Own Handwriting Font`}
+            {kickerText || `Written in ${activeNote?.author || 'Surinder Sir'}’s Own Handwriting Font`}
           </p>
           <h2 id="pt-vault" className="vp-h2" style={{ marginBottom: 0 }}>
             {headingNode || <>Handwritten Study <em>Vault</em> ({notes.length})</>}
@@ -177,46 +217,84 @@ export default function HandwrittenReader({
         </div>
       </div>
 
-      {hasPyqMode && (
-        <div
-          id="pt-pyq-vault"
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '0.5rem',
-            marginBottom: '0.95rem',
-            padding: '0.4rem',
-            borderRadius: '14px',
-            background: 'rgba(255, 255, 255, 0.04)',
-            border: '1px solid rgba(229, 193, 88, 0.24)',
-          }}
-          role="tablist"
-          aria-label="Study archive mode"
+      <div
+        id="pt-pyq-vault"
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '0.5rem',
+          marginBottom: '0.95rem',
+          padding: '0.4rem',
+          borderRadius: '14px',
+          background: 'rgba(255, 255, 255, 0.04)',
+          border: '1px solid rgba(229, 193, 88, 0.24)',
+        }}
+        role="tablist"
+        aria-label="Study archive mode"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={vaultMode === 'notes'}
+          onClick={() => switchMode('notes')}
+          className={`pt-pill ${vaultMode === 'notes' ? 'is-on' : ''}`}
+          style={{ flex: '1 1 170px', justifyContent: 'center', fontWeight: 700 }}
         >
+          ✍ Handwritten Notes ({notes.length}{previewOnly && lockedCatalog.length ? ` Free · ${lockedCatalog.length} Vault` : ''})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={isOrganicMode}
+          onClick={() => switchMode('organic')}
+          className={`pt-pill ${isOrganicMode ? 'is-on' : ''}`}
+          style={{ flex: '1 1 200px', justifyContent: 'center', fontWeight: 700 }}
+        >
+          🧬 Organic Superhighway (Connect All)
+        </button>
+        {totalFlashcardsCount > 0 && (
           <button
             type="button"
             role="tab"
-            aria-selected={!isPyqMode}
-            onClick={() => switchMode('notes')}
-            className={`pt-pill ${!isPyqMode ? 'is-on' : ''}`}
-            style={{ flex: '1 1 180px', justifyContent: 'center', fontWeight: 700 }}
+            aria-selected={isCardsMode}
+            onClick={() => switchMode('cards')}
+            className={`pt-pill ${isCardsMode ? 'is-on' : ''}`}
+            style={{ flex: '1 1 170px', justifyContent: 'center', fontWeight: 700 }}
           >
-            ✍ Handwritten Notes ({notes.length}{previewOnly && lockedCatalog.length ? ` Free · ${lockedCatalog.length} Vault` : ''})
+            ⚡ Flashcard Sprint ({totalFlashcardsCount})
           </button>
+        )}
+        {hasPyqMode && (
           <button
             type="button"
             role="tab"
             aria-selected={isPyqMode}
             onClick={() => switchMode('pyq')}
             className={`pt-pill ${isPyqMode ? 'is-on' : ''}`}
-            style={{ flex: '1 1 200px', justifyContent: 'center', fontWeight: 700 }}
+            style={{ flex: '1 1 180px', justifyContent: 'center', fontWeight: 700 }}
           >
             🏛 10-Yr Board PYQs ({pyqPapers.length}{previewOnly && lockedPyqCatalog.length ? ` Free · ${lockedPyqCatalog.length} Vault` : ' Solved'})
           </button>
-        </div>
-      )}
+        )}
+      </div>
 
-      {!activeNote ? (
+      {isOrganicMode ? (
+        <OrganicRoadmap
+          previewOnly={previewOnly}
+          onLaunchLab={onLaunchLab}
+          onOpenSignIn={onOpenSignIn}
+        />
+      ) : isCardsMode ? (
+        <FlashcardSprint
+          notes={notes}
+          masteredIds={masteredCardIds}
+          onToggleMastered={toggleMasteredCard}
+          onOpenChapter={(noteId) => {
+            setVaultMode('notes')
+            setOpenId(noteId)
+          }}
+        />
+      ) : !activeNote ? (
         <>
           {sourceItems.length > 0 && (
             <div style={{ display: 'grid', gap: '0.55rem', marginBottom: '0.95rem' }}>
@@ -295,7 +373,7 @@ export default function HandwrittenReader({
                   <span>
                     {isPyqMode
                       ? `Preview 2 iconic Board 5-Mark prompts with diagrams below. All ${lockedPyqCatalog.length} complete solved 2016–2025 CBSE & HPBOSE question papers with stepwise marking schemes unlock exclusively for enrolled Class 10 & 12 scholars.`
-                      : `Read 4 cherry-picked Best-Of chapters below. All ${lockedCatalog.length || 48} complete Class 10–12 PCMB notebooks — full stepwise proofs, solved Board numericals, Harsh Sir Traps & quizzes — unlock exclusively with an enrolled Student or Parent Login ID.`}
+                      : `Read ${sourceItems.length} cherry-picked Best-Of chapters + try our live Organic Superhighway tab! All ${lockedCatalog.length || 50} complete Class 10–12 PCMB notebooks — full stepwise proofs, solved Board numericals, Surinder Sir Traps & quizzes — unlock exclusively with an enrolled Student or Parent Login ID.`}
                   </span>
                 </div>
               </div>
@@ -355,7 +433,7 @@ export default function HandwrittenReader({
                   rel="noopener noreferrer"
                   className="pt-cozy-btn-ghost"
                 >
-                  💬 Ask Harsh Sir
+                  💬 Ask Surinder Sir
                 </a>
               </div>
             </div>
@@ -364,7 +442,7 @@ export default function HandwrittenReader({
           {filtered.length === 0 && lockedFiltered.length === 0 ? (
             <p className="vp-body">
               {sourceItems.length === 0 && !previewOnly
-                ? (isPyqMode ? 'No 10-year solved Board papers matched your batch yet.' : 'No handwritten notebooks unlocked for your account yet. Ask Harsh Sir to unlock your batch chapters.')
+                ? (isPyqMode ? 'No 10-year solved Board papers matched your batch yet.' : 'No handwritten notebooks unlocked for your account yet. Ask Surinder Sir to unlock your batch chapters.')
                 : 'No items match that filter — try clearing the search box.'}
             </p>
           ) : (
@@ -398,7 +476,7 @@ export default function HandwrittenReader({
                     <b>{n.chapter}</b>
                     <small>{n.subtitle}</small>
                     <div className="pt-nb-foot">
-                      <span>✍ {n.author || 'Harsh Saini'}</span>
+                      <span>✍ {n.author || 'Surinder Sir'}</span>
                       <em>{n.isPreview ? 'Read free sampler →' : isPyqMode ? 'Open solved key →' : 'Open notebook →'}</em>
                     </div>
                   </button>
@@ -426,7 +504,7 @@ export default function HandwrittenReader({
                   <b>{item.chapter}</b>
                   <small>{item.subtitle}</small>
                   <div className="pt-nb-foot" style={{ marginTop: '0.2rem', color: '#B8322E' }}>
-                    <span>✍ Harsh Saini Full-Marks Key</span>
+                    <span>✍ Surinder Sir Full-Marks Key</span>
                     <em>Join / Unlock →</em>
                   </div>
                 </button>
@@ -508,12 +586,42 @@ export default function HandwrittenReader({
           )}
 
           {/* Ink-drawn Diagram */}
-          {activeNote.diagramKey && (
+          {activeNote.diagramKey && (studySection === 'all' || studySection === 'pages') && (
             <NoteDiagram diagramKey={activeNote.diagramKey} caption={activeNote.diagramCaption} />
           )}
 
-          {/* Piece-of-Cake Cartoon Intuition Strip + Interactive Lab Shortcut */}
+          {/* Study View Mode Tabs inside Chapter */}
           {(() => {
+            const enh = noteEnhancementOf(activeNote)
+            if (!enh) return null
+            const tabs = [
+              { id: 'all', label: '✨ Complete View' },
+              ...(enh.story || enh.mnemonic ? [{ id: 'story', label: '💡 Easy Story & Hacks' }] : []),
+              { id: 'pages', label: `✍ Exam Notes (${(activeNote.pages || []).length})` },
+              ...(enh.flashcards.length ? [{ id: 'cards', label: `🃏 Flashcards (${enh.flashcards.length})` }] : []),
+              ...(enh.mistakes.length ? [{ id: 'traps', label: `⚠️ Trap Buster (${enh.mistakes.length})` }] : []),
+            ]
+            if (tabs.length <= 2) return null
+            return (
+              <div className="pt-study-bar" role="tablist" aria-label="Chapter study focus mode">
+                {tabs.map((tb) => (
+                  <button
+                    key={tb.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={studySection === tb.id}
+                    onClick={() => { sfxBoing(); setStudySection(tb.id) }}
+                    className={`pt-study-tab ${studySection === tb.id ? 'is-on' : ''}`}
+                  >
+                    {tb.label}
+                  </button>
+                ))}
+              </div>
+            )
+          })()}
+
+          {/* Piece-of-Cake Cartoon Intuition Strip + Interactive Lab Shortcut */}
+          {(studySection === 'all' || studySection === 'story') && (() => {
             const enh = noteEnhancementOf(activeNote)
             if (!enh?.analogy) return null
             return (
@@ -567,7 +675,7 @@ export default function HandwrittenReader({
                   )}
                 </div>
                 <LabBuddy
-                  mood={enh.labId === 'bio' ? 'bio' : enh.labId === 'phys' ? 'phys' : 'chem'}
+                  mood={enh.labId === 'bio' ? 'bio' : enh.labId === 'phys' || enh.labId === 'circuit' ? 'phys' : 'chem'}
                   size={52}
                   line={enh.analogy}
                 />
@@ -575,35 +683,36 @@ export default function HandwrittenReader({
             )
           })()}
 
-          {/* Handwritten Notebook Pages */}
-          {(activeNote.pages || []).map((pg, idx) => (
+          {/* Zero-Jargon Everyday Story & 5-Second Mnemonic */}
+          {(() => {
+            const enh = noteEnhancementOf(activeNote)
+            if (!enh) return null
+            return (
+              <StoryAndMistakesPanel
+                story={enh.story}
+                mnemonic={enh.mnemonic}
+                mistakes={enh.mistakes}
+                showStory={studySection === 'all' || studySection === 'story'}
+                showMistakes={studySection === 'all' || studySection === 'traps'}
+              />
+            )
+          })()}
+
+          {/* Handwritten Notebook Pages + Step-by-Step Guided Solver */}
+          {(studySection === 'all' || studySection === 'pages') && (activeNote.pages || []).map((pg, idx) => (
             <section key={idx} className="pt-paper-sec">
+              {activeNote.pages.length > 1 && (
+                <div style={{ display: 'inline-block', marginBottom: '0.25rem', padding: '0.16rem 0.55rem', borderRadius: '99px', background: 'rgba(184,50,46,0.1)', color: '#B8322E', font: '800 0.68rem/1.2 var(--font-ui)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                  Page {idx + 1} of {activeNote.pages.length}
+                </div>
+              )}
               {pg.heading && <h4>{pg.heading}</h4>}
               <ul>
                 {(pg.body || []).map((line, li) => (
                   <li key={li}>{line}</li>
                 ))}
               </ul>
-              {pg.solved && (
-                <div
-                  style={{
-                    marginTop: '0.7rem',
-                    padding: '0.75rem 0.9rem',
-                    borderRadius: '10px',
-                    background: 'rgba(21, 128, 61, 0.08)',
-                    border: '1.5px solid rgba(21, 128, 61, 0.35)',
-                    borderLeft: '4px solid #15803D',
-                    display: 'grid',
-                    gap: '0.35rem',
-                  }}
-                >
-                  <b style={{ font: '800 0.74rem/1.2 var(--font-ui)', letterSpacing: '0.07em', textTransform: 'uppercase', color: '#15803D' }}>
-                    ★ Full-Marks Solved Example (Stepwise Board Key)
-                  </b>
-                  <div style={{ font: '600 0.9rem/1.4 var(--font-ui)', color: '#16243E' }}>Q. {pg.solved.q}</div>
-                  <div style={{ font: '400 1.06rem/1.48 var(--font-pen)', color: '#1B3B82' }}>{pg.solved.a}</div>
-                </div>
-              )}
+              <GuidedSolvedExample solved={pg.solved} />
               {pg.boxText && (
                 <div className="pt-paper-trap">
                   <b>{pg.boxTitle || 'Exam Highlight ★'}</b>
@@ -627,6 +736,20 @@ export default function HandwrittenReader({
             </section>
           ))}
 
+          {/* Interactive Chapter Flip Flashcards */}
+          {(studySection === 'all' || studySection === 'cards') && (() => {
+            const enh = noteEnhancementOf(activeNote)
+            if (!enh?.flashcards?.length) return null
+            return (
+              <ChapterFlashcardDeck
+                noteId={activeNote.id}
+                flashcards={enh.flashcards}
+                masteredIds={masteredCardIds}
+                onToggleMastered={toggleMasteredCard}
+              />
+            )
+          })()}
+
           {(previewOnly || activeNote.isPreview) && (
             <aside className="pt-cozy-veil" aria-label="Cozy invitation to unlock complete handwritten notes">
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.85rem' }}>
@@ -636,10 +759,10 @@ export default function HandwrittenReader({
                     ☕ Enjoyed the opening hook? Keep reading inside…
                   </span>
                   <h4 style={{ margin: '0.25rem 0 0.25rem', font: '400 1.48rem/1.25 var(--font-pen)', color: '#1B3B82' }}>
-                    Full stepwise proofs, Board numericals &amp; Harsh Sir Traps await our enrolled batch!
+                    All 50 complete multi-page chapters, 150+ flashcards &amp; Surinder Sir Traps unlock inside!
                   </h4>
                   <p style={{ margin: 0, font: '500 0.84rem/1.5 var(--font-ui)', color: '#374151' }}>
-                    You just sampled the Best-Of opening page. Enrolled Vision Success scholars (valid Student/Parent Login ID &amp; Password) unlock all 48 handwritten chapters, copy-ready formula sheets, chapter MCQs &amp; printed desk handouts.
+                    You just sampled the Best-Of opening page. Enrolled Vision Success scholars (valid Student/Parent Login ID &amp; Password) unlock all {catalogPool.length || 50} deep multi-page handwritten chapters, full Organic Synthesis paths, formula sheets, MCQs &amp; printed desk handouts.
                   </p>
                 </div>
               </div>
@@ -661,71 +784,89 @@ export default function HandwrittenReader({
                   rel="noopener noreferrer"
                   className="pt-cozy-btn-ghost"
                 >
-                  💬 Chat with Harsh Sir
+                  💬 Chat with Surinder Sir
                 </a>
               </div>
             </aside>
           )}
 
-          {/* Interactive 1-Tap Quick-Check MCQ on this Chapter */}
+          {/* Interactive Multi-Question Quick-Fire Chapter Drill (quiz + practice) */}
           {!previewOnly && !activeNote.isPreview && (() => {
-            const qz = noteEnhancementOf(activeNote)?.quiz
-            if (!qz) return null
-            const picked = quizAnswer[activeNote.id]
-            const isCorrect = picked === qz.a
+            const enh = noteEnhancementOf(activeNote)
+            const qList = [...(enh?.quiz ? [enh.quiz] : []), ...(enh?.practice || [])]
+            if (qList.length === 0) return null
+            const score = qList.filter((qz, qi) => quizAnswer[`${activeNote.id}::${qi}`] === qz.a).length
             return (
               <div
                 style={{
                   marginTop: '1rem',
-                  padding: '0.85rem',
+                  padding: '0.95rem',
                   borderRadius: '14px',
                   background: 'rgba(27, 59, 130, 0.07)',
                   border: '1.5px dashed rgba(27, 59, 130, 0.36)',
                   display: 'grid',
-                  gap: '0.5rem',
+                  gap: '0.8rem',
                 }}
               >
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.4rem' }}>
                   <span style={{ font: '800 0.72rem/1.2 var(--font-ui)', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#B8322E' }}>
-                    ⚡ 1-Tap Chapter Quick Check
+                    ⚡ Chapter Quick-Fire Check ({qList.length} Board Questions)
                   </span>
-                  {picked !== undefined && <ComicBurst word={isCorrect ? '✓ NAILED IT!' : 'TRY AGAIN!'} tone={isCorrect ? 'cake' : 'oops'} />}
+                  <span className="pt-score-badge is-high" style={{ fontSize: '0.72rem' }}>
+                    ✓ {score}/{qList.length} Correct
+                  </span>
                 </div>
-                <p style={{ margin: 0, font: '400 1.08rem/1.38 var(--font-pen)', color: '#16243E' }}>{qz.q}</p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
-                  {qz.opts.map((opt, oi) => {
-                    const sel = picked === oi
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => {
-                          setQuizAnswer((prev) => ({ ...prev, [activeNote.id]: oi }))
-                          if (oi === qz.a) sfxBanana()
-                          else sfxSplatter()
-                        }}
-                        style={{
-                          padding: '0.4rem 0.78rem',
-                          borderRadius: '10px',
-                          font: '600 0.78rem/1.2 var(--font-ui)',
-                          cursor: 'pointer',
-                          background: sel ? (oi === qz.a ? '#16A34A' : '#DC2626') : '#FFFFFF',
-                          color: sel ? '#FFFFFF' : '#16243E',
-                          border: '1.5px solid rgba(27, 59, 130, 0.3)',
-                        }}
-                      >
-                        {opt}
-                      </button>
-                    )
-                  })}
-                </div>
+
+                {qList.map((qz, qi) => {
+                  const qKey = `${activeNote.id}::${qi}`
+                  const picked = quizAnswer[qKey]
+                  const isCorrect = picked === qz.a
+                  return (
+                    <div key={qKey} style={{ display: 'grid', gap: '0.42rem', paddingTop: qi > 0 ? '0.65rem' : 0, borderTop: qi > 0 ? '1px dashed rgba(27,59,130,0.2)' : 'none' }}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem' }}>
+                        <span style={{ font: '800 0.68rem/1 var(--font-ui)', color: '#1B3B82', textTransform: 'uppercase' }}>
+                          Q{qi + 1} of {qList.length}
+                        </span>
+                        {picked !== undefined && <ComicBurst word={isCorrect ? '✓ NAILED IT!' : 'TRY AGAIN!'} tone={isCorrect ? 'cake' : 'oops'} />}
+                      </div>
+                      <p style={{ margin: 0, font: '400 1.06rem/1.38 var(--font-pen)', color: '#16243E' }}>{qz.q}</p>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+                        {qz.opts.map((opt, oi) => {
+                          const sel = picked === oi
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={() => {
+                                setQuizAnswer((prev) => ({ ...prev, [qKey]: oi }))
+                                if (oi === qz.a) sfxBanana()
+                                else sfxSplatter()
+                              }}
+                              style={{
+                                padding: '0.4rem 0.78rem',
+                                borderRadius: '10px',
+                                font: '600 0.78rem/1.2 var(--font-ui)',
+                                cursor: 'pointer',
+                                background: sel ? (oi === qz.a ? '#16A34A' : '#DC2626') : '#FFFFFF',
+                                color: sel ? '#FFFFFF' : '#16243E',
+                                border: '1.5px solid rgba(27, 59, 130, 0.3)',
+                              }}
+                            >
+                              {opt}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
             )
           })()}
 
           <footer className="pt-paper-sign">
             <div>
-              <b>— {activeNote.author || 'Harsh Saini'}</b>
+              <b>— {activeNote.author || 'Surinder Sir'}</b>
               <span>Vision Success · Authentic Handwritten Ink Archive, Una</span>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center' }}>

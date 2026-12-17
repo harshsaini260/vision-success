@@ -806,7 +806,7 @@ export default function VisionPass({ code, wallet }) {
                   </div>
                   <div className="vp-vault-dock">
                     <Link href="/portal" className="vp-dock-tile vp-dock-tile--notes">
-                      <b>✍ Harsh Saini Handwritten Notes</b>
+                      <b>✍ Surinder Sir Handwritten Notes</b>
                       <small>Class 10–12 PCMB · Authentic Ink Font + Diagrams →</small>
                     </Link>
                     <Link href="/notes?tab=pyq" className="vp-dock-tile vp-dock-tile--pyq">

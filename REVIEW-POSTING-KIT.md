@@ -31,7 +31,7 @@ screenshot the reply.
 > 📍 Near Old Bus Stand, Una, H.P.
 > 📞 82192 54332 · link in bio
 >
-> #VisionSuccess #Una #UnaHimachal #NDA #JEE #NEET #CUET #SAT #MerchantNavy #Class10 #Class12 #HimachalPradesh #CoachingInUna #StudentVoice
+> #VisionSuccess #Una #UnaHimachal #NDA #JEE #NEET #CUET #MerchantNavy #Class10 #Class12 #HimachalPradesh #CoachingInUna #StudentVoice
 
 **First comment (post it yourself right away):**
 > Free demo class + a written study plan on WhatsApp, whether you join us or not → visionsuccessuna.com/start
@@ -64,7 +64,7 @@ screenshot the reply.
 **Description:**
 > We asked Aniket, a Class 9 student at Vision Success, Una, what this place actually is. This is his answer, uncut.
 >
-> Vision Success Coaching Institute — Class 9–12, NDA, JEE, NEET, CUET, SAT and Merchant Navy preparation. Near Old Bus Stand, Una, Himachal Pradesh. Batches capped at 15.
+> Vision Success Coaching Institute — Class 9–12 Boards, NDA, JEE, NEET, CUET, and Merchant Navy preparation. Near Old Bus Stand, Una, Himachal Pradesh. Batches capped at 15.
 >
 > Free demo class and a written study plan: https://visionsuccessuna.com/start
 > WhatsApp: +91 82192 54332

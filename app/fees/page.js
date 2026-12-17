@@ -69,7 +69,7 @@ const MONEY_FAQ = [
   {
     q: 'Is the fee different for NDA, JEE or NEET?',
     a: 'Those are taught inside the Class 11 and 12 programme, so the per-subject fee is the same. ' +
-       'The SAT desk and the board crash course are priced separately — both are on this page.',
+       'The one-month Board Crash Course is priced separately on this page.',
   },
   {
     q: 'What happens if we stop midway?',

@@ -12,7 +12,7 @@ import { sfxChime } from '@/lib/sfx'
 const WHISPERS = [
   'follow your star ⭐',
   'dream louder! 🐻‍❄️',
-  '1540 was born here ✨',
+  'future officers train here ✨',
   "chai's inside ☕",
   'the ring is open… 🌌',
 ]

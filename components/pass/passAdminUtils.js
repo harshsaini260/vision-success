@@ -54,7 +54,7 @@ export function dailyReportWaHref(s, today = {}, extra = {}) {
     rating ? `• Daily Class Performance: *${rating}/10*` : '',
     classesLine ? `• Classes Attended: ${classesLine}` : (topic ? `• Topic: ${topic}` : ''),
     mood ? `• Observation: ${mood}` : '',
-    note ? `• Harsh Sir Remark: "${note}"` : '',
+    note ? `• Surinder Sir Remark: "${note}"` : '',
     '',
     `Live timings, performance & handwritten notes: ${PORTAL_URL}`,
   ].filter(Boolean)

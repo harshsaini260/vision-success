@@ -195,7 +195,7 @@
 /* his note, handwritten: on a phone it is written on the wall beside his head; on a desktop, under the buttons */
 .sd-hand {
   position: absolute; top: 12svh; right: 14px; width: 47vw; max-width: 230px; text-align: right;
-  font-family: var(--font-hand); font-weight: 700; font-size: 1.42rem; line-height: 1.05;
+  font-family: var(--font-hand); font-weight: 400; letter-spacing: 0.015em; font-size: 1.44rem; line-height: 1.08;
   color: #1B1710; transform: rotate(-5deg); transform-origin: 100% 0;
   animation: sd-fade 1.2s ease both 2.6s;
 }

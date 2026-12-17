@@ -40,6 +40,10 @@ const DIAGRAM_OPTIONS = [
   ['dna-fork', 'DNA Replication Fork'],
   ['antibody', 'Antibody H₂L₂ Structure'],
   ['biotech-pcr', 'PCR Cycle & pBR322 Plasmid'],
+  ['organic-highway', 'Connected Organic Superhighway'],
+  ['sn1-sn2-flip', 'SN1 vs SN2 Mechanism Flip'],
+  ['benzene-eas', 'Benzene Ortho/Para vs Meta EAS'],
+  ['acid-saponify', 'Esterification & Saponification Micelle'],
 ]
 
 export default function NotesAdminTab() {
@@ -79,7 +83,7 @@ export default function NotesAdminTab() {
   const [subtitle, setSubtitle] = useState('')
   const [diagramKey, setDiagramKey] = useState('electrostatics')
   const [bodyLines, setBodyLines] = useState('')
-  const [boxTitle, setBoxTitle] = useState('Harsh Sir Exam Tip ★')
+  const [boxTitle, setBoxTitle] = useState('Surinder Sir Exam Tip ★')
   const [boxText, setBoxText] = useState('')
   const [formula, setFormula] = useState('')
   const [creating, setCreating] = useState(false)
@@ -168,7 +172,7 @@ export default function NotesAdminTab() {
         chapter: chapter.trim(),
         subtitle: subtitle.trim(),
         tag: `${klass} · Custom Note`,
-        author: 'Harsh Saini',
+        author: 'Surinder Sir',
         diagramKey,
         diagramCaption: DIAGRAM_OPTIONS.find(([k]) => k === diagramKey)?.[1] || '',
         pages: [{
@@ -213,7 +217,7 @@ export default function NotesAdminTab() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl sm:text-2xl font-semibold text-white" style={{ fontFamily: 'var(--font-display)' }}>
-            Harsh Saini&apos;s Handwritten Notes Engine ({allNotes.length} Chapters)
+            Surinder Sir&apos;s Handwritten Notes Engine ({allNotes.length} Chapters)
           </h2>
           <p className="text-xs sm:text-sm text-gray-400 mt-0.5">
             Class 10–12 PCM &amp; PCB notebooks with fountain-pen diagrams. Control global or individual student access.
@@ -317,7 +321,7 @@ export default function NotesAdminTab() {
       {showComposer && (
         <form onSubmit={createNote} className="glass-card rounded-2xl p-4 sm:p-5 space-y-3 border border-[rgba(var(--accent-rgb),0.45)]">
           <h3 className="text-base font-semibold text-white" style={{ fontFamily: 'var(--font-display)' }}>
-            Author Custom Handwritten Note (Renders in Harsh Saini’s Own Font)
+            Author Custom Handwritten Note (Renders in Surinder Sir’s Own Font)
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <select value={klass} onChange={(e) => setKlass(e.target.value)} className="rounded-xl px-3 py-2 text-sm text-white" style={{ background: 'rgba(6,14,27,0.85)', border: '1px solid rgba(226,236,248,0.16)' }}>

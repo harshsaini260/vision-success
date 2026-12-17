@@ -14,19 +14,21 @@ import NavMenu from '@/components/NavMenu'
    force the label onto a second line. */
 const primaryLinks = [
   { href: '/courses', label: 'Courses' },
+  { href: '/defence', label: 'NDA', flagship: true },
+  { href: '/merchant-navy', label: 'Merchant Navy' },
   { href: '/fees', label: 'Fees' },
-  { href: '/sat', label: 'SAT', flagship: true },
   { href: '/enroll', label: 'Enroll' },
   { href: '/materials', label: 'Materials' },
-  { href: '/stories', label: 'Stories' },
   { href: '/blog', label: 'Blog' },
 ]
 
 const moreLinks = [
-  { href: '/notes', label: 'Handwritten Notes', hint: 'Harsh Saini font · Class 10–12' },
-  { href: '/playground', label: 'Cartoon Science Lab', hint: 'Molecules, DNA & Mini-Games' },
-  { href: '/portal', label: 'Parent & Student Portal', hint: 'Live timings, 1–10 score & notes' },
+  { href: '/crash-course', label: 'Board Crash Course', hint: 'Class 10 & 12 · full revision' },
+  { href: '/notes', label: 'Handwritten Notes', hint: '50 chapters · Organic Road-Map' },
+  { href: '/playground', label: 'Science Games (12 Labs)', hint: 'Organic Chef, Trig, Circuits & Blitz' },
+  { href: '/portal', label: 'Student & Parent Login', hint: 'Notes, gate timings & 1–10 score' },
   { href: '/surinder', label: 'The Surinder', hint: 'The documentary' },
+  { href: '/stories', label: 'Student Stories', hint: 'Films from inside the room' },
   { href: '/reviews', label: 'Reviews', hint: 'Wanted posters & 12 films' },
   { href: '/appointment', label: 'Book Counselling', hint: 'Sit down with us' },
   { href: '/schools', label: 'For Schools', hint: 'Free seminar proposal' },
@@ -215,13 +217,13 @@ export default function Navigation() {
             {/* Clickable phone — tap to call on mobile (brief C3) */}
             <a
               href={`tel:${SITE.phoneTel}`}
-              className="phone-cta hidden xl:flex items-center min-h-[44px] gap-1.5 text-[13px] font-semibold text-gray-400 hover:text-gold-400 transition-colors"
+              className="phone-cta hidden 2xl:flex items-center min-h-[44px] gap-1.5 text-[13px] font-semibold text-gray-400 hover:text-gold-400 transition-colors"
               style={{ fontFamily: 'var(--font-display)', letterSpacing: '0.04em' }}
             >
               <PhoneGlyph />
               {SITE.phoneDisplay}
             </a>
-            <span className="hidden xl:block w-px h-5" style={{ background: 'rgba(var(--accent-rgb),0.2)' }} />
+            <span className="hidden 2xl:block w-px h-5" style={{ background: 'rgba(var(--accent-rgb),0.2)' }} />
             <Link
               href="/appointment"
               className="btn-gold hidden md:flex items-center min-h-[44px] px-5 py-2.5 rounded-xl text-sm whitespace-nowrap"

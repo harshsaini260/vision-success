@@ -4,9 +4,9 @@ import Documentary from '@/components/Documentary'
 export const metadata = {
   title: { absolute: 'Student Stories — The Documentary | Vision Success Una' },
   description:
-    'Real students from Una, filmed in our classroom: how they prepared for the SAT, NDA, NEET and JEE, in their own words. Not actors, not stock footage.',
+    'Real students from Una, filmed in our classroom: how they prepared for NDA, Merchant Navy, NEET, JEE and Class 9–12 Boards, in their own words. Not actors, not stock footage.',
   keywords:
-    'Vision Success student stories, coaching results Una, NDA success story Himachal, SAT student Una, student testimonial video',
+    'Vision Success student stories, coaching results Una, NDA success story Himachal, NEET JEE student Una, student testimonial video',
   alternates: { canonical: `${SITE.url}/stories` },
   openGraph: {
     images: [OG_IMAGE],

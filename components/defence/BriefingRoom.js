@@ -20,7 +20,7 @@ import './briefing.css'
    only wants to know "can commerce students sit?" taps that and lands on
    the second where the answer begins.
 
-   Loading follows components/StudyAbroadFilm.js exactly: nothing is
+   Loading follows useFilm.js: nothing is
    fetched until a frame is near the screen, the lighter file is chosen
    for small or thrifty connections, a muted loop plays while visible and
    pauses when not, and reduced-motion visitors get the poster until they
@@ -32,7 +32,7 @@ function Dossier({ film }) {
   const videoRef = useRef(null)
   const loadedRef = useRef(false)
   const reducedRef = useRef(false)
-  /* true by default for the same reason as StudyAbroadFilm: the observer
+  /* true by default: the IntersectionObserver
      calls play() before React hears about it. */
   const [playing, setPlaying] = useState(true)
   const [sound, setSound] = useState(false)

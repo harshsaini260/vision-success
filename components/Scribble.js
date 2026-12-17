@@ -1,6 +1,5 @@
 /* ─── SCRIBBLE — handwritten margin notes ───
-   Little Caveat annotations, as if the mentor walked through the
-   site with a pen. Tilted, warm, human. Zero JS. */
+   Authentic Surinder Sir handwriting annotations across the site. Zero JS. */
 
 const COLORS = {
   gold: 'var(--accent-light, #F5D76E)',
@@ -22,8 +21,9 @@ export default function Scribble({
     <span
       className={`inline-block ${className}`}
       style={{
-        fontFamily: "var(--font-pen, 'Harsh Saini Hand', 'Caveat', cursive)",
-        fontWeight: 500,
+        fontFamily: "var(--font-pen, 'Surinder Sir Hand', cursive)",
+        fontWeight: 400,
+        letterSpacing: '0.015em',
         color: COLORS[color] || COLORS.gold,
         fontSize: SIZES[size] || SIZES.base,
         transform: `rotate(${rotate}deg)`,

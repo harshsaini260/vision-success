@@ -840,7 +840,7 @@ function AppointmentShell() {
         Book Your Free Demo Class in Una
       </h1>
       <p className="mt-4 text-base" style={{ color: 'var(--bone-dim)' }}>
-        A free class and free counselling at Vision Success, Una — NDA, Merchant Navy, JEE, NEET, SAT, IELTS and Class 9–12.
+        A free class and free counselling at Vision Success, Una — NDA, Merchant Navy, JEE, NEET and Class 9–12 Boards.
         Call or WhatsApp {SITE.contactName} on <a href={`tel:${SITE.phoneTel}`} className="underline">{SITE.phoneDisplay}</a>.
       </p>
     </section>
